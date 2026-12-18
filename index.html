@@ -97,6 +97,10 @@ th button i{font-style:normal;font-size:11px;opacity:.45}th[aria-sort] button i{
 #findlist li.grp{cursor:default;font-size:12px;font-weight:800;color:var(--muted);padding:10px 12px 4px}
 #findlist li[aria-selected=true],#findlist li.opt:hover{background:var(--plane2)}
 #findlist li.none{color:var(--muted);cursor:default}
+.zbtns{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
+.zbtns button{font:inherit;font-size:20px;font-weight:700;min-width:44px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.zbtns #zreset{font-size:14px}
+#map{cursor:grab}#map:active{cursor:grabbing}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 40px;color:var(--muted);font-size:14px}
 footer p{max-width:80ch}
 .scroll{overflow-x:auto}
@@ -130,10 +134,12 @@ footer p{max-width:80ch}
     <div class="mapbox" id="mapbox">
       <svg id="map" role="img" aria-label="Map of Florida showing membership by location"></svg>
       <div class="tip" id="tip"></div>
+      <div class="zbtns" role="group" aria-label="Zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Reset zoom" hidden>Reset</button></div>
       <div class="legend" id="legend">
         <span>Share of employees who are members <span class="ramp"></span><span id="rampLabels"></span></span>
         <span>Dot size: number of employees</span>
         <span>■ Office &nbsp; ● Institution or circuit</span>
+        <span>Zoom with + and −, Ctrl + scroll, or pinch. Drag to move.</span>
       </div>
     </div>
   </div>
@@ -218,32 +224,50 @@ function fitTo(){
   path=d3.geoPath(proj);
 }
 const mapSites=()=>sites.filter(s=>s.lat!=null&&(st.v==='all'||s.g===st.v||(st.v==='co'&&false)));
+let zt=d3.zoomIdentity,zkey='',applyZ=()=>{};
+const zoom=d3.zoom().scaleExtent([1,14])
+  .filter(e=>e.type==='wheel'?(e.ctrlKey||e.metaKey):e.type.startsWith('touch')?(e.touches&&e.touches.length>1)||zt.k>1:!e.button)
+  .on('zoom',e=>{zt=e.transform;applyZ()});
+svg.call(zoom).on('dblclick.zoom',null);
 function drawMap(){
   fitTo();const c=col();
+  const key=st.v+'|'+st.r+'|'+W;
+  if(key!==zkey){zkey=key;zt=d3.zoomIdentity;svg.property('__zoom',zt)}
+  zoom.translateExtent([[0,0],[W,Math.round(W*.8)]]).extent([[0,0],[W,Math.round(W*.8)]]);
   svg.selectAll('*').remove();
-  svg.append('g').selectAll('path').data(G.features).join('path').attr('class','county').attr('d',path)
+  const cg=svg.append('g');
+  cg.selectAll('path').data(G.features).join('path').attr('class','county').attr('d',path).attr('vector-effect','non-scaling-stroke')
     .attr('fill',f=>st.v==='cc'?tints[f.properties.ccRegion-1]:'var(--plane)')
     .attr('opacity',f=>st.v==='cc'&&st.r&&ROMAN[st.r]!==f.properties.ccRegion?.45:1).append('title').text(f=>`${f.properties.name} County · Circuit ${f.properties.circuit}`);
-  // region labels
+  let lab=null;
   if(st.v==='inst'||st.v==='cc'){
-    const reg=d3.groups(sites.filter(s=>s.g===st.v&&s.lat!=null),s=>s.region);
-    svg.append('g').selectAll('text').data(reg).join('text').attr('class','rlabel')
-      .attr('x',([,a])=>proj([d3.mean(a,s=>s.lng),d3.mean(a,s=>s.lat)])[0]).attr('y',([,a])=>proj([d3.mean(a,s=>s.lng),d3.mean(a,s=>s.lat)])[1]-22)
-      .attr('text-anchor','middle').text(([r])=>r).attr('opacity',([r])=>!st.r||st.r===r?1:.3);
+    const reg=d3.groups(sites.filter(s=>s.g===st.v&&s.lat!=null),s=>s.region).map(([r,a])=>({r,p:proj([d3.mean(a,s=>s.lng),d3.mean(a,s=>s.lat)])}));
+    lab=svg.append('g').selectAll('text').data(reg).join('text').attr('class','rlabel').attr('text-anchor','middle').text(d=>d.r).attr('opacity',d=>!st.r||st.r===d.r?1:.3);
   }
-  const ms=mapSites().sort((a,b)=>b.emp-a.emp);
+  const ms=mapSites().sort((a,b)=>b.emp-a.emp);ms.forEach(s=>s.p=proj([s.lng,s.lat]));
   const g=svg.append('g');
   const isOffice=s=>/office/i.test(s.type)||s.g==='co';
-  const R=s=>s.g==='co'?11:rad(Math.max(s.emp,1));
+  const R=s=>(s.g==='co'?11:rad(Math.max(s.emp,1)))*Math.pow(zt.k,.35);
   const el=g.selectAll('.dot').data(ms).join(s=>s.append(d=>document.createElementNS('http://www.w3.org/2000/svg',isOffice(d)?'rect':'circle')))
     .attr('class',s=>'dot'+(s.merged||!s.emp?' merged':'')+(st.r&&s.region!==st.r&&st.v!=='co'?' dim':''))
     .attr('fill',s=>s.rate==null?'var(--bg)':c(s.rate)).attr('tabindex',0).attr('role','button').attr('aria-label',s=>s.name);
-  el.filter(function(){return this.tagName==='circle'}).attr('cx',s=>proj([s.lng,s.lat])[0]).attr('cy',s=>proj([s.lng,s.lat])[1]).attr('r',R);
-  el.filter(function(){return this.tagName==='rect'}).each(function(s){const r=R(s)*.9,[x,y]=proj([s.lng,s.lat]);d3.select(this).attr('x',x-r).attr('y',y-r).attr('width',2*r).attr('height',2*r).attr('rx',2)});
   el.on('pointerenter pointermove',(e,s)=>showTip(e,s)).on('pointerleave',()=>tip.style.opacity=0)
     .on('click',(e,s)=>select(s.id)).on('keydown',(e,s)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(s.id)}});
-  if(st.s){const s=byId.get(st.s);if(s&&s.lat!=null){const [x,y]=proj([s.lng,s.lat]),r=R(s)+5;g.append('circle').attr('class','sel').attr('cx',x).attr('cy',y).attr('r',r);g.append('circle').attr('class','sel2').attr('cx',x).attr('cy',y).attr('r',r+2.5)}}
+  const ss=st.s&&byId.get(st.s);let s1=null,s2=null;
+  if(ss&&ss.lat!=null&&ss.p){s1=g.append('circle').attr('class','sel');s2=g.append('circle').attr('class','sel2')}
+  applyZ=()=>{
+    cg.attr('transform',zt);
+    const X=p=>zt.applyX(p[0]),Y=p=>zt.applyY(p[1]);
+    el.each(function(s){const r=R(s),x=X(s.p),y=Y(s.p),d=d3.select(this);if(this.tagName==='circle')d.attr('cx',x).attr('cy',y).attr('r',r);else{const q=r*.9;d.attr('x',x-q).attr('y',y-q).attr('width',2*q).attr('height',2*q).attr('rx',2)}});
+    if(lab)lab.attr('x',d=>X(d.p)).attr('y',d=>Y(d.p)-22);
+    if(s1){const x=X(ss.p),y=Y(ss.p),r=R(ss)+5;s1.attr('cx',x).attr('cy',y).attr('r',r);s2.attr('cx',x).attr('cy',y).attr('r',r+2.5)}
+    document.getElementById('zreset').hidden=zt.k<=1.01;
+  };
+  applyZ();
 }
+document.getElementById('zin').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.8);
+document.getElementById('zout').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.8);
+document.getElementById('zreset').onclick=()=>svg.transition().duration(250).call(zoom.transform,d3.zoomIdentity);
 function showTip(e,s){
   const b=box.getBoundingClientRect();
   tip.innerHTML=`<b>${esc(s.name)}</b>`+(s.merged?'Staff counted with the region office':s.emp?`${fmt(s.mem)} of ${fmt(s.emp)} employees · ${pct(s.rate)}`:'No staff in this export');
