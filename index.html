@@ -187,7 +187,7 @@ const T=sum(sites);
 document.getElementById('headline').textContent=`${fmt(T.m)} of ${fmt(T.e)} corrections employees are Foundation members`;
 document.getElementById('asof').textContent=`That is ${pct(T.m/T.e)} statewide, across every institution, community corrections circuit and Central Office. Counts as of ${fdate(latest)}.`;
 const inst=sum(sites.filter(s=>s.g==='inst')),cc=sum(sites.filter(s=>s.g==='cc')),co=sum(sites.filter(s=>s.g==='co'));
-document.getElementById('kpis').innerHTML=[['Members',fmt(T.m)],['Institutions',pct(inst.m/inst.e)],['Community Corrections',pct(cc.m/cc.e)],['Central Office',pct(co.m/co.e)]].map(([l,v])=>`<div class="kpi"><b>${v}</b><span>${l}${l==='Members'?'':' membership'}</span></div>`).join('');
+document.getElementById('kpis').innerHTML=[['Members',fmt(T.m)],['Statewide',pct(T.m/T.e)],['Institutions',pct(inst.m/inst.e)],['Community Corrections',pct(cc.m/cc.e)],['Central Office',pct(co.m/co.e)]].map(([l,v])=>`<div class="kpi"><b>${v}</b><span>${l}${l==='Members'?'':' membership'}</span></div>`).join('');
 document.getElementById('privacy').textContent=`To protect individual privacy, sites with fewer than ${D.minShow} employees (mainly contract-operated facilities) are counted with their region office, and the smallest Central Office units are combined.`;
 document.getElementById('sitenames').innerHTML=sites.filter(s=>s.g!=='x'&&s.lat!=null).map(s=>`<option value="${esc(s.name)}">`).join('');
 
