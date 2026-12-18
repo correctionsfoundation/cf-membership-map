@@ -196,7 +196,7 @@ function scopeName(){if(st.v==='co')return 'Central Office';const r=st.r?st.r+' 
 
 // header
 const T=sum(sites);
-document.getElementById('headline').textContent=`${fmt(T.m)} of ${fmt(T.e)} corrections employees are Foundation members`;
+document.getElementById('headline').textContent=`${fmt(T.m)} of ${fmt(T.e)} Florida Department of Corrections employees are Foundation members`;
 document.getElementById('asof').textContent=`That is ${pct(T.m/T.e)} statewide, across every institution, community corrections circuit and Central Office. Counts as of ${fdate(latest)}.`;
 const inst=sum(sites.filter(s=>s.g==='inst')),cc=sum(sites.filter(s=>s.g==='cc')),co=sum(sites.filter(s=>s.g==='co'));
 document.getElementById('kpis').innerHTML=[['Members',fmt(T.m)],['Statewide',pct(T.m/T.e)],['Institutions',pct(inst.m/inst.e)],['Community Corrections',pct(cc.m/cc.e)],['Central Office',pct(co.m/co.e)]].map(([l,v])=>`<div class="kpi"><b>${v}</b><span>${l}${l==='Members'?'':' membership'}</span></div>`).join('');
