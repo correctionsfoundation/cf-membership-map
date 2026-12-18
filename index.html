@@ -84,6 +84,13 @@ th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
 th{font-size:13px;color:var(--muted);font-weight:600}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 tbody tr{cursor:pointer}tbody tr:hover{background:var(--plane2)}
+th button{font:inherit;color:inherit;background:none;border:0;padding:6px 0;min-height:36px;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+th.num button{justify-content:flex-end;width:100%}
+th[aria-sort] button{color:var(--ink);font-weight:800}
+th button i{font-style:normal;font-size:11px;opacity:.45}th[aria-sort] button i{opacity:1}
+.msort{display:none;gap:10px;align-items:center;margin-bottom:10px}
+.msort select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+@media(max-width:600px){.msort{display:flex}}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 40px;color:var(--muted);font-size:14px}
 footer p{max-width:80ch}
 .scroll{overflow-x:auto}
@@ -141,8 +148,9 @@ footer p{max-width:80ch}
 
 <section class="band"><div class="wrap">
   <h2>Every location</h2>
-  <p class="lead">All institutions, circuit offices and offices, with the latest counts. Select a row to see it on the map.</p>
-  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Location</th><th>Type</th><th>Region</th><th class="num">Members</th><th class="num">Employees</th><th class="num">Share</th></tr></thead><tbody></tbody></table></div>
+  <p class="lead">All institutions, circuit offices and offices, with the latest counts. Select a column heading to sort, or a row to see it on the map.</p>
+  <div class="msort"><label for="sortsel">Sort by</label><select id="sortsel"><option value="name|1">Location (A to Z)</option><option value="type|1">Type</option><option value="region|1">Region</option><option value="mem|-1">Members (most first)</option><option value="emp|-1">Employees (most first)</option><option value="rate|-1">Share (highest first)</option><option value="rate|1">Share (lowest first)</option></select></div>
+  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th data-k="name">Location</th><th data-k="type">Type</th><th data-k="region">Region</th><th class="num" data-k="mem">Members</th><th class="num" data-k="emp">Employees</th><th class="num" data-k="rate">Share</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
 <footer><div class="wrap">
@@ -292,12 +300,24 @@ function drawTrend(){
 }
 
 // table
+let sortK='name',sortD=1;
+const TYPE=s=>s.type==='CC regional office'?'Community Corrections office':s.type;
+const REG=s=>s.g==='co'?'Tallahassee':s.region;
+function sortVal(s,k){if(k==='name')return s.name;if(k==='type')return TYPE(s);if(k==='region')return REG(s);if(s.merged||!s.emp)return null;return k==='rate'?s.rate:s[k]}
 function drawTable(){
-  const rows=sites.filter(s=>s.lat!=null).sort((a,b)=>a.g.localeCompare(b.g)||(ROMAN[a.region]||0)-(ROMAN[b.region]||0)||a.name.localeCompare(b.name));
+  const base=sites.filter(s=>s.lat!=null);
+  const rows=base.sort((a,b)=>{const x=sortVal(a,sortK),y=sortVal(b,sortK);
+    if(x==null&&y==null)return a.name.localeCompare(b.name);if(x==null)return 1;if(y==null)return -1;
+    const c=typeof x==='number'?x-y:String(x).localeCompare(String(y),'en',{numeric:true});return c*sortD||TYPE(a).localeCompare(TYPE(b))||a.name.localeCompare(b.name,'en',{numeric:true})});
   const tb=document.querySelector('#tbl tbody');
-  tb.innerHTML=rows.map(s=>`<tr data-id="${esc(s.id)}" tabindex="0"><td>${esc(s.name)}</td><td>${esc(s.type==='CC regional office'?'Community Corrections office':s.type)}</td><td>${esc(s.g==='co'?'Tallahassee':s.region)}</td>${s.merged?`<td class="num" colspan="3">Counted with ${esc(s.region)} Office</td>`:`<td class="num">${s.emp?fmt(s.mem):'–'}</td><td class="num">${s.emp?fmt(s.emp):'–'}</td><td class="num">${pct(s.rate)}</td>`}</tr>`).join('');
+  tb.innerHTML=rows.map(s=>`<tr data-id="${esc(s.id)}" tabindex="0"><td>${esc(s.name)}</td><td>${esc(TYPE(s))}</td><td>${esc(REG(s))}</td>${s.merged?`<td class="num" colspan="3">Counted with ${esc(s.region)} Office</td>`:`<td class="num">${s.emp?fmt(s.mem):'–'}</td><td class="num">${s.emp?fmt(s.emp):'–'}</td><td class="num">${pct(s.rate)}</td>`}</tr>`).join('');
   tb.querySelectorAll('tr').forEach(r=>{const go=()=>{select(r.dataset.id);document.getElementById('mapbox').scrollIntoView({behavior:'smooth',block:'start'})};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter')go()}});
+  document.querySelectorAll('#tbl th').forEach(th=>{const on=th.dataset.k===sortK;if(on)th.setAttribute('aria-sort',sortD>0?'ascending':'descending');else th.removeAttribute('aria-sort');const i=th.querySelector('i');if(i)i.textContent=on?(sortD>0?'▲':'▼'):'↕'});
+  const ss=document.getElementById('sortsel');const v=sortK+'|'+sortD;if([...ss.options].some(o=>o.value===v))ss.value=v;
 }
+document.querySelectorAll('#tbl th').forEach(th=>{const label=th.textContent;th.textContent='';const b=document.createElement('button');b.type='button';b.innerHTML=`<span></span><i aria-hidden="true">↕</i>`;b.firstChild.textContent=label;b.setAttribute('aria-label','Sort by '+label);th.appendChild(b);
+  b.onclick=()=>{const k=th.dataset.k;if(k===sortK)sortD=-sortD;else{sortK=k;sortD=['mem','emp','rate'].includes(k)?-1:1}drawTable()}});
+document.getElementById('sortsel').onchange=e=>{const [k,d]=e.target.value.split('|');sortK=k;sortD=+d;drawTable()};
 
 // state + routing
 function hashOf(){if(st.s)return 'site-'+st.s;const v={all:'statewide',inst:'institutions',cc:'community-corrections',co:'central-office'}[st.v];return v+(st.r&&st.v!=='co'?'-region-'+ROMAN[st.r]:'')}
