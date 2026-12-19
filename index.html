@@ -300,9 +300,10 @@ function drawMap(){
 document.getElementById('zin').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1.8);
 document.getElementById('zout').onclick=()=>svg.transition().duration(250).call(zoom.scaleBy,1/1.8);
 document.getElementById('zreset').onclick=()=>svg.transition().duration(250).call(zoom.transform,d3.zoomIdentity);
+function tipEap(s){if(!D.eap||s.merged)return '';const e=D.eap.sites[s.id];if(!e)return '<br>Assistance: none recorded';if(e.small)return `<br>Assistance: fewer than ${D.eap.min} assists`;return `<br>Assistance: $${fmt(Math.round(e.ea[1]+e.dr[1]))} · ${fmt(e.ea[0]+e.dr[0])} assists`}
 function showTip(e,s){
   const b=box.getBoundingClientRect();
-  tip.innerHTML=`<b>${esc(s.name)}</b>`+(s.merged?'Staff counted with the region office':s.emp?`${fmt(s.mem)} of ${fmt(s.emp)} employees · ${pct(s.rate)}`:'No staff in this export');
+  tip.innerHTML=`<b>${esc(s.name)}</b>`+(s.merged?'Staff counted with the region office':s.emp?`${fmt(s.mem)} of ${fmt(s.emp)} employees · ${pct(s.rate)}`:'No staff in this export')+tipEap(s);
   const x=e.clientX-b.left,y=e.clientY-b.top;tip.style.opacity=1;
   const tw=tip.offsetWidth,th=tip.offsetHeight;tip.style.left=Math.max(4,Math.min(b.width-tw-4,x+12))+'px';tip.style.top=Math.max(4,y-th-12)+'px';
 }
