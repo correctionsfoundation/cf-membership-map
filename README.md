@@ -1,4 +1,4 @@
-# Corrections Foundation membership map
+# Corrections Foundation Membership and Employee Assistance Map
 
 Public dashboard of Corrections Foundation membership across Florida Department of Corrections institutions, Community Corrections circuits and Central Office.
 
