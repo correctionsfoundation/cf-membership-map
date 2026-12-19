@@ -14,6 +14,8 @@
 --plane:light-dark(#f6e9bd,#22305f);--plane2:light-dark(#fdf8e8,#121d42);--line:light-dark(#d9d4c2,#2c3a6b);
 --accent:#fdc719;--accent-ink:#00247d;--btn:light-dark(#00247d,#fdc719);--btn-ink:light-dark(#ffffff,#0b1533);
 --r0:light-dark(#c3cdee,#2b3f86);--r1:light-dark(#00247d,#b9c8ff);
+--i0:light-dark(#c3cdee,#2b3f86);--i1:light-dark(#00247d,#b9c8ff);--c0:light-dark(#f8d4b6,#6b3410);--c1:light-dark(#c2570c,#ffb37a);--o0:light-dark(#bfe9df,#0f4d43);--o1:light-dark(#008f78,#7fe0cc);
+--ginst:light-dark(#00247d,#9fb4ff);--gcc:light-dark(#c2570c,#ffb37a);--gco:light-dark(#008f78,#7fe0cc);
 --t1:light-dark(#fbf1cf,#1c2a58);--t2:light-dark(#f3e2a8,#24346a);--t3:light-dark(#fbf1cf,#1c2a58);--t4:light-dark(#f3e2a8,#24346a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -51,7 +53,10 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:
 #map .sel{fill:none;stroke:var(--accent);stroke-width:4;pointer-events:none}
 #map .sel2{fill:none;stroke:var(--navy);stroke-width:1;pointer-events:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;font-size:13px;color:var(--muted);padding:10px 14px 12px}
-.ramp{display:inline-block;width:120px;height:10px;border-radius:3px;background:linear-gradient(90deg,var(--r0),var(--r1));vertical-align:middle;margin:0 6px}
+.ramp{display:inline-block;width:72px;height:10px;border-radius:3px;vertical-align:middle;margin:0 6px 0 4px}.ramp.inst{background:linear-gradient(90deg,var(--i0),var(--i1))}.ramp.cc{background:linear-gradient(90deg,var(--c0),var(--c1))}.ramp.co{background:linear-gradient(90deg,var(--o0),var(--o1))}
+.bar i.inst{background:var(--ginst)}.bar i.cc{background:var(--gcc)}.bar i.co{background:var(--gco)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:baseline}.sw.inst{background:var(--ginst)}.sw.cc{background:var(--gcc)}.sw.co{background:var(--gco);border-radius:2px}
+.cmph .sw{width:12px;height:12px}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:14px;line-height:1.35;max-width:250px;opacity:0;transition:opacity .1s}
 .tip b{display:block}
 .panel h2{font-size:26px;line-height:1.15;margin:0 0 4px;font-weight:800}
@@ -136,7 +141,8 @@ footer p{max-width:80ch}
       <div class="tip" id="tip"></div>
       <div class="zbtns" role="group" aria-label="Zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset" aria-label="Reset zoom" hidden>Reset</button></div>
       <div class="legend" id="legend">
-        <span>Share of employees who are members <span class="ramp"></span><span id="rampLabels"></span></span>
+        <span>Institutions<span class="ramp inst"></span></span><span>Community Corrections<span class="ramp cc"></span></span><span>Central Office<span class="ramp co"></span></span>
+        <span>Lighter to darker: share of employees who are members, <span id="rampLabels"></span></span>
         <span>Dot size: number of employees</span>
         <span>■ Office &nbsp; ● Institution or circuit</span>
         <span>Zoom with + and −, Ctrl + scroll, or pinch. Drag to move.</span>
@@ -207,7 +213,8 @@ const svg=d3.select('#map'),tip=document.getElementById('tip'),box=document.getE
 const extent=d3.extent(sites.filter(s=>s.rate!=null&&s.emp>=D.minShow),s=>s.rate);
 const lo=Math.floor(Math.min(.5,extent[0])*10)/10;
 const resolve=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c};
-const col=()=>{const a=resolve('--r0'),b=resolve('--r1');return d3.scaleLinear().domain([lo,1]).range([a,b]).interpolate(d3.interpolateLab).clamp(true)};
+const ramp=(a,b)=>d3.scaleLinear().domain([lo,1]).range([resolve(a),resolve(b)]).interpolate(d3.interpolateLab).clamp(true);
+const col=()=>{const r={inst:ramp('--i0','--i1'),cc:ramp('--c0','--c1'),co:ramp('--o0','--o1')};return (g,v)=>(r[g]||r.inst)(v)};
 document.getElementById('rampLabels').textContent=`${pct(lo)} to 100%`;
 const rad=d3.scaleSqrt().domain([0,d3.max(sites.filter(s=>s.g!=='co'),s=>s.emp)]).range([3,17]);
 const tints=['var(--t1)','var(--t2)','var(--t3)','var(--t4)'];
@@ -244,13 +251,13 @@ function drawMap(){
     const reg=d3.groups(sites.filter(s=>s.g===st.v&&s.lat!=null),s=>s.region).map(([r,a])=>({r,p:proj([d3.mean(a,s=>s.lng),d3.mean(a,s=>s.lat)])}));
     lab=svg.append('g').selectAll('text').data(reg).join('text').attr('class','rlabel').attr('text-anchor','middle').text(d=>d.r).attr('opacity',d=>!st.r||st.r===d.r?1:.3);
   }
-  const ms=mapSites().sort((a,b)=>b.emp-a.emp);ms.forEach(s=>s.p=proj([s.lng,s.lat]));
+  const ms=mapSites().sort((a,b)=>(a.g==='co')-(b.g==='co')||b.emp-a.emp);ms.forEach(s=>s.p=proj([s.lng,s.lat]));
   const g=svg.append('g');
   const isOffice=s=>/office/i.test(s.type)||s.g==='co';
   const R=s=>(s.g==='co'?11:rad(Math.max(s.emp,1)))*Math.pow(zt.k,.35);
   const el=g.selectAll('.dot').data(ms).join(s=>s.append(d=>document.createElementNS('http://www.w3.org/2000/svg',isOffice(d)?'rect':'circle')))
     .attr('class',s=>'dot'+(s.merged||!s.emp?' merged':'')+(st.r&&s.region!==st.r&&st.v!=='co'?' dim':''))
-    .attr('fill',s=>s.rate==null?'var(--bg)':c(s.rate)).attr('tabindex',0).attr('role','button').attr('aria-label',s=>s.name);
+    .attr('fill',s=>s.rate==null?'var(--bg)':c(s.g,s.rate)).attr('tabindex',0).attr('role','button').attr('aria-label',s=>s.name);
   el.on('pointerenter pointermove',(e,s)=>showTip(e,s)).on('pointerleave',()=>tip.style.opacity=0)
     .on('click',(e,s)=>select(s.id)).on('keydown',(e,s)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(s.id)}});
   const ss=st.s&&byId.get(st.s);let s1=null,s2=null;
@@ -280,7 +287,7 @@ function kpiBlock(a){
   const ch=prev?`<p class="chg">${a.m-a.pm>=0?'Up':'Down'} ${fmt(Math.abs(a.m-a.pm))} members since ${fdate(prev)} (${pct(a.pe?a.pm/a.pe:null)} then).</p>`:'';
   return `<div class="big"><div><b>${fmt(a.m)}</b><span>Members</span></div><div><b>${fmt(a.e)}</b><span>Employees</span></div><div><b>${pct(a.e?a.m/a.e:null)}</b><span>Share who are members</span></div></div>`+ch;
 }
-const rowHtml=(id,name,sub,m,e,attr='data-id')=>`<div class="row" tabindex="0" ${attr}="${esc(id)}"><span class="n">${esc(name)}</span><span class="v">${e?`${fmt(m)} of ${fmt(e)} · <b>${pct(m/e)}</b>`:esc(sub)}</span><span class="bar"><i style="width:${e?Math.round(m/e*100):0}%"></i></span></div>`;
+const rowHtml=(id,name,sub,m,e,attr='data-id',g='inst')=>`<div class="row" tabindex="0" ${attr}="${esc(id)}"><span class="n">${esc(name)}</span><span class="v">${e?`${fmt(m)} of ${fmt(e)} · <b>${pct(m/e)}</b>`:esc(sub)}</span><span class="bar"><i class="${g}" style="width:${e?Math.round(m/e*100):0}%"></i></span></div>`;
 function drawPanel(){
   const p=document.getElementById('panel');
   if(st.s){
@@ -292,13 +299,13 @@ function drawPanel(){
       const peers=sites.filter(x=>x.g===s.g&&x.region===s.region&&x.emp>=D.minShow&&x.type===s.type).sort((a,b)=>b.rate-a.rate);
       const rk=peers.indexOf(s);if(rk>=0&&peers.length>1&&s.g!=='co')h+=`<p class="chg">Ranks ${rk+1} of ${peers.length} ${s.type==='Community Corrections'?'circuits':'institutions'} in ${esc(s.region)} by share of members.</p>`;
       if(s.note&&!/approximate/i.test(s.note))h+=`<p class="note">${esc(s.note)}.</p>`;}
-    if(s.g==='co'){h+=`<h3 style="margin:8px 0 6px;font-size:17px">Central Office departments</h3><div class="list">`+D.central.map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept')).join('')+'</div>';}
+    if(s.g==='co'){h+=`<h3 style="margin:8px 0 6px;font-size:17px">Central Office departments</h3><div class="list">`+D.central.map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept','co')).join('')+'</div>';}
     p.innerHTML=h;document.getElementById('back').onclick=()=>select(null);
   }else{
     const list=counted().filter(s=>s.lat!=null||s.g==='x');const a=sum(list);
     let h=`<h2>${esc(scopeName())}</h2><p class="where">${st.v==='co'?'All Central Office departments, Tallahassee':`${list.filter(s=>!s.merged&&s.emp).length} locations with staff · as of ${fdate(latest)}`}</p>`+kpiBlock(a);
-    if(st.v==='co'){h+=`<div class="list">`+D.central.map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept')).join('')+'</div>';}
-    else{const off=s=>/office/i.test(s.type)?1:0;const rows=list.filter(s=>s.emp&&s.lat!=null).sort((a,b)=>off(a)-off(b)||b.rate-a.rate||b.emp-a.emp);h+=`<p class="chg">Institutions and circuits ranked by share of members, then offices. Select one for details.</p><div class="list">`+rows.map(s=>rowHtml(s.id,s.name,'',s.mem,s.emp)).join('')+'</div>';}
+    if(st.v==='co'){h+=`<div class="list">`+D.central.map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept','co')).join('')+'</div>';}
+    else{const off=s=>/office/i.test(s.type)?1:0;const rows=list.filter(s=>s.emp&&s.lat!=null).sort((a,b)=>off(a)-off(b)||b.rate-a.rate||b.emp-a.emp);h+=`<p class="chg">Institutions and circuits ranked by share of members, then offices. Select one for details.</p><div class="list">`+rows.map(s=>rowHtml(s.id,s.name,'',s.mem,s.emp,'data-id',s.g)).join('')+'</div>';}
     p.innerHTML=h;
   }
   p.querySelectorAll('.row[data-id]').forEach(r=>{r.onclick=()=>select(r.dataset.id);r.onkeydown=e=>{if(e.key==='Enter')select(r.dataset.id)}});
@@ -306,7 +313,7 @@ function drawPanel(){
 
 // region comparison
 function drawCmp(){
-  const block=(lab,items)=>`<h3 class="cmph">${lab}</h3>`+items.map(x=>`<div class="row" tabindex="0" data-k="${x.k}"><span class="n">${esc(x.n)}</span><span class="bar"><i style="width:${Math.round(x.a.m/x.a.e*100)}%"></i></span><span class="v">${fmt(x.a.m)} of ${fmt(x.a.e)} · <b>${pct(x.a.m/x.a.e)}</b></span></div>`).join('');
+  const block=(lab,items)=>{const g=items[0].k.split('|')[0];return `<h3 class="cmph"><span class="sw ${g}"></span>${lab}</h3>`+items.map(x=>`<div class="row" tabindex="0" data-k="${x.k}"><span class="n">${esc(x.n)}</span><span class="bar"><i class="${g}" style="width:${Math.round(x.a.m/x.a.e*100)}%"></i></span><span class="v">${fmt(x.a.m)} of ${fmt(x.a.e)} · <b>${pct(x.a.m/x.a.e)}</b></span></div>`).join('')};
   const reg=g=>Object.keys(ROMAN).map(r=>({k:g+'|'+r,n:r,a:sum(sites.filter(s=>s.g===g&&s.region===r))}));
   const tot=g=>{const a=sum(sites.filter(s=>s.g===g));return {k:g+'|',n:'All regions',a}};
   document.getElementById('cmp').innerHTML=block('Institutions',[...reg('inst'),tot('inst')])+block('Community Corrections',[...reg('cc'),tot('cc')])+block('Central Office',[{k:'co|',n:'Tallahassee',a:co}]);
@@ -339,7 +346,7 @@ function drawTable(){
     if(x==null&&y==null)return a.name.localeCompare(b.name);if(x==null)return 1;if(y==null)return -1;
     const c=typeof x==='number'?x-y:String(x).localeCompare(String(y),'en',{numeric:true});return c*sortD||TYPE(a).localeCompare(TYPE(b))||a.name.localeCompare(b.name,'en',{numeric:true})});
   const tb=document.querySelector('#tbl tbody');
-  tb.innerHTML=rows.map(s=>`<tr data-id="${esc(s.id)}" tabindex="0"><td>${esc(s.name)}</td><td>${esc(TYPE(s))}</td><td>${esc(REG(s))}</td>${s.merged?`<td class="num" colspan="3">Counted with ${esc(s.region)} Office</td>`:`<td class="num">${s.emp?fmt(s.mem):'–'}</td><td class="num">${s.emp?fmt(s.emp):'–'}</td><td class="num">${pct(s.rate)}</td>`}</tr>`).join('');
+  tb.innerHTML=rows.map(s=>`<tr data-id="${esc(s.id)}" tabindex="0"><td>${esc(s.name)}</td><td><span class="sw ${s.g}"></span>${esc(TYPE(s))}</td><td>${esc(REG(s))}</td>${s.merged?`<td class="num" colspan="3">Counted with ${esc(s.region)} Office</td>`:`<td class="num">${s.emp?fmt(s.mem):'–'}</td><td class="num">${s.emp?fmt(s.emp):'–'}</td><td class="num">${pct(s.rate)}</td>`}</tr>`).join('');
   tb.querySelectorAll('tr').forEach(r=>{const go=()=>{select(r.dataset.id);document.getElementById('mapbox').scrollIntoView({behavior:'smooth',block:'start'})};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter')go()}});
   document.querySelectorAll('#tbl th').forEach(th=>{const on=th.dataset.k===sortK;if(on)th.setAttribute('aria-sort',sortD>0?'ascending':'descending');else th.removeAttribute('aria-sort');const i=th.querySelector('i');if(i)i.textContent=on?(sortD>0?'▲':'▼'):'↕'});
   const ss=document.getElementById('sortsel');const v=sortK+'|'+sortD;if([...ss.options].some(o=>o.value===v))ss.value=v;
