@@ -87,6 +87,10 @@ h3{font-size:18px;margin:0 0 4px}
 .row .bar i{display:block;height:100%;border-radius:4px;transition:width .5s}
 .row .bar i.inst{background:var(--ginst)}.row .bar i.cc{background:var(--gcc)}.row .bar i.co{background:var(--gco)}
 .row .sm{grid-column:1/-1;font-size:13px;color:var(--muted)}
+.lsort{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0 0 10px;font-size:14px;color:var(--muted)}
+.lsort button{font:inherit;font-size:14px;font-weight:600;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer}
+.lsort button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.lgh{font-size:15px;font-weight:800;margin:14px 0 2px;padding-bottom:4px;border-bottom:2px solid var(--line)}.lgh:first-child{margin-top:0}
 .more{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin-top:10px}
 .band{padding:30px 0 6px}
 .chart{position:relative}
@@ -142,6 +146,7 @@ footer a{color:inherit}
     <div class="detail" id="detail" hidden></div>
     <h2 id="listh" tabindex="-1">Locations so far</h2>
     <p class="lead" id="listlead"></p>
+    <div class="lsort" role="group" aria-label="Order the list"><span aria-hidden="true">Order:</span><button type="button" data-o="group">By group and region</button><button type="button" data-o="amount">By amount</button></div>
     <div class="list" id="list"></div>
     <button class="more" id="more" type="button"></button>
   </div>
@@ -252,12 +257,15 @@ function kpis(){
 }
 function list(){
   const fid=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#list .row')?document.activeElement.dataset.id:null;
-  const rows=sites.filter(inScope).map(s=>({s,v:val(s,t),p:t>0?val(s,t-1):null})).filter(r=>r.v).sort((a,b)=>b.v[1]-a.v[1]);
-  const lim=showAll?rows.length:12, mx=rows.length?rows[0].v[1]:1;
+  const rows=sites.filter(inScope).map(s=>({s,v:val(s,t),p:t>0?val(s,t-1):null})).filter(r=>r.v).sort(lsort==='group'?((a,b)=>GO[a.s.g]-GO[b.s.g]||RO(a.s)-RO(b.s)||b.v[1]-a.v[1]):((a,b)=>b.v[1]-a.v[1]));
+  const lim=showAll||lsort==='group'?rows.length:12, mx=rows.length?d3.max(rows,r=>r.v[1]):1;
+  document.querySelectorAll('.lsort button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===lsort));
   $('listh').textContent=`Locations through ${thru(t)}`;
-  $('listlead').textContent=rows.length?`${rows.length} ${flt?flt.label.replace(/^all /,''):(rows.length===1?'location':'locations')} shown, ranked by assistance paid so far. Select one to follow it.`:`No location has reached ${G.min} assists yet.`;
+  $('listlead').textContent=rows.length?`${rows.length} ${flt?flt.label.replace(/^all /,''):(rows.length===1?'location':'locations')} shown, ${lsort==='group'?'grouped by Central Office, then institution and Community Corrections regions':'ranked by assistance paid so far'}. Select one to follow it.`:`No location has reached ${G.min} assists yet.`;
   $('list').innerHTML='';
+  let lastH='';
   rows.slice(0,lim).forEach(({s,v,p})=>{
+    if(lsort==='group'){const hd=s.g==='co'?'Central Office':`${s.g==='inst'?'Institutions':'Community Corrections'}, ${s.region}`;if(hd!==lastH){lastH=hd;const h=document.createElement('h3');h.className='lgh';h.textContent=hd;$('list').append(h)}}
     const add=v[1]-(p?p[1]:0);
     const b=document.createElement('button'); b.className='row'; b.type='button'; b.setAttribute('aria-pressed',sel===s.id);
     b.innerHTML=`<span class="nm"></span><span class="v">${money(v[1])}</span><span class="bar"><i class="${s.g}" style="width:${(v[1]/mx*100).toFixed(1)}%"></i></span><span class="sm">${num(v[0])} assists · ${GN[s.g]}${add>0&&p?` · +${money(add)} this quarter`:''}${!p&&t>0?' · new this quarter':''}</span>`;
@@ -265,9 +273,11 @@ function list(){
     $('list').append(b);
   });
   if(fid){const f=[...$('list').children].find(x=>x.dataset.id===fid);if(f)f.focus();else $('listh').focus()}
-  const more=$('more'); more.hidden=rows.length<=12; more.textContent=showAll?'Show top 12':`Show all ${rows.length}`;
+  const more=$('more'); more.hidden=lsort==='group'||rows.length<=12; more.textContent=showAll?'Show top 12':`Show all ${rows.length}`;
 }
 $('more').onclick=()=>{showAll=!showAll;list()};
+let lsort='group';const GO={co:0,inst:1,cc:2},RO=s=>['Region I','Region II','Region III','Region IV'].indexOf(s.region);
+document.querySelectorAll('.lsort button').forEach(b=>b.onclick=()=>{lsort=b.dataset.o;showAll=false;list()});
 function detail(){
   const el=$('detail');
   if(!sel){el.hidden=true;return}
