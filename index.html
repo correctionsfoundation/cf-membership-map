@@ -133,6 +133,8 @@ th button i{font-style:normal;font-size:11px;opacity:.45}th[aria-sort] button i{
 .eapbox h3{margin:0 0 6px;font-size:16px}.eapbox p{margin:0;font-size:15px}.eapbox .m{color:var(--muted);font-size:14px}
 .kpis2{border-top:1px solid rgba(255,255,255,.22);padding-top:16px;margin-top:16px}.kpis2 .cap{flex-basis:100%;color:var(--gold);font-weight:700;font-size:15px;margin-bottom:-6px}
 .eapmode{margin:0 0 16px}
+.growlink{color:#fff;font-weight:700;margin-left:14px;text-decoration:underline;text-underline-offset:4px;display:inline-block;padding:8px 0}.growlink:hover{color:var(--gold)}
+.growp{margin:-4px 0 14px}.growp a{color:var(--btn);font-weight:700;text-underline-offset:4px;display:inline-block;padding:8px 0}
 .eapbox .k{font-weight:700;font-size:14px;margin:10px 0 2px}.eapbox h3+.k{margin-top:0}
 header .kpi .fy{display:block;color:var(--gold);font-size:14px;margin-top:2px}header .kpi .fy b{display:inline;font-size:inherit;font-weight:700}
 .sw2.navy{background:var(--ginst)}
@@ -206,6 +208,7 @@ footer p{max-width:80ch}
 <section class="band eapband" id="eap" hidden><div class="wrap">
   <h2 id="eaphead">Employee assistance</h2>
   <p class="lead" id="eaplead"></p>
+  <p class="growp"><a href="growth.html">See how assistance has grown at each location, month by month<span aria-hidden="true">&nbsp;→</span></a></p>
   <div class="seg eapmode" id="eapmode" role="group" aria-label="Period"></div>
   <div class="eapk" id="eapk"></div>
   <p class="eapleg"><span class="sw2 reg"></span>Employee assistance (in each group's color) <span class="sw2 dr"></span>Disaster relief</p>
@@ -391,7 +394,7 @@ function drawHeaderEap(){
   const fyAll=F?esum([...F.regions,F.unknown]):null;
   const items=[['Statewide assistance',all,fyAll],...[['inst','Institutions'],['cc','Community Corrections'],['co','Central Office']].map(([g,l])=>[l,gs(E,g),F?gs(F,g):null])];
   const k2=document.getElementById('kpis2');k2.hidden=false;
-  k2.innerHTML=`<div class="cap">Employee assistance since ${monthYear(E.from)}</div>`+items.map(([l,a,f])=>`<div class="kpi"><b>${money(tt(a))}</b><span>${l} · ${fmt(tn(a))} assists</span>${f?`<span class="fy">${F.label}: <b>${money(tt(f))}</b> · ${fmt(tn(f))} assists</span>`:''}</div>`).join('');
+  k2.innerHTML=`<div class="cap">Employee assistance since ${monthYear(E.from)} <a class="growlink" href="growth.html">See how it has grown<span aria-hidden="true">&nbsp;→</span></a></div>`+items.map(([l,a,f])=>`<div class="kpi"><b>${money(tt(a))}</b><span>${l} · ${fmt(tn(a))} assists</span>${f?`<span class="fy">${F.label}: <b>${money(tt(f))}</b> · ${fmt(tn(f))} assists</span>`:''}</div>`).join('');
 }
 function drawEap(){
   if(!E)return;document.getElementById('eap').hidden=false;drawHeaderEap();
