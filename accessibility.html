@@ -33,6 +33,7 @@ a{color:var(--link);text-underline-offset:3px}
 :focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
 header :focus-visible{outline-color:#fdc719}
 #main:focus{outline:none}
+.legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;line-height:1.5}.legal p{margin:0 0 8px;max-width:none}.legal a{display:inline;padding:0}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 40px;color:var(--muted);font-size:15px}
 </style>
 </head>
@@ -83,6 +84,12 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 40px;colo
 
 <footer><div class="wrap">
   <p><a href="./">Membership map</a> · <a href="growth.html">Employee assistance growth</a> · <a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a></p>
+  <div class="legal">
+    <p>A COPY OF THE OFFICIAL REGISTRATION AND FINANCIAL INFORMATION MAY BE OBTAINED FROM THE DIVISION OF CONSUMER SERVICES BY CALLING TOLL-FREE (<a href="tel:+18004357352">800-435-7352</a>) WITHIN THE STATE. REGISTRATION DOES NOT IMPLY ENDORSEMENT, APPROVAL, OR RECOMMENDATION BY THE STATE.</p>
+    <p>Established as a non-profit Direct Support Organization for the Florida Department of Corrections pursuant to Chapter 944.802, Florida Statutes. Contributions to the Corrections Foundation, a 501(c)3 non-profit corporation, may be tax-deductible for federal income tax purposes. *The Corrections Foundation receives compensation for referrals to other services. Tax ID#: 59-3440417.</p>
+    <p>&copy; Copyright 1996&ndash;<span class="cy">2026</span> Corrections Foundation, Inc.</p>
+  </div>
+  <script>document.querySelectorAll('.cy').forEach(e=>e.textContent=new Date().getFullYear())</script>
 </div></footer>
 </body>
 </html>
