@@ -93,6 +93,9 @@ h3{font-size:18px;margin:0 0 4px}
 #line .mk{fill:var(--gold);stroke:var(--navy);stroke-width:2}
 .sel-note{font-size:14px;color:var(--muted)}
 @media(prefers-reduced-motion:reduce){.row .bar i{transition:none}}
+.scopebar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;background:var(--plane2);border-left:4px solid var(--gold);border-radius:6px;padding:6px 12px;margin-bottom:14px;font-weight:700}
+.scopebar button{font:inherit;font-size:14px;font-weight:600;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;min-height:44px;padding:0}
+#map .dot.off{opacity:.15}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 40px;color:var(--muted);font-size:14px}
 footer p{max-width:80ch}
 footer a{color:inherit}
@@ -104,7 +107,7 @@ footer a{color:inherit}
     <p class="org">Corrections Foundation · Employee Assistance</p>
     <h1 id="h1">How employee assistance has grown</h1>
     <p class="sub" id="sub"></p>
-    <div class="links"><a href="./"><span aria-hidden="true">←&nbsp;</span>Back to the membership map</a><a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a></div>
+    <div class="links"><a href="./" id="backmap"><span aria-hidden="true">←&nbsp;</span>Back to the membership map</a><a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a></div>
   </div></div>
   <div class="kpis" id="kpis" aria-live="polite"></div>
 </div></header>
@@ -122,6 +125,7 @@ footer a{color:inherit}
     </div>
   </div>
   <div>
+    <div class="scopebar" id="scopebar" hidden></div>
     <div class="detail" id="detail" hidden></div>
     <h2 id="listh">Locations so far</h2>
     <p class="lead" id="listlead"></p>
@@ -204,6 +208,8 @@ function update(anim=true){
   const dur=anim&&!reduce?600:0;
   gD.selectAll('circle').sort((a,b)=>radius(b,t)-radius(a,t))
     .transition().duration(dur).attr('r',d=>radius(d,t));
+  gD.selectAll('circle').classed('off',d=>!inScope(d));
+  scopebar();
   gR.selectAll('circle').data(sel?[sites.find(s=>s.id===sel)]:[]).join('circle').attr('class','ring')
     .attr('cx',d=>proj([d.lng,d.lat])[0]).attr('cy',d=>proj([d.lng,d.lat])[1])
     .transition().duration(dur).attr('r',d=>Math.max(radius(d,t),4)+4);
@@ -217,10 +223,10 @@ function kpis(){
   $('kpis').innerHTML=`<p class="kh">Paid from ${fromTxt} through ${thru(t)}</p>`+k(st,'Statewide')+k(g.inst[t],'Institutions')+k(g.cc[t],'Community Corrections')+k(g.co[t],'Central Office');
 }
 function list(){
-  const rows=sites.map(s=>({s,v:val(s,t),p:t>0?val(s,t-1):null})).filter(r=>r.v).sort((a,b)=>b.v[1]-a.v[1]);
+  const rows=sites.filter(inScope).map(s=>({s,v:val(s,t),p:t>0?val(s,t-1):null})).filter(r=>r.v).sort((a,b)=>b.v[1]-a.v[1]);
   const lim=showAll?rows.length:12, mx=rows.length?rows[0].v[1]:1;
   $('listh').textContent=`Locations through ${thru(t)}`;
-  $('listlead').textContent=rows.length?`${rows.length} locations shown, ranked by assistance paid so far. Select one to follow it.`:`No location has reached ${G.min} assists yet.`;
+  $('listlead').textContent=rows.length?`${rows.length} ${flt?flt.label.replace(/^all /,''):(rows.length===1?'location':'locations')} shown, ranked by assistance paid so far. Select one to follow it.`:`No location has reached ${G.min} assists yet.`;
   $('list').innerHTML='';
   rows.slice(0,lim).forEach(({s,v,p})=>{
     const add=v[1]-(p?p[1]:0);
@@ -245,7 +251,7 @@ function detail(){
   el.querySelector('h3').textContent=s.name;
   $('clear').onclick=()=>select(null);
 }
-function select(id){sel=(sel===id?null:id);update(false);if(sel&&matchMedia('(max-width:860px)').matches)$('detail').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
+function select(id){missing=false;sel=(sel===id?null:id);update(false);if(sel&&matchMedia('(max-width:860px)').matches)$('detail').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
 
 // ---------- line chart ----------
 const ls=d3.select('#line');
@@ -253,7 +259,7 @@ function line(){
   const w=$('line').clientWidth||800, h=Math.min(300,Math.max(220,w*0.32)), m={l:70,r:16,t:14,b:30};
   ls.attr('viewBox',`0 0 ${w} ${h}`).attr('height',h).selectAll('*').remove();
   const x=d3.scalePoint().domain(d3.range(N)).range([m.l,w-m.r]);
-  const s=sel?sites.find(z=>z.id===sel):null;
+  const ss=sel?sites.find(z=>z.id===sel):null, s=ss?{name:ss.name,s:ss.s}:flt?{name:flt.g==='inst'?'all institutions':'all Community Corrections',s:G.groups[flt.g]}:null;
   const y=d3.scaleLinear().domain([0,d3.max(G.state,d=>d[1])]).nice().range([h-m.b,m.t]);
   ls.append('g').attr('class','grid').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(w-m.l-m.r)).tickFormat('')).call(g=>g.select('.domain').remove());
   ls.append('g').attr('class','ax').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(v=>'$'+d3.format('~s')(v).replace('G','B'))).call(g=>g.select('.domain').remove());
@@ -280,6 +286,29 @@ function line(){
   $('linelead').innerHTML=s?`<span style="color:var(--ginst);font-weight:700">━</span> Statewide &nbsp; <span style="color:var(--gcc);font-weight:700">━</span> <span id="lsn"></span>. Select a quarter to jump to it.`:`Total assistance paid since ${fromTxt}, at the end of each quarter. Select a location to compare it, or a quarter to jump to it.`;
   if(s)$('lsn').textContent=s.name;
 }
+
+// ---------- scope from the main map's link ----------
+let flt=null, missing=false;
+const inScope=d=>!flt||(d.g===flt.g&&(!flt.region||d.region===flt.region));
+const RN=['Region I','Region II','Region III','Region IV'];
+function fromHash(){
+  const h=decodeURIComponent(location.hash.slice(1));flt=null;missing=false;sel=null;
+  if(h.startsWith('site-')){const id=h.slice(5);if(sites.some(x=>x.id===id))sel=id;else missing=true}
+  else{const m=h.match(/^(institutions|community-corrections|central-office)(?:-region-([1-4]))?$/);
+    if(m){const g={institutions:'inst','community-corrections':'cc','central-office':'co'}[m[1]],region=m[2]&&g!=='co'?RN[m[2]-1]:'';
+      if(g==='co'){const c=sites.find(x=>x.g==='co');if(c){sel=c.id;$('backmap').href='./#'+h;return}}
+      flt={g,region,label:g==='co'?'Central Office':region?`${region} ${g==='inst'?'institutions':'Community Corrections'}`:(g==='inst'?'all institutions':'all Community Corrections')}}}
+  $('backmap').href='./'+(h?'#'+h:'');
+}
+function scopebar(){
+  const el=$('scopebar');
+  if(missing){el.hidden=false;el.innerHTML=`<span>That location has fewer than ${G.min} assists, so it is counted only in its region total.</span><button type="button" id="clrscope">Show all locations</button>`}
+  else if(flt){el.hidden=false;el.innerHTML=`<span>Showing ${flt.label}</span><button type="button" id="clrscope">Show all locations</button>`}
+  else{el.hidden=true;return}
+  $('clrscope').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);fromHash();showAll=false;update(false)};
+}
+addEventListener('hashchange',()=>{fromHash();update(false)});
+fromHash();
 
 // ---------- controls ----------
 function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Play';$('play').setAttribute('aria-label','Play the quarters in order')}

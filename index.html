@@ -165,6 +165,8 @@ th button i{font-style:normal;font-size:11px;opacity:.45}th[aria-sort] button i{
 .eapbox h3{margin:0 0 6px;font-size:16px}.eapbox p{margin:0;font-size:15px}.eapbox .m{color:var(--muted);font-size:14px}
 .kpis2{border-top:1px solid rgba(255,255,255,.22);padding-top:16px;margin-top:16px}.kpis2 .cap{flex-basis:100%;color:var(--gold);font-weight:700;font-size:15px;margin-bottom:-6px}
 .eapmode{margin:0 0 16px}
+.growrow{margin:12px 0 0!important}.growbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:6px;background:var(--btn);color:var(--btn-ink);font-weight:700;font-size:15px;text-decoration:none}.growbtn:hover{filter:brightness(1.1)}
+@media print{.growrow{display:none!important}}
 .growlink{color:#fff;font-weight:700;margin-left:14px;text-decoration:underline;text-underline-offset:4px;display:inline-block;padding:8px 0}.growlink:hover{color:var(--gold)}
 .growp{margin:-4px 0 14px}.growp a{color:var(--btn);font-weight:700;text-underline-offset:4px;display:inline-block;padding:8px 0}
 .eapbox .k{font-weight:700;font-size:14px;margin:10px 0 2px}.eapbox h3+.k{margin-top:0}
@@ -399,12 +401,13 @@ function cmpPrior(cur,prev){
   let d='';if(cur&&!cur.small){const x=tt(cur)-tt(prev);d=x===0?' (no change)':` (${x>0?'up':'down'} ${money(Math.abs(x))})`}
   return `<p class="m">Same period last year (${P.label}): ${money(tt(prev))} · ${fmt(tn(prev))} assists${d}.</p>`;
 }
+const growLink=()=>`<p class="growrow"><a class="growbtn" href="growth.html#${hashOf()}">See assistance growth over time<span aria-hidden="true">&nbsp;→</span></a></p>`;
 function eapSite(s){
   if(!E)return '';let h='<div class="eapbox"><h3>Employee assistance</h3>';
   const blk=(src,lab,withPrior)=>{const e=EAPS(s.id,src);let b=`<p class="k">${lab}</p>`;b+=!e?'<p class="m">No assists recorded.</p>':e.small?smallTxt(s):eapLine(e);if(withPrior)b+=cmpPrior(e,EAPS(s.id,P));return b};
   if(F)h+=blk(F,`This fiscal year, ${F.label} (${per(F)})`,true);
   h+=blk(E,`All time, since ${fdate(E.from)}`,false);
-  return h+'</div>';
+  return h+growLink()+'</div>';
 }
 function scopeSum(src){let rs=src.regions;if(st.v!=='all')rs=rs.filter(r=>r.g===st.v&&(!st.r||r.region===st.r));return esum(st.v==='all'?[...rs,src.unknown]:rs)}
 function eapScope(){
@@ -412,13 +415,13 @@ function eapScope(){
   let h='<div class="eapbox"><h3>Employee assistance</h3>';
   if(F){const f=scopeSum(F);h+=`<p class="k">This fiscal year, ${F.label}</p>`+(tn(f)?eapLine(f):'<p class="m">No assists recorded.</p>');if(P){const pr=scopeSum(P);h+=cmpPrior(f,tn(pr)?pr:null)}}
   h+=`<p class="k">All time, since ${fdate(E.from)}</p>`+eapLine(a);
-  return h+`<p class="m"><button type="button" class="back eaplink" style="min-height:0">See details</button></p></div>`;
+  return h+growLink()+`<p class="m"><button type="button" class="back eaplink" style="min-height:0">See details</button></p></div>`;
 }
 function eapScopeCO(){if(!E)return '';const r=E.regions.find(r=>r.g==='co');if(!r)return '';
   let h='<div class="eapbox"><h3>Employee assistance</h3>';
   if(F){const f=F.regions.find(r=>r.g==='co');h+=`<p class="k">This fiscal year, ${F.label}</p>`+(f?eapLine(f):'<p class="m">No assists recorded.</p>')}
   h+=`<p class="k">All time, since ${fdate(E.from)}</p>`+eapLine(r);
-  return h+`<div class="list" data-ph="Employee assistance by bureau, all time" style="max-height:none;margin-top:8px">`+E.bureaus.slice().sort((a,b)=>tt(b)-tt(a)).map(b=>`<div class="row" style="cursor:default"><span class="n">${esc(b.name)}</span><span class="v">${fmt(tn(b))} · ${money(tt(b))}</span></div>`).join('')+`</div><p class="m pbx">Bureaus, all time</p></div>`}
+  return h+`<div class="list" data-ph="Employee assistance by bureau, all time" style="max-height:none;margin-top:8px">`+E.bureaus.slice().sort((a,b)=>tt(b)-tt(a)).map(b=>`<div class="row" style="cursor:default"><span class="n">${esc(b.name)}</span><span class="v">${fmt(tn(b))} · ${money(tt(b))}</span></div>`).join('')+`</div><p class="m pbx">Bureaus, all time</p>`+growLink()+`</div>`}
 function eapCells(s){if(!E)return '';const c=src=>{const e=EAPS(s.id,src);if(!e)return '<td class="num">–</td>';if(e.small)return `<td class="num">&lt;${E.min}</td>`;return `<td class="num">${money(tt(e))}</td>`};
   const e=EAPS(s.id);const n=!e?'–':e.small?`&lt;${E.min}`:fmt(tn(e));
   return `<td class="num">${n}</td>${c(E)}${F?c(F):''}`}
