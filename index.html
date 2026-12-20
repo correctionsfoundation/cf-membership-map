@@ -76,6 +76,9 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:
 .cmph .sw{width:12px;height:12px}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:14px;line-height:1.35;max-width:300px;opacity:0;transition:opacity .1s}
 .tip b{display:block}
+.tfilt{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 6px}
+.tcount{font-size:14px;color:var(--muted);margin:4px 0 10px}
+@media print{.tfilt{display:none}}
 .recbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .reclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 28px}
 .rrow{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:9px 2px;border-bottom:1px solid var(--line)}
@@ -310,7 +313,10 @@ footer p{max-width:80ch}
 
 <section aria-labelledby="sech4" class="band"><div class="wrap">
   <h2 id="sech4">Every location</h2>
-  <p class="lead">All institutions, circuit offices, and offices, with the latest counts. Select a column heading to sort, or a row to see it on the map.</p>
+  <p class="lead">All institutions, circuit offices, and offices, with the latest counts. Use the buttons to narrow the list, select a column heading to sort, or select a location to see it on the map.</p>
+  <div class="tfilt"><div class="seg" id="tview" role="group" aria-label="Show in table"><button type="button" data-v="all">Statewide</button><button type="button" data-v="inst">Institutions</button><button type="button" data-v="cc">Community Corrections</button><button type="button" data-v="co">Central Office</button></div>
+  <div class="seg" id="treg" role="group" aria-label="Region in table (choose Institutions or Community Corrections first)"><button type="button" data-r="">All regions</button><button type="button" data-r="Region I" aria-label="Region I">I</button><button type="button" data-r="Region II" aria-label="Region II">II</button><button type="button" data-r="Region III" aria-label="Region III">III</button><button type="button" data-r="Region IV" aria-label="Region IV">IV</button></div></div>
+  <p class="tcount" id="tcount" aria-live="polite"></p>
   <div class="msort"><label for="sortsel">Sort by</label><select id="sortsel"><option value="name|1">Location (A to Z)</option><option value="type|1">Type</option><option value="region|1">Region</option><option value="mem|-1">Members (most first)</option><option value="emp|-1">Employees (most first)</option><option value="rate|-1">Share (highest first)</option><option value="rate|1">Share (lowest first)</option><option value="eapn|-1">Assists (most first)</option><option value="eapa|-1">Assistance $ (most first)</option><option value="eapf|-1">FY assistance $ (most first)</option></select></div>
   <div class="scroll"><table class="stack" id="tbl"><thead><tr><th scope="col" data-k="name">Location</th><th scope="col" data-k="type">Type</th><th scope="col" data-k="region">Region</th><th scope="col" class="num" data-k="mem">Members</th><th scope="col" class="num" data-k="emp">Employees</th><th scope="col" class="num" data-k="rate">Share</th><th scope="col" class="num" data-k="eapn">Assists</th><th scope="col" class="num" data-k="eapa">Assistance</th><th scope="col" class="num" data-k="eapf">FY assistance</th></tr></thead><tbody></tbody></table></div>
 </div></section>
@@ -633,8 +639,12 @@ let sortK='name',sortD=1;
 const TYPE=s=>s.type==='CC regional office'?'Community Corrections office':s.type;
 const REG=s=>s.g==='co'?'Tallahassee':s.region;
 function sortVal(s,k){if(k==='eapn'||k==='eapa'||k==='eapf'){const e=EAPS(s.id,k==='eapf'?F:E);return e&&!e.small?(k==='eapn'?tn(e):tt(e)):null}if(k==='name')return s.name;if(k==='type')return TYPE(s);if(k==='region')return REG(s);if(s.merged||!s.emp)return null;return k==='rate'?s.rate:s[k]}
+let tV='all',tR='';
 function drawTable(){
-  const base=sites.filter(s=>s.lat!=null);
+  document.querySelectorAll('#tview button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tV));
+  document.querySelectorAll('#treg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.r===tR);b.disabled=tV==='all'||tV==='co'});
+  const base=sites.filter(s=>s.lat!=null&&(tV==='all'||s.g===tV)&&(!tR||tV==='all'||tV==='co'||s.region===tR));
+  document.getElementById('tcount').textContent=`Showing ${base.length} ${tV==='all'?'locations statewide':(tR?tR+' ':'')+({inst:'institutions and offices',cc:'Community Corrections locations',co:'Central Office location'}[tV])}.`;
   const rows=base.sort((a,b)=>{const x=sortVal(a,sortK),y=sortVal(b,sortK);
     if(x==null&&y==null)return a.name.localeCompare(b.name);if(x==null)return 1;if(y==null)return -1;
     const c=typeof x==='number'?x-y:String(x).localeCompare(String(y),'en',{numeric:true});return c*sortD||TYPE(a).localeCompare(TYPE(b))||a.name.localeCompare(b.name,'en',{numeric:true})});
@@ -688,6 +698,8 @@ document.addEventListener('keydown',e=>{if(e.key===' '&&e.target.matches('[role=
 addEventListener('hashchange',()=>{fromHash();render()});
 document.addEventListener('click',e=>{if(e.target.closest('.eaplink')){const sec=document.getElementById('eap');sec.scrollIntoView({behavior:SB(),block:'start'});const h=document.getElementById('eaphead');h.tabIndex=-1;h.focus({preventScroll:true})}});
 
+document.querySelectorAll('#tview button').forEach(b=>b.onclick=()=>{tV=b.dataset.v;if(tV==='all'||tV==='co')tR='';drawTable()});
+document.querySelectorAll('#treg button').forEach(b=>b.onclick=()=>{tR=b.dataset.r;drawTable()});
 // recruitment: where membership can grow
 let recG='all',recAll=false;
 function recRows(){
