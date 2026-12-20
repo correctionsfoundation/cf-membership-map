@@ -113,6 +113,8 @@ header :focus-visible{outline-color:#fdc719}
 #listh:focus{outline:none}#main:focus{outline:none}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 .legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;line-height:1.5}.legal p{margin:0 0 8px;max-width:none}.legal a{display:inline;padding:0}
+.detail .dh{font-size:18px;margin:0 0 4px}
+.fnav a{display:inline-block;padding:6px 0;color:inherit;text-underline-offset:3px}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 40px;color:var(--muted);font-size:14px}
 footer p{max-width:80ch}
 footer a{color:inherit}
@@ -134,6 +136,7 @@ footer a{color:inherit}
   <button class="play" id="play" type="button" aria-label="Play the quarters in order">▶ Play</button>
   <div class="slider"><input type="range" id="slider" min="0" value="0" aria-label="Quarter"><div class="ticks" id="ticks" aria-hidden="true"></div></div>
   <div class="mlabel" id="mlabel" aria-live="polite"></div>
+  <p class="sr" id="announce" aria-live="polite"></p>
 </div></div>
 
 <main class="wrap" id="main" tabindex="-1">
@@ -170,7 +173,7 @@ footer a{color:inherit}
 <footer><div class="wrap">
   <p id="foot"></p>
   <p>Only totals are shown. No names, reasons, or individual payments are published.</p>
-  <p><a href="accessibility.html">Accessibility statement</a></p>
+  <p class="fnav"><a href="./">Membership map</a> · <a href="growth.html">Employee assistance growth</a> · <a href="accessibility.html">Accessibility statement</a> · <a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a> · <a href="https://www.correctionsfoundation.org/employee-assistance/employee-assistance-criteria/" target="_top">Get employee assistance</a></p>
   <div class="legal">
     <p>A COPY OF THE OFFICIAL REGISTRATION AND FINANCIAL INFORMATION MAY BE OBTAINED FROM THE DIVISION OF CONSUMER SERVICES BY CALLING TOLL-FREE (<a href="tel:+18004357352">800-435-7352</a>) WITHIN THE STATE. REGISTRATION DOES NOT IMPLY ENDORSEMENT, APPROVAL, OR RECOMMENDATION BY THE STATE.</p>
     <p>Established as a non-profit Direct Support Organization for the Florida Department of Corrections pursuant to Chapter 944.802, Florida Statutes. Contributions to the Corrections Foundation, a 501(c)3 non-profit corporation, may be tax-deductible for federal income tax purposes. *The Corrections Foundation receives compensation for referrals to other services. Tax ID#: 59-3440417.</p>
@@ -278,21 +281,23 @@ function list(){
 }
 $('more').onclick=()=>{showAll=!showAll;list()};
 let lsort='group';const GO={co:0,inst:1,cc:2},RO=s=>['Region I','Region II','Region III','Region IV'].indexOf(s.region);
-document.querySelectorAll('.lsort button').forEach(b=>b.onclick=()=>{lsort=b.dataset.o;showAll=false;list()});
+document.querySelectorAll('.lsort button').forEach(b=>b.onclick=()=>{lsort=b.dataset.o;showAll=false;list();$('announce').textContent=lsort==='group'?'List grouped by Central Office and regions':'List ranked by amount'});
 function detail(){
   const el=$('detail');
-  if(!sel){el.hidden=true;return}
+  const T0='How Corrections Foundation Employee Assistance Has Grown | Florida Department of Corrections';
+  if(!sel){el.hidden=true;document.title=flt?flt.label.replace(/^all /,'All ')+' | '+T0:T0;return}
+  document.title=sites.find(x=>x.id===sel).name+' | '+T0;
   const s=sites.find(x=>x.id===sel), v=val(s,t);
   const first=s.s.findIndex(x=>x);
   el.hidden=false;
-  el.innerHTML=`<h3></h3><div class="meta">${GN[s.g]}${s.g!=='co'?' · '+s.region:''}</div>
+  el.innerHTML=`<h2 class="dh"></h2><div class="meta">${GN[s.g]}${s.g!=='co'?' · '+s.region:''}</div>
    <div class="big">${v?money(v[1]):'Not shown yet'}</div>
    <div class="meta">${v?`${num(v[0])} assists through ${thru(t)}`:`Appears in ${P[first].label}, once it reaches ${G.min} assists`}</div>
    <button type="button" id="clear">Clear selection</button>`;
-  el.querySelector('h3').textContent=s.name;
+  el.querySelector('h2').textContent=s.name;
   $('clear').onclick=()=>{select(null);$('listh').focus()};
 }
-function select(id){missing=false;sel=(sel===id?null:id);update(false);if(sel&&matchMedia('(max-width:860px)').matches)$('detail').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
+function select(id){missing=false;sel=(sel===id?null:id);{const s0=sel&&sites.find(x=>x.id===sel);$('announce').textContent=s0?`Selected ${s0.name}`:'Selection cleared';0}update(false);if(sel&&matchMedia('(max-width:860px)').matches)$('detail').scrollIntoView({block:'nearest',behavior:reduce?'auto':'smooth'})}
 
 // ---------- line chart ----------
 const ls=d3.select('#line');
@@ -307,12 +312,12 @@ function line(){
   const yt=yearTicks(w<560?3:10);
   ls.append('g').attr('class','ax').attr('transform',`translate(0,${h-m.b})`).call(d3.axisBottom(x).tickValues([0,...yt].filter((v,i,a)=>a.indexOf(v)===i)).tickFormat(i=>i===0?'Q'+P[i].q+' '+P[i].y:P[i].y));
   const ln=d3.line().defined(d=>d).x((d,i)=>x(i)).y(d=>y(d[1]));
-  ls.append('path').attr('d',ln(G.state)).attr('fill','none').attr('stroke','var(--ginst)').attr('stroke-width',2).attr('opacity',s?.35:1);
+  ls.append('path').attr('d',ln(G.state)).attr('fill','none').attr('stroke',s?'var(--muted)':'var(--ginst)').attr('stroke-width',2).attr('stroke-dasharray',s?'6 4':null);
   if(s){
     ls.append('path').attr('d',ln(s.s)).attr('fill','none').attr('stroke','var(--gcc)').attr('stroke-width',2.5);
     const y2=s.s[t]; if(y2) ls.append('circle').attr('class','mk').attr('r',6).attr('cx',x(t)).attr('cy',y(y2[1]));
   }
-  ls.append('line').attr('x1',x(t)).attr('x2',x(t)).attr('y1',m.t).attr('y2',h-m.b).attr('stroke','var(--gold)').attr('stroke-width',2);
+  ls.append('line').attr('x1',x(t)).attr('x2',x(t)).attr('y1',m.t).attr('y2',h-m.b).attr('stroke','var(--muted)').attr('stroke-width',1.5).attr('stroke-dasharray','2 3');
   ls.append('circle').attr('class','mk').attr('r',6).attr('cx',x(t)).attr('cy',y(G.state[t][1]));
   ls.append('rect').attr('x',m.l).attr('y',m.t).attr('width',w-m.l-m.r).attr('height',h-m.t-m.b).attr('fill','transparent')
     .on('mousemove',e=>{
@@ -324,7 +329,7 @@ function line(){
     }).on('mouseleave',()=>$('tip2').style.opacity=0)
     .on('click',e=>{const [px]=d3.pointer(e);stop();t=Math.max(0,Math.min(N-1,Math.round((px-m.l)/((w-m.l-m.r)/(N-1)||1))));update()});
   $('lineh').textContent=s?`Running total: statewide and ${s.name}`:'Statewide running total';
-  $('linelead').innerHTML=s?`<span style="color:var(--ginst);font-weight:700">━</span> Statewide &nbsp; <span style="color:var(--gcc);font-weight:700">━</span> <span id="lsn"></span>. Select a quarter to jump to it.`:`Total assistance paid since ${fromTxt}, at the end of each quarter. Select a location to compare it, or a quarter to jump to it.`;
+  $('linelead').innerHTML=s?`<span style="color:var(--muted);font-weight:700">╍</span> Statewide (dashed) &nbsp; <span style="color:var(--gcc);font-weight:700">━</span> <span id="lsn"></span> (solid). Select a quarter to jump to it.`:`Total assistance paid since ${fromTxt}, at the end of each quarter. Select a location to compare it, or a quarter to jump to it.`;
   if(s)$('lsn').textContent=s.name;
   const tb=$('linetbl');tb.innerHTML=`<caption>Running total of assistance by quarter</caption><thead><tr><th scope="col">Quarter</th><th scope="col">Statewide</th>${s?'<th scope="col"></th>':''}</tr></thead><tbody>`+P.map((p,i)=>`<tr><th scope="row">${p.label}</th><td>${money(G.state[i][1])}</td>${s?`<td>${s.s[i]?money(s.s[i][1]):'not shown'}</td>`:''}</tr>`).join('')+'</tbody>';
   if(s)tb.querySelector('thead th:last-child').textContent=s.name;

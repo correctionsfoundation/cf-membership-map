@@ -35,6 +35,7 @@ a{color:var(--link);text-underline-offset:3px}
 header :focus-visible{outline-color:#fdc719}
 #main:focus{outline:none}
 .legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;line-height:1.5}.legal p{margin:0 0 8px;max-width:none}.legal a{display:inline;padding:0}
+.fnav a{display:inline-block;padding:6px 0;color:inherit;text-underline-offset:3px}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 40px;color:var(--muted);font-size:15px}
 </style>
 </head>
@@ -56,23 +57,28 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 40px;colo
 
   <h2>What we have done</h2>
   <ul>
-    <li>Every button, link, and form field has a clear name for screen readers. Links that open a new tab say so.</li>
-    <li>Everything can be done with a keyboard. A "Skip" link at the top of each page jumps to the main content, and focus is always visible.</li>
-    <li>Text and controls meet WCAG color contrast in both light and dark mode, and color is never the only way information is shown.</li>
-    <li>Pages work at 400% zoom and on screens as narrow as 320 pixels without sideways scrolling.</li>
-    <li>Every figure on the maps is also in a list or table: the location list beside each map, the "Every location" table, and a data table behind the growth chart.</li>
-    <li>Touch targets are at least 24 by 24 pixels, and most are 44 pixels tall.</li>
-    <li>Motion only starts when you press Play, can be paused at any time, and is reduced if your device asks for reduced motion.</li>
+    <li>Every button, link, and form field has a clear name for screen readers, and buttons that switch views say which one is selected. Links that open a new tab say so.</li>
+    <li>Everything can be done with a keyboard. A "Skip" link at the top of each page jumps to the main content. Focus is always visible, is never hidden behind the sticky control bar or map, and moves to the new details when you pick a location.</li>
+    <li>Changes that happen without moving focus, such as search results, a new selection, or a new quarter during Play, are announced to screen readers.</li>
+    <li>Text and controls meet WCAG color contrast in light and dark mode. Chart lines and bar segments meet the 3:1 contrast needed for graphics, and lines are told apart by pattern as well as color.</li>
+    <li>Pages work at 400% zoom and on screens as narrow as 320 pixels without sideways scrolling. The maps stay in view while you scroll on larger screens and stack above the lists on phones.</li>
+    <li>Every figure on the maps and charts is also in a list or table: the location lists, the "Every location" table, and data tables behind the growth and membership charts.</li>
+    <li>Anything you can do by dragging can also be done with a single click or tap: the map has zoom and arrow buttons, and the time slider can be clicked or moved with the arrow keys.</li>
+    <li>All touch targets are at least 24 by 24 pixels, and most are 44 pixels tall.</li>
+    <li>Motion only starts when you press Play and can be paused at any time. If your device asks for reduced motion, animations, smooth scrolling, and map transitions are turned off.</li>
+    <li>Help is in the same place on every page: the footer links to employee assistance, the Foundation website, and this statement.</li>
+    <li>Page titles change to name the location you are viewing.</li>
+    <li>No sign-in, forms, or time limits are used, so nothing has to be typed twice or remembered.</li>
     <li>The "Print now" button makes a plain, high-contrast printout or PDF of the view on screen.</li>
   </ul>
 
   <h2>How we tested</h2>
-  <p>On December 20, 2026, we checked each page with the axe accessibility checker against WCAG 2.0, 2.1, and 2.2 at Levels A and AA, in light and dark mode, at desktop and phone sizes. No issues were found. We also tested keyboard use, focus order, and how the pages reflow at 320 pixels by hand. We plan to test with the NVDA and VoiceOver screen readers, and we will update this statement when we do.</p>
+  <p>On December 20, 2026, we reviewed every WCAG 2.2 Level A and AA success criterion on all three pages, including the criteria new in 2.2: Focus Not Obscured, Dragging Movements, Target Size, Consistent Help, Redundant Entry, and Accessible Authentication. We used the axe accessibility checker in light and dark mode at desktop and phone sizes and found no issues. We also checked by hand: the full keyboard tab order, whether any focused item was hidden, target sizes, reflow at 320 pixels, reduced motion, and screen reader names and announcements. We plan to test with the NVDA and VoiceOver screen readers, and we will update this statement when we do.</p>
+  <p>Beyond Level AA, the pages also meet several Level AAA criteria where practical, including a strong focus indicator, larger touch targets for most controls, and no animation from interactions when reduced motion is on.</p>
 
   <h2>Known limits</h2>
   <ul>
-    <li>The circles on the maps can only be clicked with a mouse or touch. Keyboard and screen reader users can reach the same information, in the same order, through the location lists, the "Find your institution or circuit" box, and the table.</li>
-    <li>Moving the map around is done by dragging. You can use the zoom buttons and the region and location choices instead, which move the map for you.</li>
+    <li>The circles on the maps can only be clicked with a mouse or touch. Keyboard and screen reader users get the same information through the location lists, the "Find your institution or circuit" box, and the table, which skip the 90 circles so there is less to tab through.</li>
     <li>Hover tooltips repeat information that is also in the details panel and lists. Press Escape to close one.</li>
     <li>To protect privacy, some locations are combined into their region totals. This applies to everyone and is not an accessibility limit.</li>
   </ul>
@@ -84,7 +90,7 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 40px;colo
 </main>
 
 <footer><div class="wrap">
-  <p><a href="./">Membership map</a> · <a href="growth.html">Employee assistance growth</a> · <a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a></p>
+  <p class="fnav"><a href="./">Membership map</a> · <a href="growth.html">Employee assistance growth</a> · <a href="accessibility.html">Accessibility statement</a> · <a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a> · <a href="https://www.correctionsfoundation.org/employee-assistance/employee-assistance-criteria/" target="_top">Get employee assistance</a></p>
   <div class="legal">
     <p>A COPY OF THE OFFICIAL REGISTRATION AND FINANCIAL INFORMATION MAY BE OBTAINED FROM THE DIVISION OF CONSUMER SERVICES BY CALLING TOLL-FREE (<a href="tel:+18004357352">800-435-7352</a>) WITHIN THE STATE. REGISTRATION DOES NOT IMPLY ENDORSEMENT, APPROVAL, OR RECOMMENDATION BY THE STATE.</p>
     <p>Established as a non-profit Direct Support Organization for the Florida Department of Corrections pursuant to Chapter 944.802, Florida Statutes. Contributions to the Corrections Foundation, a 501(c)3 non-profit corporation, may be tax-deductible for federal income tax purposes. *The Corrections Foundation receives compensation for referrals to other services. Tax ID#: 59-3440417.</p>
