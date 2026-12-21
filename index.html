@@ -327,6 +327,7 @@ footer p{max-width:80ch}
   <h2 id="sech3">Membership over time</h2>
   <p class="lead" id="trendlead"></p>
   <div id="trend"></div>
+  <p class="growp"><a href="membership.html" id="memlink">Explore membership over time for every region, institution, circuit, and Central Office<span aria-hidden="true">&nbsp;→</span></a></p>
 </div></section>
 
 <section aria-labelledby="sech4" class="band"><div class="wrap">
@@ -342,7 +343,7 @@ footer p{max-width:80ch}
 <footer><div class="wrap">
   <p>Members are employees with an active Corrections Foundation payroll deduction. Counts come from the Foundation's payroll membership export; dollar amounts are not published. Locations come from the Florida Department of Corrections institution and circuit office lists. Community Corrections circuits are shown at their main circuit office.</p>
   <p id="privacy"></p>
-  <p class="fnav"><a href="./">Membership map</a> · <a href="growth.html">Employee assistance growth</a> · <a href="accessibility.html">Accessibility statement</a> · <a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a> · <a href="https://www.correctionsfoundation.org/employee-assistance/employee-assistance-criteria/" target="_top">Get employee assistance</a></p>
+  <p class="fnav"><a href="./">Membership map</a> · <a href="membership.html">Membership over time</a> · <a href="growth.html">Employee assistance growth</a> · <a href="accessibility.html">Accessibility statement</a> · <a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a> · <a href="https://www.correctionsfoundation.org/employee-assistance/employee-assistance-criteria/" target="_top">Get employee assistance</a></p>
   <div class="legal">
     <p>A COPY OF THE OFFICIAL REGISTRATION AND FINANCIAL INFORMATION MAY BE OBTAINED FROM THE DIVISION OF CONSUMER SERVICES BY CALLING TOLL-FREE (<a href="tel:+18004357352">800-435-7352</a>) WITHIN THE STATE. REGISTRATION DOES NOT IMPLY ENDORSEMENT, APPROVAL, OR RECOMMENDATION BY THE STATE.</p>
     <p>Established as a non-profit Direct Support Organization for the Florida Department of Corrections pursuant to Chapter 944.802, Florida Statutes. Contributions to the Corrections Foundation, a 501(c)3 non-profit corporation, may be tax-deductible for federal income tax purposes. *The Corrections Foundation receives compensation for referrals to other services. Tax ID#: 59-3440417.</p>
@@ -654,6 +655,7 @@ function drawTrend(){
   s.append('path').attr('fill','none').attr('stroke','var(--r1)').attr('stroke-width',2).attr('d',d3.line().x(d=>x(new Date(d.d))).y(d=>y(d.m))(ser));
   s.append('g').selectAll('circle').data(ser).join('circle').attr('cx',d=>x(new Date(d.d))).attr('cy',d=>y(d.m)).attr('r',4).attr('fill','var(--r1)').append('title').text(d=>`${fdate(d.d)}: ${fmt(d.m)} members of ${fmt(d.e)} employees (${pct(d.m/d.e)})`);
   el.replaceChildren(s.node());
+  document.getElementById('memlink').href='membership.html#'+hashOf();
 }
 
 // table
@@ -691,7 +693,7 @@ function render(){
   document.querySelectorAll('#regions button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.r===st.r);b.disabled=st.v==='co'||st.v==='all'});
   drawMap();drawPanel();
 }
-function set(n){st={...st,...n};if(st.v==='co'||st.v==='all')st.r='';const h=hashOf();if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);render()}
+function set(n){st={...st,...n};if(st.v==='co'||st.v==='all')st.r='';const h=hashOf();if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);document.getElementById('memlink').href='membership.html#'+h;render()}
 function select(id){if(!id){set({s:null});return}const s=byId.get(id);set({s:id,v:st.v==='all'||st.v===s.g?st.v:s.g,r:st.v==='all'?'':(st.r&&st.r!==s.region?s.region:st.r)})}
 document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>set({v:b.dataset.v,s:null}));
 document.querySelectorAll('#regions button').forEach(b=>b.onclick=()=>set({r:b.dataset.r,s:null}));
