@@ -154,14 +154,16 @@ def main():
     rows = records(neon)
     print(f"Neon records in {OBJECT}: {len(rows)}")
     if not rows: sys.exit("No records came back from Neon; leaving the site as it is.")
-    missing = [f for f in (F_AMOUNT, F_DATE, F_TYPE, F_EMP) if not any(f in r for r in rows)]
+    missing = [f for f in (F_AMOUNT, F_DATE, F_TYPE, F_EMP) if not any(f in r or f + ".id" in r for r in rows)]
     if missing: sys.exit(f"Neon did not return these fields: {', '.join(missing)}")
 
     # Employee_c holds the employee's name; Neon adds the linked account number as Employee_c.id
     for r in rows: r[F_EMP] = r.get(F_EMP + ".id") or r.get(F_EMP)
-    ids = sorted({i for i in (account_id(r.get(F_EMP)) for r in rows) if i})
+    # only look up employees with payments the dashboard counts (older ones are in the QuickBooks history)
+    rows = [dict(r, _day=parse_day(r.get(F_DATE))) for r in rows]
+    ids = sorted({i for i in (account_id(r.get(F_EMP)) for r in rows if (r["_day"] or "") >= START) if i})
     print(f"Linked employee accounts: {len(ids)}")
-    odd = Counter(shape(r.get(F_EMP)) for r in rows if not account_id(r.get(F_EMP)))
+    odd = Counter(shape(r.get(F_EMP)) for r in rows if (r["_day"] or "") >= START and not account_id(r.get(F_EMP)))
     for k, c in odd.most_common(5): print(f"  {c} records have {F_EMP} shaped like: {k}")
     locs, seen_fields = {}, Counter()
     for n, i in enumerate(ids, 1):
@@ -175,7 +177,7 @@ def main():
 
     recs, skipped, problems = [], Counter(), Counter()
     for r in rows:
-        day = parse_day(r.get(F_DATE))
+        day = r["_day"]
         if not day: skipped["no payment date yet (not counted)"] += 1; continue
         if day < START: skipped["before Sept 2, 2025 (already in the QuickBooks history)"] += 1; continue
         typ = "dr" if str(r.get(F_TYPE) or "").strip().lower().startswith("disaster") else "ea"
