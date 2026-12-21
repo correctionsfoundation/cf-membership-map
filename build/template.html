@@ -63,6 +63,7 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:
 .mapbox{position:relative;background:var(--plane2);border-radius:8px}
 #map{display:block;width:100%}
 #map .county{stroke:light-dark(#e2cf8f,#33437a);stroke-width:.7}
+#map .rlabel.on{fill:var(--ink)}
 #map .rlabel{font-size:13px;font-weight:800;fill:var(--muted);paint-order:stroke;stroke:var(--plane2);stroke-width:3px;pointer-events:none}
 #map .dot{stroke:var(--bg);stroke-width:1.5;cursor:pointer}
 #map .dot.dim{opacity:.18}
@@ -426,7 +427,7 @@ function drawMap(){
   let lab=null;
   if(st.v==='inst'||st.v==='cc'){
     const reg=d3.groups(sites.filter(s=>s.g===st.v&&s.lat!=null),s=>s.region).map(([r,a])=>({r,p:proj([d3.mean(a,s=>s.lng),d3.mean(a,s=>s.lat)])}));
-    lab=svg.append('g').selectAll('text').data(reg).join('text').attr('class','rlabel').attr('text-anchor','middle').text(d=>d.r).attr('opacity',d=>!st.r||st.r===d.r?1:.3);
+    lab=svg.append('g').selectAll('text').data(reg).join('text').attr('class','rlabel').attr('text-anchor','middle').text(d=>d.r).classed('on',d=>!!st.r&&st.r===d.r);
   }
   const ms=mapSites().sort((a,b)=>(a.g==='co')-(b.g==='co')||b.emp-a.emp);ms.forEach(s=>s.p=proj([s.lng,s.lat]));
   const g=svg.append('g');
@@ -459,7 +460,7 @@ function tipEap(s){if(!D.eap||s.merged)return '';
   return (D.eap.fy?line(`Assistance ${D.eap.fy.label}`,D.eap.fy):'')+line('Assistance since '+(([y,m])=>new Date(y,m-1,1).toLocaleDateString('en-US',{month:'short',year:'numeric'}))(D.eap.from.split('-').map(Number)),D.eap)}
 function showTip(e,s){
   const b=box.getBoundingClientRect();
-  tip.innerHTML=`<b>${esc(s.name)}</b>`+(s.merged?'Staff counted with the region office':s.emp?`${fmt(s.mem)} of ${fmt(s.emp)} employees · ${pct(s.rate)}`:'No staff in this export')+tipEap(s);
+  tip.innerHTML=`<b>${esc(s.name)}</b>`+(s.closed?'Closed · no current staff':s.merged?'Staff counted with the region office':s.emp?`${fmt(s.mem)} of ${fmt(s.emp)} employees · ${pct(s.rate)}`:'No staff in this export')+tipEap(s);
   const x=e.clientX-b.left,y=e.clientY-b.top;tip.style.opacity=1;
   const tw=tip.offsetWidth,th=tip.offsetHeight;tip.style.left=Math.max(4,Math.min(b.width-tw-4,x+12))+'px';tip.style.top=Math.max(4,y-th-12)+'px';
 }
@@ -618,7 +619,8 @@ function drawPanel(){
     const s=byId.get(st.s);
     const where=[s.type==='Community Corrections'?`Community Corrections ${s.region}`:s.g==='co'?'Tallahassee':`${s.region}${/CC/.test(s.type)?' Community Corrections':''}`,s.circuit?`Circuit ${s.circuit}`:'',s.county?`${s.county} County`:''].filter(Boolean).join(' · ');
     let h=`<div class="ptop"><button type="button" class="back" id="back">← Back to ${esc(scopeName())}</button>${PRINTBTN}</div><h2>${esc(s.name)}</h2><p class="where">${esc(where)}<br>${esc(s.address)}</p>`;
-    if(s.merged)h+=`<p class="note">${esc(s.note)}. Fewer than ${D.minShow} Department staff work at this contract-operated site.</p>`;
+    if(s.closed)h+=`<p class="note">${esc(s.note.replace(/; map point approximate/,''))}. No Department staff work here now, so it has no membership count. Its employee assistance history is below. The map point is approximate.</p>`;
+    else if(s.merged)h+=`<p class="note">${esc(s.note)}. Fewer than ${D.minShow} Department staff work at this contract-operated site.</p>`;
     else{h+=kpiBlock({e:s.emp,m:s.mem,pe:s.pe||0,pm:s.pm||0});
       const peers=sites.filter(x=>x.g===s.g&&x.region===s.region&&x.emp>=D.minShow&&x.type===s.type).sort((a,b)=>b.rate-a.rate);
       const rk=peers.indexOf(s);if(rk>=0&&peers.length>1&&s.g!=='co')h+=`<p class="chg">Ranks ${rk+1} of ${peers.length} ${s.type==='Community Corrections'?'circuits':'institutions'} in ${esc(s.region)} by share of members.</p>`;

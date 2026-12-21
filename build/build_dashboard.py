@@ -427,6 +427,11 @@ def main():
     if os.path.exists(eap_path):
         data["eap"], unm = build_eap(combined_eap(eap_path), data["sites"])
         for u in unm: print("WARNING: EAP place not in locations.csv, counted with its region office:", u)
+        # closed facilities with enough assists to show get a map point on the main page too (no membership)
+        for h in HIST_SITES:
+            e = data["eap"]["sites"].get(h["id"])
+            if e and not e.get("small"):
+                data["sites"].append({**h, "type": "Closed facility" if h.get("closed") else "Former site", "closed": True})
     for w in warns: print("WARNING:", w)
     geo = json.load(open(os.path.join(DATA, "florida_counties.json")))
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()
