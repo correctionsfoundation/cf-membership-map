@@ -104,7 +104,16 @@ def account_id(v):
     """Employee_c is a lookup to an account; Neon may return the id itself or an object holding it."""
     if isinstance(v, dict): v = v.get("id") or v.get("accountId") or v.get("value")
     s = str(v or "").strip()
-    return s if re.fullmatch(r"\d+", s) else None
+    if re.fullmatch(r"\d+", s): return s
+    m = re.search(r"\((\d+)\)\s*$", s) or re.search(r"(?:^|\D)(\d{3,})\s*$", s)  # "Name (12345)"
+    return m[1] if m else None
+
+
+def shape(v):
+    """A value's shape with every letter and digit masked, safe to print in public logs."""
+    if isinstance(v, dict): return "object with keys " + ", ".join(sorted(v))
+    if isinstance(v, list): return f"list of {len(v)}"
+    return re.sub(r"[0-9]", "9", re.sub(r"[A-Za-z]+", "a", str(v)))[:30] if v not in (None, "") else "(empty)"
 
 
 def clean(v):
@@ -129,6 +138,8 @@ def main():
 
     ids = sorted({i for i in (account_id(r.get(F_EMP)) for r in rows) if i})
     print(f"Linked employee accounts: {len(ids)}")
+    odd = Counter(shape(r.get(F_EMP)) for r in rows if not account_id(r.get(F_EMP)))
+    for k, c in odd.most_common(5): print(f"  {c} records have {F_EMP} shaped like: {k}")
     locs, seen_fields = {}, Counter()
     for n, i in enumerate(ids, 1):
         locs[i] = account_location(neon, i)
@@ -142,8 +153,8 @@ def main():
     recs, skipped, problems = [], Counter(), Counter()
     for r in rows:
         day = parse_day(r.get(F_DATE))
-        if not day: problems["no payment date"] += 1
-        elif day < START: skipped["before Sept 2, 2025 (already in the QuickBooks history)"] += 1; continue
+        if not day: skipped["no payment date yet (not counted)"] += 1; continue
+        if day < START: skipped["before Sept 2, 2025 (already in the QuickBooks history)"] += 1; continue
         typ = "dr" if str(r.get(F_TYPE) or "").strip().lower().startswith("disaster") else "ea"
         if not str(r.get(F_TYPE) or "").strip(): problems["no type (counted as employee assistance)"] += 1
         acct = account_id(r.get(F_EMP))
