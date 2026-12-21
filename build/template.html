@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corrections Foundation Membership and Employee Assistance Map | Florida Department of Corrections</title>
+<meta name="claude:search" content="An interactive map and dashboard of Corrections Foundation membership across Florida Department of Corrections institutions, Community Corrections circuit offices, and Central Office. Visitors pick statewide, a region, an institution, or a circuit to see members, employees, and the share who are members. Clean white page with a Florida county map, sized dots, and bar lists; similar to a membership scorecard or coverage map.">
+<meta name="description" content="Interactive map of Corrections Foundation membership and employee assistance at every Florida Department of Corrections institution, Community Corrections circuit, and Central Office. See members, share of staff, and assistance paid by region and location.">
+<link rel="canonical" href="https://map.correctionsfoundation.org/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Corrections Foundation Membership and Employee Assistance Map","url":"https://map.correctionsfoundation.org/","description":"Interactive map of Corrections Foundation membership and employee assistance across Florida Department of Corrections institutions, Community Corrections circuits, and Central Office.","publisher":{"@type":"Organization","name":"Corrections Foundation","url":"https://www.correctionsfoundation.org/"}}</script>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Corrections Foundation">
+<meta property="og:url" content="https://map.correctionsfoundation.org/">
+<meta property="og:title" content="Corrections Foundation Membership and Employee Assistance Map">
+<meta property="og:description" content="Explore Corrections Foundation membership and employee assistance at every Florida Department of Corrections institution, Community Corrections circuit, and Central Office.">
+<meta property="og:image" content="https://map.correctionsfoundation.org/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Corrections Foundation seal beside a map of Florida with a gold dot at every corrections location">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="__FAVICON__">
+<link rel="apple-touch-icon" href="__TOUCHICON__">
+<!--ANALYTICS-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1533);--ink:light-dark(#0d1736,#f4f1e6);--muted:light-dark(#52597a,#a9b0cc);
+--navy:#00247d;--drc:light-dark(#9a7300,#fdc719);--gold:#fdc719;--cream:#fdefb8;
+--plane:light-dark(#f6e9bd,#22305f);--plane2:light-dark(#fdf8e8,#121d42);--line:light-dark(#d9d4c2,#2c3a6b);
+--accent:#fdc719;--accent-ink:#00247d;--btn:light-dark(#00247d,#fdc719);--btn-ink:light-dark(#ffffff,#0b1533);
+--r0:light-dark(#c3cdee,#2b3f86);--r1:light-dark(#00247d,#b9c8ff);
+--i0:light-dark(#c3cdee,#2b3f86);--i1:light-dark(#00247d,#b9c8ff);--c0:light-dark(#f8d4b6,#6b3410);--c1:light-dark(#c2570c,#ffb37a);--o0:light-dark(#bfe9df,#0f4d43);--o1:light-dark(#008f78,#7fe0cc);
+--ginst:light-dark(#00247d,#9fb4ff);--gcc:light-dark(#c2570c,#ffb37a);--gco:light-dark(#008f78,#7fe0cc);
+--t1:light-dark(#fbf1cf,#1c2a58);--t2:light-dark(#f3e2a8,#24346a);--t3:light-dark(#fbf1cf,#1c2a58);--t4:light-dark(#f3e2a8,#24346a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--navy);color:#fff;border-bottom:6px solid var(--gold);padding:26px 0 22px}
+.brand{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.brand img{width:clamp(84px,12vw,128px);height:auto;display:block}
+header .kpi span{color:#c9d1ee}header .sub{color:#dbe0f3}
+@media(max-width:520px){.brand{grid-template-columns:minmax(0,1fr)}.brand img{width:84px}}
+.org{font-weight:700;font-size:15px;color:var(--gold);margin:0 0 6px}
+h1{font-size:clamp(28px,4.2vw,46px);line-height:1.05;font-weight:800;margin:0;letter-spacing:-.01em;max-width:22ch}
+.sub{color:var(--muted);margin:10px 0 0;max-width:70ch}
+.kpis{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:20px}
+.kpi b{display:block;font-size:clamp(28px,3.4vw,40px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--muted);font-size:14px}
+.controls{z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+.controls .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button,.chip{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.seg button:disabled{opacity:.35;cursor:default}
+button:focus-visible,input:focus-visible,.row:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+.find{flex:1 1 220px;max-width:340px;position:relative}
+.find input{width:100%;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+main.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;padding-top:22px;padding-bottom:10px}
+@media(max-width:860px){main.wrap{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;background:var(--plane2);border-radius:8px}
+#map{display:block;width:100%}
+#map .county{stroke:light-dark(#e2cf8f,#33437a);stroke-width:.7}
+#map .rlabel{font-size:13px;font-weight:800;fill:var(--muted);paint-order:stroke;stroke:var(--plane2);stroke-width:3px;pointer-events:none}
+#map .dot{stroke:var(--bg);stroke-width:1.5;cursor:pointer}
+#map .dot.dim{opacity:.18}
+#map .dot.merged{fill:var(--bg)!important;stroke:var(--muted);stroke-width:1.2}
+#map .sel{fill:none;stroke:var(--accent);stroke-width:4;pointer-events:none}
+#map .sel2{fill:none;stroke:var(--navy);stroke-width:1;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;font-size:13px;color:var(--muted);padding:10px 14px 12px}
+.ramp{display:inline-block;width:72px;height:10px;border-radius:3px;vertical-align:middle;margin:0 6px 0 4px}.ramp.inst{background:linear-gradient(90deg,var(--i0),var(--i1))}.ramp.cc{background:linear-gradient(90deg,var(--c0),var(--c1))}.ramp.co{background:linear-gradient(90deg,var(--o0),var(--o1))}
+.bar i.inst{background:var(--ginst)}.bar i.cc{background:var(--gcc)}.bar i.co{background:var(--gco)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:baseline}.sw.inst{background:var(--ginst)}.sw.cc{background:var(--gcc)}.sw.co{background:var(--gco);border-radius:2px}
+.cmph .sw{width:12px;height:12px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:14px;line-height:1.35;max-width:300px;opacity:0;transition:opacity .1s}
+.tip b{display:block}
+.btip{position:fixed;z-index:60;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.4;max-width:min(320px,calc(100vw - 16px));box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.btip b{display:block;font-size:15px;margin-bottom:2px}
+.btip span{display:block}.btip i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:baseline}
+.btip i.inst{background:#9fb4ff}.btip i.cc{background:#ffb37a}.btip i.co{background:#7fe0cc}.btip i.dr{background:#fdc719}
+@media(prefers-color-scheme:dark){.btip i.inst{background:#00247d}.btip i.cc{background:#c2570c}.btip i.co{background:#008f78}.btip i.dr{background:#9a7300}}
+[data-tip]{cursor:help}.row[data-tip],.rrow[data-tip] button{cursor:pointer}
+.row:hover .bar i,.row:focus-visible .bar i,.row:hover .sbar,.row:focus-visible .sbar,.rrow:hover .bar i{filter:brightness(1.15) saturate(1.1)}
+.row:hover,.rrow:hover{background:var(--plane2)}
+.mcol:hover .mstack,.mcol.on .mstack{outline:2px solid var(--ink);outline-offset:1px}
+.mcol:hover .ml,.mcol.on .ml{color:var(--ink);font-weight:700}
+@media print{.btip{display:none!important}}
+
+.tfilt{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 6px}
+.tcount{font-size:14px;color:var(--muted);margin:4px 0 10px}
+@media print{.tfilt{display:none}}
+.recbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.reclist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:0 28px}
+.rrow{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;padding:9px 2px;border-bottom:1px solid var(--line)}
+.rrow .rk{color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px}
+.rrow .n{font-weight:600}.rrow .n button{font:inherit;color:inherit;background:none;border:0;padding:2px 0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;min-height:24px}
+.rrow .gap{font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.rrow .sub{grid-column:2/-1;font-size:13px;color:var(--muted)}
+.rrow .bar{grid-column:2/-1;height:8px;background:var(--plane2);border-radius:4px;overflow:hidden;display:flex}
+.rrow .bar i{display:block;height:100%}
+.rrow .bar i.inst{background:var(--ginst)}.rrow .bar i.cc{background:var(--gcc)}.rrow .bar i.co{background:var(--gco)}
+.more{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin-top:12px}
+@media print{#recruit{display:none}}
+
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-60px;z-index:50;background:var(--gold);color:#00247d;font-weight:700;padding:10px 16px;border-radius:6px;text-decoration:none}
+.skip:focus{top:12px}
+#main:focus{outline:none}
+:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
+header :focus-visible{outline-color:#fdc719}
+.panel h2:focus{outline:none}.panel h2:focus-visible{outline:3px solid #2f6fd6}
+.tlink{font:inherit;color:inherit;background:none;border:0;padding:4px 0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;min-height:24px}
+.tlink:hover{text-decoration-color:currentColor}
+
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.printbtn{font:inherit;font-size:15px;font-weight:700;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;white-space:nowrap}
+.printbtn:hover{border-color:var(--btn)}
+#printsheet{display:none}
+@page{size:letter portrait;margin:.5in}
+@media print{
+ :root{color-scheme:light}
+ body>*:not(#printsheet){display:none!important}
+ body{background:#fff;color:#0d1736;font-size:11pt;line-height:1.4}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #printsheet{display:block}
+ .phead{display:flex;gap:16px;align-items:center;border-bottom:4px solid #fdc719;padding-bottom:10px;margin-bottom:14px}
+ .phead img{width:72px;height:72px}
+ .porg{color:#00247d;font-weight:700;font-size:10pt;margin:0 0 2px}
+ .phead h1{font-size:22pt;line-height:1.1;margin:0;color:#00247d;max-width:none}
+ .pwhere{margin:4px 0 0;color:#52597a;font-size:10pt}.pdates{margin:2px 0 0;color:#52597a;font-size:9.5pt}
+ .pgrid{display:grid;grid-template-columns:52% 1fr;gap:18px;align-items:start;break-inside:avoid}
+ .pmap{width:100%;height:auto;display:block;border:1px solid #d9d4c2;border-radius:6px;background:#fdf8e8}
+ .pside .big{margin-bottom:10px}.pside .big b{font-size:18pt}
+ .pside .chg,.pside .note,.pside p{font-size:9.5pt}
+ .pside .eapbox,.pside [class*=eap]{break-inside:avoid}
+ .plist{margin-top:16px}
+ .plist h2{font-size:13pt;color:#00247d;margin:14px 0 4px;break-after:avoid;border-bottom:2px solid #00247d;padding-bottom:3px}
+ .plist .chg{margin:0 0 6px}
+ .plist .list{max-height:none;overflow:visible;columns:2;column-gap:24px;border-top:0}
+ .plist .row{break-inside:avoid;padding:4px 2px;cursor:default}
+ .plist .row .n{font-size:9.5pt}.plist .row .v{font-size:9pt}
+ .plist .bar{height:5px}
+ .pfoot{break-inside:avoid;margin-top:16px;border-top:1px solid #d9d4c2;padding-top:6px;font-size:8.5pt;color:#52597a}
+ .pfoot p{margin:2px 0}
+ .pfoot .legal{font-size:7.5pt;margin-top:6px;padding-top:6px;border-top:1px solid #d9d4c2}.pfoot .legal a{color:inherit;text-decoration:none}
+}
+
+.panel h2{font-size:26px;line-height:1.15;margin:0 0 4px;font-weight:800}
+.panel .where{color:var(--muted);margin:0 0 14px;font-size:15px}
+.big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:14px}
+.big div{background:var(--bg);padding:12px 12px 10px}
+.big b{display:block;font-size:clamp(22px,2.6vw,30px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.big span{font-size:13px;color:var(--muted)}
+.chg{font-size:14px;color:var(--muted);margin:-6px 0 14px}
+.note{font-size:14px;color:var(--muted);background:var(--plane2);padding:8px 10px;border-radius:6px;margin:0 0 14px}
+.list{max-height:520px;overflow:auto;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:hover{background:var(--plane2)}
+.row .n{font-weight:600;font-size:15px}
+.row .v{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right}
+.bar{grid-column:1/-1;height:8px;background:var(--plane2);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--btn)}
+.back{font:inherit;font-size:15px;font-weight:600;background:none;border:0;color:var(--ink);text-decoration:underline;cursor:pointer;padding:0;min-height:44px}
+section.band{padding:34px 0 10px}
+section.band h2{font-size:28px;line-height:1.1;margin:0 0 4px;font-weight:800}
+section.band p.lead{color:var(--muted);margin:0 0 18px;max-width:70ch}
+.cmp{display:grid;gap:4px}
+.cmph{font-size:18px;font-weight:800;margin:18px 0 4px;padding-bottom:6px;border-bottom:2px solid var(--btn)}.cmph:first-child{margin-top:0}
+.cmp .row{grid-template-columns:minmax(0,13em) minmax(0,1fr) auto;align-items:center;padding:8px 4px}
+.cmp .row .bar{grid-column:auto;height:14px}
+@media(max-width:600px){.cmp .row{grid-template-columns:minmax(0,1fr) auto}.cmp .row .bar{grid-column:1/-1}}
+#trend svg{display:block;width:100%}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--plane2)}
+th button{font:inherit;color:inherit;background:none;border:0;padding:6px 0;min-height:36px;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+th.num button{justify-content:flex-end;width:100%}
+th[aria-sort] button{color:var(--ink);font-weight:800}
+th button i{font-style:normal;font-size:11px;opacity:.45}th[aria-sort] button i{opacity:1}
+.msort{display:none;gap:10px;align-items:center;margin-bottom:10px}
+.msort select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+@media(max-width:600px){.msort{display:flex}}
+#findlist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;margin:0;padding:4px 0;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:min(60vh,380px);overflow:auto}
+#findlist li{padding:8px 12px;cursor:pointer;line-height:1.3}
+#findlist li small{display:block;color:var(--muted);font-size:13px}
+#findlist li.grp{cursor:default;font-size:12px;font-weight:800;color:var(--muted);padding:10px 12px 4px}
+#findlist li[aria-selected=true],#findlist li.opt:hover{background:var(--plane2)}
+#findlist li.none{color:var(--muted);cursor:default}
+.zbtns{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
+.zbtns button{font:inherit;font-size:20px;font-weight:700;min-width:44px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.zbtns #zreset{font-size:14px}
+.pan{position:absolute;top:10px;left:10px;display:grid;grid-template-areas:'. u .' 'l . r' '. d .';grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:2px}
+.pan[hidden]{display:none}
+.pan button{font:inherit;font-size:18px;font-weight:700;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+@media(min-width:900px){.mapbox{position:sticky;top:calc(var(--ctlh,72px) + 12px)}#map{max-height:calc(100vh - var(--ctlh,72px) - 150px)}}
+#map{cursor:grab}#map:active{cursor:grabbing}
+.eapk{display:flex;flex-wrap:wrap;gap:12px 40px;margin:0 0 18px}
+.eapk b{display:block;font-size:clamp(26px,3vw,36px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.eapk span{color:var(--muted);font-size:14px}
+.eapleg{font-size:14px;color:var(--muted);margin:0 0 10px}
+.sw2{display:inline-block;width:14px;height:10px;border-radius:2px;margin:0 6px 0 14px;vertical-align:baseline}.sw2:first-child{margin-left:0}
+.sw2.reg{background:linear-gradient(90deg,var(--ginst) 34%,var(--gcc) 34% 67%,var(--gco) 67%)}.sw2.dr{background:var(--drc)}
+.sbar{display:flex;gap:2px;height:14px;background:var(--plane2);border-radius:4px;overflow:hidden}
+.sbar i{display:block;height:100%}.sbar i.dr{background:var(--drc)}
+@media(max-width:600px){.cmp .row .n{grid-row:1;grid-column:1}.cmp .row .v{grid-row:1;grid-column:2}.cmp .row .sbar{grid-row:2;grid-column:1/-1}}
+.sbar i.inst{background:var(--ginst)}.sbar i.cc{background:var(--gcc)}.sbar i.co{background:var(--gco)}
+.lead.small{font-size:14px;margin-top:14px}
+.eapbox{background:var(--plane2);border-radius:8px;padding:12px 14px;margin:0 0 14px}
+.eapbox h3{margin:0 0 6px;font-size:16px}.eapbox p{margin:0;font-size:15px}.eapbox .m{color:var(--muted);font-size:14px}
+.kpis2{border-top:1px solid rgba(255,255,255,.22);padding-top:16px;margin-top:16px}.kpis2 .cap{flex-basis:100%;color:var(--gold);font-weight:700;font-size:15px;margin-bottom:-6px}
+.eapmode{margin:0 0 16px}
+.growrow{margin:12px 0 0!important}.growbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:6px;background:var(--btn);color:var(--btn-ink);font-weight:700;font-size:15px;text-decoration:none}.growbtn:hover{filter:brightness(1.1)}.helpbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:6px;border:2px solid var(--btn);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;background:var(--bg)}.helpbtn:hover{background:var(--plane2)}
+@media print{.growrow{display:none!important}}
+.growlink{color:#fff;font-weight:700;margin-left:14px;text-decoration:underline;text-underline-offset:4px;display:inline-block;padding:8px 0}.growlink:hover{color:var(--gold)}
+.growp{margin:-4px 0 14px}.growp a{color:var(--btn);font-weight:700;text-underline-offset:4px;display:inline-block;padding:8px 0}
+.eapbox .k{font-weight:700;font-size:14px;margin:10px 0 2px}.eapbox h3+.k{margin-top:0}
+header .kpi .fy{display:block;color:var(--gold);font-size:14px;margin-top:2px}header .kpi .fy b{display:inline;font-size:inherit;font-weight:700}
+.sw2.navy{background:var(--ginst)}
+.months{display:grid;gap:4px;align-items:end;height:220px;padding-top:4px}
+.mcol{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;min-width:0;cursor:default;outline-offset:2px}
+.mcol .mv{font-size:12px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;min-height:16px}
+.mstack{display:flex;flex-direction:column;gap:1px;border-radius:3px 3px 0 0;overflow:hidden;min-height:0}
+.mstack i{display:block;min-height:0}.mstack i.reg{background:var(--ginst)}.mstack i.dr{background:var(--drc)}
+.mcol .ml{font-size:12px;color:var(--muted);text-align:center;border-top:1px solid var(--line);padding-top:4px;min-height:34px;line-height:1.25}
+.mcol.fut .ml{font-style:italic}
+.months.years{gap:2px}.months.years .mv{writing-mode:vertical-rl;transform:rotate(180deg);min-height:44px;font-size:11px;align-self:center}.months.years .ml{font-size:11px;min-height:20px}
+.join{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.jbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;font-weight:700;font-size:16px;text-decoration:none;background:var(--gold);color:#00247d;border:2px solid var(--gold)}
+.jbtn.alt{background:transparent;color:#fff;border-color:rgba(255,255,255,.6)}
+.jbtn:hover{filter:brightness(1.06)}.jbtn.alt:hover{border-color:var(--gold);color:var(--gold)}
+.jbtn.home{display:inline-block;padding:11px 4px!important;line-height:1.3;min-height:0;border-color:transparent;text-decoration:underline;text-underline-offset:4px;}.jbtn.home:hover{border-color:transparent}
+.jbtn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;line-height:1.5}.legal p{margin:0 0 8px;max-width:none}.legal a{display:inline;padding:0}
+.fnav a{display:inline-block;padding:6px 0;color:inherit;text-underline-offset:3px}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 40px;color:var(--muted);font-size:14px}
+footer a{color:inherit;text-underline-offset:3px;display:inline-block;padding:4px 0}
+footer p{max-width:80ch}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+@media(min-width:900px){.controls{position:sticky;top:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.ext{display:inline-block;margin-left:.3em;font-size:.85em;line-height:1}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the map and details</a>
+<header><div class="wrap">
+  <div class="brand"><img src="__LOGO__" alt="Corrections Foundation seal, established 1996"><div>
+  <p class="org">Corrections Foundation · Membership and Employee Assistance</p>
+  <h1 id="headline">Membership across Florida corrections</h1>
+  <p class="sub" id="asof"></p>
+  <div class="join"><a class="jbtn" href="https://www.correctionsfoundation.org/join/fdc-employees/" target="_blank" rel="noopener">Join as an FDC employee<span class="ext" aria-hidden="true">&#8599;</span><span class="sr"> (opens in a new tab)</span></a><a class="jbtn alt" href="https://correctionsfoundation.app.neoncrm.com/forms/annual-membership-1" target="_blank" rel="noopener">Join as an FDC contractor<span class="ext" aria-hidden="true">&#8599;</span><span class="sr"> (opens in a new tab)</span></a><a class="jbtn alt home" href="https://www.correctionsfoundation.org/" target="_top"><span aria-hidden="true">←&nbsp;</span>Back to the Corrections Foundation website</a></div></div></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="kpis kpis2" id="kpis2" hidden></div>
+</div></header>
+
+<div class="controls" role="region" aria-label="Map filters"><div class="wrap">
+  <div class="seg" id="views" role="group" aria-label="Show">
+    <button type="button" data-v="all">Statewide</button><button type="button" data-v="inst">Institutions</button><button type="button" data-v="cc">Community Corrections</button><button type="button" data-v="co">Central Office</button>
+  </div>
+  <div class="seg" id="regions" role="group" aria-label="Region (choose Institutions or Community Corrections first)">
+    <button type="button" data-r="">All regions</button><button type="button" data-r="Region I" aria-label="Region I">I</button><button type="button" data-r="Region II" aria-label="Region II">II</button><button type="button" data-r="Region III" aria-label="Region III">III</button><button type="button" data-r="Region IV" aria-label="Region IV">IV</button>
+  </div>
+  <div class="find"><input id="find" role="combobox" aria-expanded="false" aria-controls="findlist" aria-autocomplete="list" placeholder="Find your institution or circuit" aria-label="Find your institution or circuit" autocomplete="off"><ul id="findlist" role="listbox" tabindex="-1" aria-label="Locations" hidden></ul></div>
+</div></div>
+
+<main class="wrap" id="main" tabindex="-1">
+  <div>
+    <div class="mapbox" id="mapbox">
+      <svg id="map" role="img" aria-label="Map of Florida showing membership by location. Use the location list beside the map, the search box, or the table below to choose a location."></svg>
+      <div class="tip" id="tip"></div>
+      <div class="zbtns" role="group" aria-label="Zoom"><button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">−</button><button type="button" id="zreset" aria-label="Reset zoom" hidden>Reset</button></div>
+      <div class="pan" id="pan" role="group" aria-label="Move the map" hidden><button type="button" data-p="0,1" aria-label="Pan up" style="grid-area:u">↑</button><button type="button" data-p="1,0" aria-label="Pan left" style="grid-area:l">←</button><button type="button" data-p="-1,0" aria-label="Pan right" style="grid-area:r">→</button><button type="button" data-p="0,-1" aria-label="Pan down" style="grid-area:d">↓</button></div>
+      <div class="legend" id="legend">
+        <span>Institutions<span class="ramp inst"></span></span><span>Community Corrections<span class="ramp cc"></span></span><span>Central Office<span class="ramp co"></span></span>
+        <span>Lighter to darker: share of employees who are members, <span id="rampLabels"></span></span>
+        <span>Dot size: number of employees</span>
+        <span>■ Office &nbsp; ● Institution or circuit</span>
+        <span>Zoom with + and −, Ctrl + scroll, or pinch. Move the map by dragging or with the arrow buttons.</span>
+      </div>
+    </div>
+  </div>
+  <aside class="panel" id="panel" aria-label="Details"></aside>
+  <p class="sr" id="announce" aria-live="polite"></p>
+  <div class="btip" id="btip" role="tooltip" hidden></div>
+</main>
+
+<section aria-labelledby="sech1" class="band"><div class="wrap">
+  <h2 id="sech1">How the regions compare</h2>
+  <p class="lead">Select a row to see it on the map.</p>
+  <div class="cmp" id="cmp"></div>
+</div></section>
+
+<section aria-labelledby="rechead" class="band" id="recruit"><div class="wrap">
+  <h2 id="rechead">Where membership can grow</h2>
+  <p class="lead" id="reclead" aria-live="polite">Locations ranked by how many employees are not yet Foundation members.</p>
+  <div class="recbar"><div class="seg" id="recseg" role="group" aria-label="Show locations for"><button type="button" data-g="all">All</button><button type="button" data-g="inst">Institutions</button><button type="button" data-g="cc">Community Corrections</button><button type="button" data-g="co">Central Office</button></div>
+  <button type="button" class="printbtn" id="reccsv">Download full list (CSV)</button></div>
+  <div class="reclist" id="reclist"></div>
+  <button type="button" class="more" id="recmore"></button>
+</div></section>
+
+<section aria-labelledby="eaphead" class="band eapband" id="eap" hidden><div class="wrap">
+  <h2 id="eaphead">Employee assistance</h2>
+  <p class="lead" id="eaplead"></p>
+  <p class="growp"><a href="growth.html">See how assistance has grown at each location, year by year since 1999<span aria-hidden="true">&nbsp;→</span></a></p>
+  <div class="seg eapmode" id="eapmode" role="group" aria-label="Period"></div>
+  <div class="eapk" id="eapk"></div>
+  <p class="eapleg"><span class="sw2 reg"></span>Employee assistance (in each group's color) <span class="sw2 dr"></span>Disaster relief</p>
+  <div class="cmp" id="eapcmp"></div>
+  <h3 class="cmph" id="eapmhead" style="margin-top:26px">Month by month</h3>
+  <p class="eapleg"><span class="sw2 navy"></span>Employee assistance <span class="sw2 dr"></span>Disaster relief</p>
+  <div class="months" id="eapmonths"></div>
+  <p class="lead small" id="eapnote"></p>
+</div></section>
+
+<section aria-labelledby="sech3" class="band" id="trendband"><div class="wrap">
+  <h2 id="sech3">Membership over time</h2>
+  <p class="lead" id="trendlead"></p>
+  <div id="trend"></div>
+  <p class="growp"><a href="membership.html" id="memlink">Explore membership over time for every region, institution, circuit, and Central Office<span aria-hidden="true">&nbsp;→</span></a></p>
+</div></section>
+
+<section aria-labelledby="sech4" class="band"><div class="wrap">
+  <h2 id="sech4">Every location</h2>
+  <p class="lead">All institutions, circuit offices, and offices, with the latest counts. Use the buttons to narrow the list, select a column heading to sort, or select a location to see it on the map.</p>
+  <div class="tfilt"><div class="seg" id="tview" role="group" aria-label="Show in table"><button type="button" data-v="all">Statewide</button><button type="button" data-v="inst">Institutions</button><button type="button" data-v="cc">Community Corrections</button><button type="button" data-v="co">Central Office</button></div>
+  <div class="seg" id="treg" role="group" aria-label="Region in table (choose Institutions or Community Corrections first)"><button type="button" data-r="">All regions</button><button type="button" data-r="Region I" aria-label="Region I">I</button><button type="button" data-r="Region II" aria-label="Region II">II</button><button type="button" data-r="Region III" aria-label="Region III">III</button><button type="button" data-r="Region IV" aria-label="Region IV">IV</button></div></div>
+  <p class="tcount" id="tcount" aria-live="polite"></p>
+  <div class="msort"><label for="sortsel">Sort by</label><select id="sortsel"><option value="name|1">Location (A to Z)</option><option value="type|1">Type</option><option value="region|1">Region</option><option value="mem|-1">Members (most first)</option><option value="emp|-1">Employees (most first)</option><option value="rate|-1">Share (highest first)</option><option value="rate|1">Share (lowest first)</option><option value="eapn|-1">Assists (most first)</option><option value="eapa|-1">Assistance $ (most first)</option><option value="eapf|-1">FY assistance $ (most first)</option></select></div>
+  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th scope="col" data-k="name">Location</th><th scope="col" data-k="type">Type</th><th scope="col" data-k="region">Region</th><th scope="col" class="num" data-k="mem">Members</th><th scope="col" class="num" data-k="emp">Employees</th><th scope="col" class="num" data-k="rate">Share</th><th scope="col" class="num" data-k="eapn">Assists</th><th scope="col" class="num" data-k="eapa">Assistance</th><th scope="col" class="num" data-k="eapf">FY assistance</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<footer><div class="wrap">
+  <p>Members are employees with an active Corrections Foundation payroll deduction. Counts come from the Foundation's payroll membership export; dollar amounts are not published. Locations come from the Florida Department of Corrections institution and circuit office lists. Community Corrections circuits are shown at their main circuit office.</p>
+  <p id="privacy"></p>
+  <p class="fnav"><a href="./">Membership map</a> · <a href="membership.html">Membership over time</a> · <a href="growth.html">Employee assistance growth</a> · <a href="accessibility.html">Accessibility statement</a> · <a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a> · <a href="https://www.correctionsfoundation.org/employee-assistance/employee-assistance-criteria/" target="_top">Get employee assistance</a></p>
+  <div class="legal">
+    <p>A COPY OF THE OFFICIAL REGISTRATION AND FINANCIAL INFORMATION MAY BE OBTAINED FROM THE DIVISION OF CONSUMER SERVICES BY CALLING TOLL-FREE (<a href="tel:+18004357352">800-435-7352</a>) WITHIN THE STATE. REGISTRATION DOES NOT IMPLY ENDORSEMENT, APPROVAL, OR RECOMMENDATION BY THE STATE.</p>
+    <p>Established as a non-profit Direct Support Organization for the Florida Department of Corrections pursuant to Chapter 944.802, Florida Statutes. Contributions to the Corrections Foundation, a 501(c)3 non-profit corporation, may be tax-deductible for federal income tax purposes. *The Corrections Foundation receives compensation for referrals to other services. Tax ID#: 59-3440417.</p>
+    <p>&copy; Copyright 1996&ndash;<span class="cy">2026</span> Corrections Foundation, Inc.</p>
+  </div>
+  <script>document.querySelectorAll('.cy').forEach(e=>e.textContent=new Date().getFullYear())</script>
+</div></footer>
+
+<script id="dash-data" type="application/json">__DASH_DATA__</script>
+<noscript><p style="padding:20px">This interactive map of Corrections Foundation membership and employee assistance needs JavaScript. Visit <a href="https://www.correctionsfoundation.org/" target="_top">correctionsfoundation.org</a> to learn more.</p></noscript>
+<script id="cfset" type="application/json">__SETTINGS__</script>
+<div id="printsheet" aria-hidden="true"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const {data:D,geo:G}=JSON.parse(document.getElementById('dash-data').textContent);
+const dates=D.dates, latest=dates[dates.length-1], prev=dates.length>1?dates[dates.length-2]:null;
+const fmt=d3.format(','), pct=v=>v==null||isNaN(v)?'–':Math.round(v*100)+'%';
+const fdate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ROMAN={'Region I':1,'Region II':2,'Region III':3,'Region IV':4};
+const GROUP=t=>t==='Community Corrections'||t==='CC regional office'?'cc':t==='Central Office'?'co':t==='Unmapped'?'x':'inst';
+const sites=D.sites.map(s=>({...s,g:GROUP(s.type),emp:(s.series[latest]||[0,0])[0],mem:(s.series[latest]||[0,0])[1],pe:prev&&s.series[prev]?s.series[prev][0]:null,pm:prev&&s.series[prev]?s.series[prev][1]:null}));
+sites.forEach(s=>{s.rate=s.emp?s.mem/s.emp:null;if(s.type==='Unmapped')s.g=/ CC$/.test(s.name.replace('Other ','').replace(' staff',''))?'cc':'inst'});
+const byId=new Map(sites.map(s=>[s.id,s]));
+const GL={all:'Statewide',inst:'Institutions',cc:'Community Corrections',co:'Central Office'};
+let st={v:'all',r:'',s:null};
+
+// rewind county rings for d3's spherical math
+G.features.forEach(f=>{if(d3.geoArea(f)>2*Math.PI){const rev=r=>r.reverse();if(f.geometry.type==='Polygon')f.geometry.coordinates.forEach(rev);else f.geometry.coordinates.forEach(p=>p.forEach(rev))}});
+
+const sum=arr=>arr.reduce((a,s)=>(a.e+=s.emp,a.m+=s.mem,a.pe+=(s.pe||0),a.pm+=(s.pm||0),a),{e:0,m:0,pe:0,pm:0});
+const counted=()=>sites.filter(s=>(st.v==='all'||s.g===st.v)&&(!st.r||s.region===st.r||st.v==='co'));
+function scopeName(){if(st.v==='co')return 'Central Office';const r=st.r?st.r+' ':'';if(st.v==='all')return 'Statewide';return (st.v==='inst'?(st.r?r+'institutions':'All institutions'):(st.r?r+'community corrections':'All community corrections'))}
+
+// header
+const T=sum(sites);
+document.getElementById('headline').textContent=`${fmt(T.m)} of ${fmt(T.e)} Florida Department of Corrections employees are Foundation members`;
+document.getElementById('asof').textContent=`That is ${pct(T.m/T.e)} statewide, across every institution, Community Corrections circuit, and Central Office. Counts as of ${fdate(latest)}.`;
+const inst=sum(sites.filter(s=>s.g==='inst')),cc=sum(sites.filter(s=>s.g==='cc')),co=sum(sites.filter(s=>s.g==='co'));
+document.getElementById('kpis').innerHTML=[['Members',fmt(T.m)],['Statewide',pct(T.m/T.e)],['Institutions',pct(inst.m/inst.e)],['Community Corrections',pct(cc.m/cc.e)],['Central Office',pct(co.m/co.e)]].map(([l,v])=>`<div class="kpi"><b>${v}</b><span>${l}${l==='Members'?'':' membership'}</span></div>`).join('');
+document.getElementById('privacy').textContent=`To protect individual privacy, sites with fewer than ${D.minShow} employees (mainly contract-operated facilities) are counted with their region office, and the smallest Central Office units are combined.`;
+
+// map
+const svg=d3.select('#map'),tip=document.getElementById('tip'),box=document.getElementById('mapbox');
+const extent=d3.extent(sites.filter(s=>s.rate!=null&&s.emp>=D.minShow),s=>s.rate);
+const lo=Math.floor(Math.min(.5,extent[0])*10)/10;
+const resolve=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c};
+const ramp=(a,b)=>d3.scaleLinear().domain([lo,1]).range([resolve(a),resolve(b)]).interpolate(d3.interpolateLab).clamp(true);
+const col=()=>{const r={inst:ramp('--i0','--i1'),cc:ramp('--c0','--c1'),co:ramp('--o0','--o1')};return (g,v)=>(r[g]||r.inst)(v)};
+document.getElementById('rampLabels').textContent=`${pct(lo)} to 100%`;
+const rad=d3.scaleSqrt().domain([0,d3.max(sites.filter(s=>s.g!=='co'),s=>s.emp)]).range([3,17]);
+const tints=['var(--t1)','var(--t2)','var(--t3)','var(--t4)'];
+let proj,path,W=0;
+function fitTo(){
+  W=svg.node().clientWidth||600;const H=Math.round(W*.8);svg.attr('viewBox',`0 0 ${W} ${H}`).attr('height',H);
+  proj=d3.geoMercator();
+  const pts=mapSites().filter(s=>s.lat!=null&&(!st.r||st.v==='co'||s.region===st.r));
+  rad.range([2.5,Math.max(8,Math.min(17,W/40))]);
+  if((st.r||st.v==='co')&&pts.length){
+    const xs=d3.extent(pts,s=>s.lng),ys=d3.extent(pts,s=>s.lat),pad=st.v==='co'?1.2:.45;
+    proj.fitExtent([[20,20],[W-20,H-20]],{type:'MultiPoint',coordinates:[[xs[0]-pad,ys[0]-pad],[xs[1]+pad,ys[1]+pad]]});
+  }else proj.fitExtent([[10,10],[W-10,H-10]],G);
+  path=d3.geoPath(proj);
+}
+const mapSites=()=>sites.filter(s=>s.lat!=null&&(st.v==='all'||s.g===st.v||(st.v==='co'&&false)));
+let zt=d3.zoomIdentity,zkey='',applyZ=()=>{};
+const zoom=d3.zoom().scaleExtent([1,14])
+  .filter(e=>e.type==='wheel'?(e.ctrlKey||e.metaKey):e.type.startsWith('touch')?(e.touches&&e.touches.length>1)||zt.k>1:!e.button)
+  .on('zoom',e=>{zt=e.transform;applyZ()});
+svg.call(zoom).on('dblclick.zoom',null);
+function drawMap(){
+  fitTo();const c=col();
+  const key=st.v+'|'+st.r+'|'+W;
+  if(key!==zkey){zkey=key;zt=d3.zoomIdentity;svg.property('__zoom',zt)}
+  zoom.translateExtent([[0,0],[W,Math.round(W*.8)]]).extent([[0,0],[W,Math.round(W*.8)]]);
+  svg.selectAll('*').remove();
+  const cg=svg.append('g');
+  cg.selectAll('path').data(G.features).join('path').attr('class','county').attr('d',path).attr('vector-effect','non-scaling-stroke')
+    .attr('fill',f=>st.v==='cc'?tints[f.properties.ccRegion-1]:'var(--plane)')
+    .attr('opacity',f=>st.v==='cc'&&st.r&&ROMAN[st.r]!==f.properties.ccRegion?.45:1).append('title').text(f=>`${f.properties.name} County · Circuit ${f.properties.circuit}`);
+  let lab=null;
+  if(st.v==='inst'||st.v==='cc'){
+    const reg=d3.groups(sites.filter(s=>s.g===st.v&&s.lat!=null),s=>s.region).map(([r,a])=>({r,p:proj([d3.mean(a,s=>s.lng),d3.mean(a,s=>s.lat)])}));
+    lab=svg.append('g').selectAll('text').data(reg).join('text').attr('class','rlabel').attr('text-anchor','middle').text(d=>d.r).attr('opacity',d=>!st.r||st.r===d.r?1:.3);
+  }
+  const ms=mapSites().sort((a,b)=>(a.g==='co')-(b.g==='co')||b.emp-a.emp);ms.forEach(s=>s.p=proj([s.lng,s.lat]));
+  const g=svg.append('g');
+  const isOffice=s=>/office/i.test(s.type)||s.g==='co';
+  const R=s=>(s.g==='co'?11:rad(Math.max(s.emp,1)))*Math.pow(zt.k,.35);
+  const el=g.selectAll('.dot').data(ms).join(s=>s.append(d=>document.createElementNS('http://www.w3.org/2000/svg',isOffice(d)?'rect':'circle')))
+    .attr('class',s=>'dot'+(s.merged||!s.emp?' merged':'')+(st.r&&s.region!==st.r&&st.v!=='co'?' dim':''))
+    .attr('fill',s=>s.rate==null?'var(--bg)':c(s.g,s.rate)).attr('aria-hidden','true');
+  el.on('pointerenter pointermove',(e,s)=>showTip(e,s)).on('pointerleave',()=>tip.style.opacity=0)
+    .on('click',(e,s)=>select(s.id)).on('keydown',(e,s)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(s.id)}});
+  const ss=st.s&&byId.get(st.s);let s1=null,s2=null;
+  if(ss&&ss.lat!=null&&ss.p){s1=g.append('circle').attr('class','sel');s2=g.append('circle').attr('class','sel2')}
+  applyZ=()=>{
+    cg.attr('transform',zt);
+    const X=p=>zt.applyX(p[0]),Y=p=>zt.applyY(p[1]);
+    el.each(function(s){const r=R(s),x=X(s.p),y=Y(s.p),d=d3.select(this);if(this.tagName==='circle')d.attr('cx',x).attr('cy',y).attr('r',r);else{const q=r*.9;d.attr('x',x-q).attr('y',y-q).attr('width',2*q).attr('height',2*q).attr('rx',2)}});
+    if(lab)lab.attr('x',d=>X(d.p)).attr('y',d=>Y(d.p)-22);
+    if(s1){const x=X(ss.p),y=Y(ss.p),r=R(ss)+5;s1.attr('cx',x).attr('cy',y).attr('r',r);s2.attr('cx',x).attr('cy',y).attr('r',r+2.5)}
+    document.getElementById('zreset').hidden=zt.k<=1.01;document.getElementById('pan').hidden=zt.k<=1.01;
+  };
+  applyZ();
+}
+document.getElementById('zin').onclick=()=>svg.transition().duration(RMd()).call(zoom.scaleBy,1.8);
+document.getElementById('zout').onclick=()=>svg.transition().duration(RMd()).call(zoom.scaleBy,1/1.8);
+document.querySelectorAll('#pan button').forEach(b=>b.onclick=()=>{const [x,y]=b.dataset.p.split(',').map(Number),st=W/6/zt.k;svg.transition().duration(RMd()).call(zoom.translateBy,x*st,y*st)});
+const setCtl=()=>{const c=document.querySelector('.controls');document.documentElement.style.setProperty('--ctlh',c.offsetHeight+'px');document.documentElement.style.scrollPaddingTop=(getComputedStyle(c).position==='sticky'?c.offsetHeight+12:0)+'px'};setCtl();addEventListener('resize',setCtl);
+document.getElementById('zreset').onclick=()=>svg.transition().duration(RMd()).call(zoom.transform,d3.zoomIdentity);
+function tipEap(s){if(!D.eap||s.merged)return '';
+  const line=(lab,src)=>{const e=src.sites[s.id];if(!e)return `<br>${lab}: none recorded`;if(e.small)return `<br>${lab}: fewer than ${D.eap.min} assists`;return `<br>${lab}: $${fmt(Math.round(e.ea[1]+e.dr[1]))} · ${fmt(e.ea[0]+e.dr[0])} assists`};
+  return (D.eap.fy?line(`Assistance ${D.eap.fy.label}`,D.eap.fy):'')+line('Assistance since '+(([y,m])=>new Date(y,m-1,1).toLocaleDateString('en-US',{month:'short',year:'numeric'}))(D.eap.from.split('-').map(Number)),D.eap)}
+function showTip(e,s){
+  const b=box.getBoundingClientRect();
+  tip.innerHTML=`<b>${esc(s.name)}</b>`+(s.merged?'Staff counted with the region office':s.emp?`${fmt(s.mem)} of ${fmt(s.emp)} employees · ${pct(s.rate)}`:'No staff in this export')+tipEap(s);
+  const x=e.clientX-b.left,y=e.clientY-b.top;tip.style.opacity=1;
+  const tw=tip.offsetWidth,th=tip.offsetHeight;tip.style.left=Math.max(4,Math.min(b.width-tw-4,x+12))+'px';tip.style.top=Math.max(4,y-th-12)+'px';
+}
+
+// panel
+const E=D.eap||null,F=E&&E.fy?E.fy:null,P=F&&F.prior?F.prior:null,money=v=>'$'+fmt(Math.round(v));
+const kfmt=v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e3?'$'+Math.round(v/1e3)+'k':'$'+Math.round(v);
+const tn=e=>e.ea[0]+e.dr[0],tt=e=>e.ea[1]+e.dr[1];
+const EAPS=(id,src=E)=>src?(src.sites[id]||null):null;
+const esum=list=>list.reduce((a,r)=>({ea:[a.ea[0]+r.ea[0],a.ea[1]+r.ea[1]],dr:[a.dr[0]+r.dr[0],a.dr[1]+r.dr[1]]}),{ea:[0,0],dr:[0,0]});
+const per=src=>`${fdate(src.from)} to ${fdate(src.to)}`;
+const eapPeriod=()=>E?per(E):'';
+const monthYear=(d,len='long')=>{const [y,m]=d.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('en-US',{month:len,year:'numeric'})};
+let eapMode=F?'fy':'all';
+const SRC=()=>eapMode==='fy'&&F?F:E;
+const eapLine=e=>`<p><b>${fmt(tn(e))} assists · ${money(tt(e))}</b></p><p class="m">Employee assistance: ${fmt(e.ea[0])} (${money(e.ea[1])}) · Disaster relief: ${fmt(e.dr[0])} (${money(e.dr[1])})</p>`;
+const smallTxt=s=>`<p class="m">Fewer than ${E.min} assists. To protect privacy, they are counted only in the ${esc(s.g==='co'?'Central Office':s.region)} total.</p>`;
+function cmpPrior(cur,prev){
+  if(!P)return '';
+  if(!prev)return `<p class="m">Same period last year (${P.label}): none recorded.</p>`;
+  if(prev.small)return `<p class="m">Same period last year (${P.label}): fewer than ${E.min} assists.</p>`;
+  let d='';if(cur&&!cur.small){const x=tt(cur)-tt(prev);d=x===0?' (no change)':` (${x>0?'up':'down'} ${money(Math.abs(x))})`}
+  return `<p class="m">Same period last year (${P.label}): ${money(tt(prev))} · ${fmt(tn(prev))} assists${d}.</p>`;
+}
+const RM=matchMedia('(prefers-reduced-motion: reduce)'),SB=()=>RM.matches?'auto':'smooth';
+function goPanel(){document.getElementById('mapbox').scrollIntoView({behavior:SB(),block:'start'});const h=document.querySelector('#panel h2');if(h)h.focus({preventScroll:true})}
+const RMd=()=>RM.matches?0:250;
+const SET=JSON.parse(document.getElementById('cfset').textContent);
+const helpLink=()=>SET.eapHelpUrl?`<p class="growrow"><a class="helpbtn" href="${esc(SET.eapHelpUrl)}" target="_blank" rel="noopener">${esc(SET.eapHelpText||'Need help? Apply for employee assistance')}<span class="ext" aria-hidden="true">&#8599;</span><span class="sr"> (opens in a new tab)</span></a></p>`:'';
+const growLink=()=>`<p class="growrow"><a class="growbtn" href="growth.html#${hashOf()}">See assistance growth over time<span aria-hidden="true">&nbsp;→</span></a></p>`;
+function eapSite(s){
+  if(!E)return '';let h='<div class="eapbox"><h3>Employee assistance</h3>';
+  const blk=(src,lab,withPrior)=>{const e=EAPS(s.id,src);let b=`<p class="k">${lab}</p>`;b+=!e?'<p class="m">No assists recorded.</p>':e.small?smallTxt(s):eapLine(e);if(withPrior)b+=cmpPrior(e,EAPS(s.id,P));return b};
+  if(F)h+=blk(F,`This fiscal year, ${F.label} (${per(F)})`,true);
+  h+=blk(E,`All time, since ${fdate(E.from)}`,false);
+  return h+growLink()+helpLink()+'</div>';
+}
+function scopeSum(src){let rs=src.regions;if(st.v!=='all')rs=rs.filter(r=>r.g===st.v&&(!st.r||r.region===st.r));return esum(st.v==='all'?[...rs,src.unknown]:rs)}
+function eapScope(){
+  if(!E)return '';const a=scopeSum(E);if(!tn(a))return '';
+  let h='<div class="eapbox"><h3>Employee assistance</h3>';
+  if(F){const f=scopeSum(F);h+=`<p class="k">This fiscal year, ${F.label}</p>`+(tn(f)?eapLine(f):'<p class="m">No assists recorded.</p>');if(P){const pr=scopeSum(P);h+=cmpPrior(f,tn(pr)?pr:null)}}
+  h+=`<p class="k">All time, since ${fdate(E.from)}</p>`+eapLine(a);
+  return h+growLink()+helpLink()+`<p class="m"><button type="button" class="back eaplink" style="min-height:24px">See details</button></p></div>`;
+}
+function eapScopeCO(){if(!E)return '';const r=E.regions.find(r=>r.g==='co');if(!r)return '';
+  let h='<div class="eapbox"><h3>Employee assistance</h3>';
+  if(F){const f=F.regions.find(r=>r.g==='co');h+=`<p class="k">This fiscal year, ${F.label}</p>`+(f?eapLine(f):'<p class="m">No assists recorded.</p>')}
+  h+=`<p class="k">All time, since ${fdate(E.from)}</p>`+eapLine(r);
+  return h+`<div class="list" data-ph="Employee assistance by bureau, all time" style="max-height:none;margin-top:8px">`+E.bureaus.slice().sort((a,b)=>tt(b)-tt(a)).map(b=>`<div class="row" style="cursor:default"><span class="n">${esc(b.name)}</span><span class="v">${fmt(tn(b))} · ${money(tt(b))}</span></div>`).join('')+`</div><p class="m pbx">Bureaus, all time</p>`+growLink()+helpLink()+`</div>`}
+function eapCells(s){if(!E)return '';const c=src=>{const e=EAPS(s.id,src);if(!e)return '<td class="num">–</td>';if(e.small)return `<td class="num">&lt;${E.min}</td>`;return `<td class="num">${money(tt(e))}</td>`};
+  const e=EAPS(s.id);const n=!e?'–':e.small?`&lt;${E.min}`:fmt(tn(e));
+  return `<td class="num">${n}</td>${c(E)}${F?c(F):''}`}
+function drawHeaderEap(){
+  const all=esum([...E.regions,E.unknown]);const gs=(src,g)=>esum(src.regions.filter(r=>r.g===g));
+  const fyAll=F?esum([...F.regions,F.unknown]):null;
+  const items=[['Statewide assistance',all,fyAll],...[['inst','Institutions'],['cc','Community Corrections'],['co','Central Office']].map(([g,l])=>[l,gs(E,g),F?gs(F,g):null])];
+  const k2=document.getElementById('kpis2');k2.hidden=false;
+  k2.innerHTML=`<div class="cap">Employee assistance since ${monthYear(E.from)} <a class="growlink" href="growth.html">See how it has grown<span aria-hidden="true">&nbsp;→</span></a></div>`+items.map(([l,a,f])=>`<div class="kpi"><b>${money(tt(a))}</b><span>${l} · ${fmt(tn(a))} assists</span>${f?`<span class="fy">${F.label}: <b>${money(tt(f))}</b> · ${fmt(tn(f))} assists</span>`:''}</div>`).join('');
+}
+function drawEap(){
+  if(!E)return;document.getElementById('eap').hidden=false;drawHeaderEap();
+  const src=SRC(),fyMode=src===F;
+  const tg=document.getElementById('eapmode');
+  tg.innerHTML=F?`<button type="button" data-m="fy" aria-pressed="${fyMode}">This fiscal year (${F.label})</button><button type="button" data-m="all" aria-pressed="${!fyMode}">All time</button>`:'';
+  tg.querySelectorAll('button').forEach(b=>b.onclick=()=>{eapMode=b.dataset.m;drawEap()});
+  const all=esum([...src.regions,src.unknown]),n=tn(all),amt=tt(all);
+  document.getElementById('eaphead').textContent=fyMode?`${money(amt)} in employee assistance so far in ${F.label}`:`${money(amt)} in employee assistance since ${monthYear(E.from)}`;
+  document.getElementById('eaplead').textContent=`The Foundation made ${fmt(n)} payments to Department employees from ${per(src)}, for hardship and for disaster relief.`+(fyMode?' The fiscal year runs July 1 to June 30.':'');
+  let kp=[[money(amt),`Total paid · ${fmt(n)} assists`],[money(all.ea[1]),`Employee assistance · ${fmt(all.ea[0])} assists`],[money(all.dr[1]),`Disaster relief · ${fmt(all.dr[0])} assists`]];
+  if(fyMode&&P){const pa=esum([...P.regions,P.unknown]);kp.push([money(tt(pa)),`Same period in ${P.label}`])}
+  document.getElementById('eapk').innerHTML=kp.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+  const max=d3.max(src.regions,r=>tt(r))||1;
+  const row=(r,label)=>`<div class="row" role="button" tabindex="0" data-k="${r.g}|${esc(r.region)}"${tipA([[(r.g==='co'?'Central Office':GL[r.g]+', '+label)],[`Total: ${money(tt(r))} · ${fmt(tn(r))} assists`],[`Employee assistance: ${money(r.ea[1])} (${pctOf(r.ea[1],tt(r))}) · ${fmt(r.ea[0])} assists`,r.g],[`Disaster relief: ${money(r.dr[1])} (${pctOf(r.dr[1],tt(r))}) · ${fmt(r.dr[0])} assists`,'dr']])}><span class="n">${esc(label)}</span><span class="sbar" style="width:${Math.max(1,tt(r)/max*100)}%"><i class="${r.g}" style="flex:${r.ea[1]}"></i><i class="dr" style="flex:${r.dr[1]}"></i></span><span class="v">${fmt(tn(r))} assists · <b>${money(tt(r))}</b><span class="sr">: employee assistance ${money(r.ea[1])}, disaster relief ${money(r.dr[1])}</span></span></div>`;
+  const order={'Region I':1,'Region II':2,'Region III':3,'Region IV':4};
+  let h='';
+  for(const [g,lab] of [['inst','Institutions'],['cc','Community Corrections'],['co','Central Office']]){
+    const rs=src.regions.filter(r=>r.g===g).sort((a,b)=>(order[a.region]||0)-(order[b.region]||0));if(!rs.length)continue;
+    h+=`<h3 class="cmph"><span class="sw ${g}"></span>${lab}</h3>`+rs.map(r=>row(r,g==='co'?'Tallahassee':r.region)).join('');
+  }
+  const c=document.getElementById('eapcmp');c.innerHTML=h;
+  c.querySelectorAll('.sbar').forEach(b=>{b.parentElement.style.gridTemplateColumns='minmax(0,13em) minmax(0,1fr) auto'});
+  c.querySelectorAll('.row').forEach(r=>{const go=()=>{const [v,rg]=r.dataset.k.split('|');set({v,r:rg,s:null});goPanel()};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter')go()}});
+  drawMonths(fyMode);
+  const u=src.unknown,un=tn(u);
+  document.getElementById('eapnote').textContent=`Bar length shows dollars paid. Locations with fewer than ${E.min} assists are counted only in their region total, to protect the privacy of the employees who were helped.`+(un?` ${fmt(un)} payments (${money(tt(u))}) had no location recorded and are included only in the statewide total.`:'')+(E.historyTo&&!fyMode?` Payments through ${monthYear(E.historyTo.slice(0,7))} come from the Foundation's accounting records. Facilities that have since closed are counted in their region totals and shown on the growth page.`:'');
+}
+function drawMonths(fyMode){
+  const el=document.getElementById('eapmonths');const M=E.months||{};
+  const z=()=>({ea:[0,0],dr:[0,0]}),addTo=(a,v)=>{for(const t of ['ea','dr']){a[t][0]+=v[t][0];a[t][1]+=v[t][1]}};
+  let rows;
+  if(fyMode){const y=+F.from.slice(0,4);rows=Array.from({length:12},(_,i)=>{const m=7+i,k=`${m>12?y+1:y}-${String((m-1)%12+1).padStart(2,'0')}`;
+    const lab=new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString('en-US',{month:'short'});
+    return {k,...(M[k]||z()),future:k>E.to.slice(0,7),name:monthYear(k),lab:lab+(k.endsWith('-01')||i===0?`<br>${k.slice(0,4)}`:'')}})}
+  else{ // all time: one bar per fiscal year (July to June)
+    const fyOf=k=>{const y=+k.slice(0,4),m=+k.slice(5,7);return m>=7?y+1:y};
+    const y0=fyOf(E.from.slice(0,7)),y1=fyOf(E.to.slice(0,7));rows=[];
+    for(let y=y0;y<=y1;y++){const r={k:String(y),...z(),future:false,name:`FY ${y-1}–${String(y).slice(2)}${y===y1?' (to date)':''}`,lab:`’${String(y).slice(2)}`};rows.push(r)}
+    for(const [k,v] of Object.entries(M)){const r=rows[fyOf(k)-y0];if(r)addTo(r,v)}}
+  const max=d3.max(rows,r=>tt(r))||1;
+  document.getElementById('eapmhead').textContent=fyMode?`Month by month, ${F.label}`:'Year by year, all time (fiscal years, July to June)';
+  el.classList.toggle('years',!fyMode);
+  el.innerHTML=rows.map(r=>{const t=tt(r);
+    return `<div class="mcol${r.future?' fut':''}" role="img" aria-label="${r.name}: ${r.future?'not yet':`${money(t)}, ${fmt(tn(r))} assists, employee assistance ${money(r.ea[1])}, disaster relief ${money(r.dr[1])}`}"${tipA(r.future?[[r.name],['Not yet']]:[[r.name],[`Total: ${money(t)} · ${fmt(tn(r))} assists`],[`Employee assistance: ${money(r.ea[1])} · ${fmt(r.ea[0])} assists`,'inst'],[`Disaster relief: ${money(r.dr[1])} · ${fmt(r.dr[0])} assists`,'dr']])}><span class="mv">${t?kfmt(t):''}</span><span class="mstack" style="height:${t/max*100}%"><i class="dr" style="flex:${r.dr[1]}"></i><i class="reg" style="flex:${r.ea[1]}"></i></span><span class="ml">${r.lab}</span></div>`}).join('');
+  el.style.gridTemplateColumns=`repeat(${rows.length},minmax(0,1fr))`;
+}
+function kpiBlock(a){
+  const ch=prev?`<p class="chg">${a.m-a.pm>=0?'Up':'Down'} ${fmt(Math.abs(a.m-a.pm))} members since ${fdate(prev)} (${pct(a.pe?a.pm/a.pe:null)} then).</p>`:'';
+  return `<div class="big"><div><b>${fmt(a.m)}</b><span>Members</span></div><div><b>${fmt(a.e)}</b><span>Employees</span></div><div><b>${pct(a.e?a.m/a.e:null)}</b><span>Share who are members</span></div></div>`+ch;
+}
+// detail popups for bars: lines of [text, swatch class]; first line is the title
+const tipA=lines=>' data-tip="'+esc(JSON.stringify(lines))+'"';
+const pctOf=(a,b)=>b?Math.round(a/b*100)+'%':'0%';
+const memTip=(name,m,e,g)=>e?tipA([[name],[`${fmt(m)} members of ${fmt(e)} employees`,g],[`${pct(m/e)} are members`],[`${fmt(e-m)} not yet members`]]):'';
+const rowHtml=(id,name,sub,m,e,attr='data-id',g='inst')=>`<div class="row" ${attr==="data-id"?'role="button" tabindex="0"':''} ${attr}="${esc(id)}"${memTip(name,m,e,g)}><span class="n">${esc(name)}</span><span class="v">${e?`${fmt(m)} of ${fmt(e)} · <b>${pct(m/e)}</b>`:esc(sub)}</span><span class="bar"><i class="${g}" style="width:${e?Math.round(m/e*100):0}%"></i></span></div>`;
+const PRINTBTN=`<button class="printbtn" type="button" aria-label="Print now, or save as PDF"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 3h10v4H7zM5 8h14a2 2 0 0 1 2 2v6h-4v4H7v-4H3v-6a2 2 0 0 1 2-2zm4 7v3h6v-3zm8-4.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>Print now</button>`;
+// print sheet: built just before printing from whatever view is on screen
+let prevTheme=null;
+function buildPrint(){
+  prevTheme=document.documentElement.getAttribute('data-theme');
+  document.documentElement.setAttribute('data-theme','light');drawMap();
+  const ps=document.getElementById('printsheet');
+  const panel=document.getElementById('panel').cloneNode(true);panel.removeAttribute('id');
+  panel.querySelectorAll('.ptop,button').forEach(e=>e.remove());
+  const title=panel.querySelector('h2'),where=panel.querySelector('.where');
+  const groups=[...panel.querySelectorAll('.list')].map(l=>{
+    let prev=l.previousElementSibling,lead=null,head='';
+    if(prev&&prev.matches('.chg')){lead=prev;lead.textContent=lead.textContent.replace(/ Select one for details\./,'');prev=prev.previousElementSibling}
+    if(prev&&prev.matches('h3,.k')){head=prev.textContent.trim();prev.remove()}
+    if(lead)lead.remove();const nx=l.nextElementSibling;if(nx&&nx.matches('.pbx'))nx.remove();l.remove();if(l.dataset.ph)head=l.dataset.ph;
+    if(/^Bureaus/i.test(head))head='Employee assistance by bureau'+head.replace(/^Bureaus/i,'');
+    else if(!head)head=st.v==='co'?'Central Office departments by share of members':'Locations by share of members';
+    else if(/departments$/i.test(head))head+=' by share of members';
+    return {l,lead,head}});
+  title&&title.remove();where&&where.remove();
+  const map=document.getElementById('map').cloneNode(true);map.removeAttribute('height');map.setAttribute('class','pmap');
+  map.querySelectorAll('title').forEach(t=>t.remove());
+  const url=location.href.split('#')[0].replace(/^(?!https:\/\/map\.correctionsfoundation\.org).*$/,'https://map.correctionsfoundation.org/')+(location.hash||'');
+  const today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
+  ps.innerHTML=`<div class="phead"><img src="${document.querySelector('.brand img').src}" alt=""><div><p class="porg">Corrections Foundation · Membership and Employee Assistance</p><h1></h1><p class="pwhere"></p><p class="pdates">Membership as of ${fdate(latest)}${E?` · Employee assistance through ${fdate(E.to)}`:''}</p></div></div>
+   <div class="pgrid"><div class="pmapwrap"></div><div class="pside"></div></div><div class="plist"></div>
+   <div class="pfoot"><p>Printed ${today} from ${esc(url)}</p><p>Counts only. No names, deduction amounts, reasons, or individual payments are published. Locations with fewer than ${D.minShow} employees, or fewer than ${E?E.min:5} assists, are counted in their region total.</p></div>`;
+  ps.querySelector('h1').textContent=title?title.textContent:'Membership';
+  if(where)ps.querySelector('.pwhere').innerHTML=where.innerHTML;
+  ps.querySelector('.pmapwrap').append(map);
+  const lg=document.querySelector('footer .legal');if(lg)ps.querySelector('.pfoot').append(lg.cloneNode(true));
+  ps.querySelector('.pside').append(...panel.childNodes);
+  const pl=ps.querySelector('.plist');
+  groups.forEach(({l,lead,head})=>{const h=document.createElement('h2');h.textContent=head;pl.append(h);if(lead)pl.append(lead);pl.append(l)});
+}
+function endPrint(){if(prevTheme===null)document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',prevTheme);drawMap()}
+addEventListener('beforeprint',buildPrint);addEventListener('afterprint',endPrint);
+function drawPanel(){
+  const p=document.getElementById('panel'),hadFocus=p.contains(document.activeElement);
+  if(st.s){
+    const s=byId.get(st.s);
+    const where=[s.type==='Community Corrections'?`Community Corrections ${s.region}`:s.g==='co'?'Tallahassee':`${s.region}${/CC/.test(s.type)?' Community Corrections':''}`,s.circuit?`Circuit ${s.circuit}`:'',s.county?`${s.county} County`:''].filter(Boolean).join(' · ');
+    let h=`<div class="ptop"><button type="button" class="back" id="back">← Back to ${esc(scopeName())}</button>${PRINTBTN}</div><h2>${esc(s.name)}</h2><p class="where">${esc(where)}<br>${esc(s.address)}</p>`;
+    if(s.merged)h+=`<p class="note">${esc(s.note)}. Fewer than ${D.minShow} Department staff work at this contract-operated site.</p>`;
+    else{h+=kpiBlock({e:s.emp,m:s.mem,pe:s.pe||0,pm:s.pm||0});
+      const peers=sites.filter(x=>x.g===s.g&&x.region===s.region&&x.emp>=D.minShow&&x.type===s.type).sort((a,b)=>b.rate-a.rate);
+      const rk=peers.indexOf(s);if(rk>=0&&peers.length>1&&s.g!=='co')h+=`<p class="chg">Ranks ${rk+1} of ${peers.length} ${s.type==='Community Corrections'?'circuits':'institutions'} in ${esc(s.region)} by share of members.</p>`;
+      if(s.note&&!/approximate/i.test(s.note))h+=`<p class="note">${esc(s.note)}.</p>`;}
+    if(!s.merged&&s.g!=='co')h+=eapSite(s);
+    if(s.g==='co'){h+=eapScopeCO();h+=`<h3 style="margin:8px 0 6px;font-size:17px">Central Office departments</h3><div class="list" tabindex="0" role="region" aria-label="Central Office departments">`+D.central.map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept','co')).join('')+'</div>';}
+    p.innerHTML=h;document.getElementById('back').onclick=()=>select(null);
+  }else{
+    const list=counted().filter(s=>s.lat!=null||s.g==='x');const a=sum(list);
+    let h=`<div class="ptop"><span></span>${PRINTBTN}</div><h2>${esc(scopeName())}</h2><p class="where">${st.v==='co'?'All Central Office departments, Tallahassee':`${list.filter(s=>!s.merged&&s.emp).length} locations with staff · as of ${fdate(latest)}`}</p>`+kpiBlock(a)+(st.v==='co'?eapScopeCO():eapScope());
+    if(st.v==='co'){h+=`<div class="list" tabindex="0" role="region" aria-label="Central Office departments">`+D.central.map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept','co')).join('')+'</div>';}
+    else{const off=s=>/office/i.test(s.type)?1:0;const rows=list.filter(s=>s.emp&&s.lat!=null).sort((a,b)=>off(a)-off(b)||b.rate-a.rate||b.emp-a.emp);h+=`<p class="chg">Institutions and circuits ranked by share of members, then offices. Select one for details.</p><div class="list">`+rows.map(s=>rowHtml(s.id,s.name,'',s.mem,s.emp,'data-id',s.g)).join('')+'</div>';}
+    p.innerHTML=h;
+  }
+  p.querySelector('.printbtn').onclick=()=>window.print();
+  const h2=p.querySelector('h2');if(h2){document.title=(h2.textContent&&h2.textContent!=='Statewide'?h2.textContent+' | ':'')+'Corrections Foundation Membership and Employee Assistance Map';h2.tabIndex=-1;document.getElementById('announce').textContent='Showing '+h2.textContent;if(hadFocus)h2.focus()}
+  p.querySelectorAll('.row[data-id]').forEach(r=>{r.onclick=()=>select(r.dataset.id);r.onkeydown=e=>{if(e.key==='Enter')select(r.dataset.id)}});
+}
+
+// region comparison
+function drawCmp(){
+  const block=(lab,items)=>{const g=items[0].k.split('|')[0];return `<h3 class="cmph"><span class="sw ${g}"></span>${lab}</h3>`+items.map(x=>`<div class="row" role="button" tabindex="0" data-k="${x.k}"${memTip(lab+', '+x.n,x.a.m,x.a.e,g)}><span class="n">${esc(x.n)}</span><span class="bar"><i class="${g}" style="width:${Math.round(x.a.m/x.a.e*100)}%"></i></span><span class="v">${fmt(x.a.m)} of ${fmt(x.a.e)} · <b>${pct(x.a.m/x.a.e)}</b></span></div>`).join('')};
+  const reg=g=>Object.keys(ROMAN).map(r=>({k:g+'|'+r,n:r,a:sum(sites.filter(s=>s.g===g&&s.region===r))}));
+  const tot=g=>{const a=sum(sites.filter(s=>s.g===g));return {k:g+'|',n:'All regions',a}};
+  document.getElementById('cmp').innerHTML=block('Institutions',[...reg('inst'),tot('inst')])+block('Community Corrections',[...reg('cc'),tot('cc')])+block('Central Office',[{k:'co|',n:'Tallahassee',a:co}]);
+  document.querySelectorAll('#cmp .row').forEach(r=>{const go=()=>{const [v,rg]=r.dataset.k.split('|');set({v,r:rg,s:null});goPanel()};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter')go()}});
+}
+// trend
+function drawTrend(){
+  const lead=document.getElementById('trendlead'),el=document.getElementById('trend');
+  const ser=dates.map(d=>({d,m:d3.sum(sites,s=>(s.series[d]||[0,0])[1]),e:d3.sum(sites,s=>(s.series[d]||[0,0])[0])}));
+  if(ser.length<2){lead.textContent=`Tracking began ${fdate(latest)} with ${fmt(ser[0].m)} members. Each new monthly count will be added here so changes in membership can be followed over time.`;el.innerHTML='';return}
+  lead.textContent=`Statewide members at each count since ${fdate(dates[0])}.`;
+  const w=el.clientWidth||700,h=240,m={t:16,r:16,b:28,l:56};
+  const x=d3.scaleTime().domain(d3.extent(ser,s=>new Date(s.d))).range([m.l,w-m.r]),y=d3.scaleLinear().domain([0,d3.max(ser,s=>s.m)*1.1]).nice().range([h-m.b,m.t]);
+  const s=d3.create('svg').attr('viewBox',`0 0 ${w} ${h}`);
+  s.append('g').attr('transform',`translate(0,${h-m.b})`).call(d3.axisBottom(x).ticks(Math.min(6,ser.length)).tickSizeOuter(0)).attr('color','var(--muted)');
+  s.append('g').attr('transform',`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickFormat(fmt).tickSize(-(w-m.l-m.r))).attr('color','var(--muted)').call(g=>g.selectAll('.tick line').attr('stroke','var(--line)')).call(g=>g.select('.domain').remove());
+  s.append('path').attr('fill','none').attr('stroke','var(--r1)').attr('stroke-width',2).attr('d',d3.line().x(d=>x(new Date(d.d))).y(d=>y(d.m))(ser));
+  s.append('g').selectAll('circle').data(ser).join('circle').attr('cx',d=>x(new Date(d.d))).attr('cy',d=>y(d.m)).attr('r',4).attr('fill','var(--r1)').append('title').text(d=>`${fdate(d.d)}: ${fmt(d.m)} members of ${fmt(d.e)} employees (${pct(d.m/d.e)})`);
+  el.replaceChildren(s.node());
+  document.getElementById('memlink').href='membership.html#'+hashOf();
+}
+
+// table
+let sortK='name',sortD=1;
+const TYPE=s=>s.type==='CC regional office'?'Community Corrections office':s.type;
+const REG=s=>s.g==='co'?'Tallahassee':s.region;
+function sortVal(s,k){if(k==='eapn'||k==='eapa'||k==='eapf'){const e=EAPS(s.id,k==='eapf'?F:E);return e&&!e.small?(k==='eapn'?tn(e):tt(e)):null}if(k==='name')return s.name;if(k==='type')return TYPE(s);if(k==='region')return REG(s);if(s.merged||!s.emp)return null;return k==='rate'?s.rate:s[k]}
+let tV='all',tR='';
+function drawTable(){
+  document.querySelectorAll('#tview button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===tV));
+  document.querySelectorAll('#treg button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.r===tR);b.disabled=tV==='all'||tV==='co'});
+  const base=sites.filter(s=>s.lat!=null&&(tV==='all'||s.g===tV)&&(!tR||tV==='all'||tV==='co'||s.region===tR));
+  document.getElementById('tcount').textContent=`Showing ${base.length} ${tV==='all'?'locations statewide':(tR?tR+' ':'')+({inst:'institutions and offices',cc:'Community Corrections locations',co:'Central Office location'}[tV])}.`;
+  const rows=base.sort((a,b)=>{const x=sortVal(a,sortK),y=sortVal(b,sortK);
+    if(x==null&&y==null)return a.name.localeCompare(b.name);if(x==null)return 1;if(y==null)return -1;
+    const c=typeof x==='number'?x-y:String(x).localeCompare(String(y),'en',{numeric:true});return c*sortD||TYPE(a).localeCompare(TYPE(b))||a.name.localeCompare(b.name,'en',{numeric:true})});
+  const tb=document.querySelector('#tbl tbody');
+  tb.innerHTML=rows.map(s=>`<tr data-id="${esc(s.id)}"><td><button type="button" class="tlink">${esc(s.name)}</button></td><td><span class="sw ${s.g}"></span>${esc(TYPE(s))}</td><td>${esc(REG(s))}</td>${s.merged?`<td class="num" colspan="3">Counted with ${esc(s.region)} Office</td>`:`<td class="num">${s.emp?fmt(s.mem):'–'}</td><td class="num">${s.emp?fmt(s.emp):'–'}</td><td class="num">${pct(s.rate)}</td>`}${eapCells(s)}</tr>`).join('');
+  tb.querySelectorAll('tr').forEach(r=>{const go=()=>{select(r.dataset.id);goPanel()};r.onclick=go});
+  document.querySelectorAll('#tbl th').forEach(th=>{const on=th.dataset.k===sortK;if(on)th.setAttribute('aria-sort',sortD>0?'ascending':'descending');else th.removeAttribute('aria-sort');const i=th.querySelector('i');if(i)i.textContent=on?(sortD>0?'▲':'▼'):'↕'});
+  const ss=document.getElementById('sortsel');const v=sortK+'|'+sortD;if([...ss.options].some(o=>o.value===v))ss.value=v;
+}
+document.querySelectorAll('#tbl th').forEach(th=>{const label=th.textContent;th.textContent='';const b=document.createElement('button');b.type='button';b.innerHTML=`<span></span><i aria-hidden="true">↕</i>`;b.firstChild.textContent=label;b.setAttribute('aria-label','Sort by '+label);th.appendChild(b);
+  b.onclick=()=>{const k=th.dataset.k;if(k===sortK)sortD=-sortD;else{sortK=k;sortD=['mem','emp','rate','eapn','eapa','eapf'].includes(k)?-1:1}drawTable()}});
+document.getElementById('sortsel').onchange=e=>{const [k,d]=e.target.value.split('|');sortK=k;sortD=+d;drawTable()};
+
+// state + routing
+function hashOf(){if(st.s)return 'site-'+st.s;const v={all:'statewide',inst:'institutions',cc:'community-corrections',co:'central-office'}[st.v];return v+(st.r&&st.v!=='co'?'-region-'+ROMAN[st.r]:'')}
+function fromHash(){const h=location.hash.slice(1);const n={statewide:'all',institutions:'inst','community-corrections':'cc','central-office':'co'};
+  if(h.startsWith('site-')&&byId.has(h.slice(5))){const s=byId.get(h.slice(5));st={v:s.g==='x'?'all':s.g,r:s.g==='co'||s.g==='x'?'':s.region,s:s.id};return}
+  const m=h.match(/^(statewide|institutions|community-corrections|central-office)(?:-region-([1-4]))?$/);
+  st=m?{v:n[m[1]],r:m[2]&&m[1]!=='statewide'&&m[1]!=='central-office'?Object.keys(ROMAN)[m[2]-1]:'',s:null}:{v:'all',r:'',s:null}}
+function render(){
+  document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.v));
+  document.querySelectorAll('#regions button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.r===st.r);b.disabled=st.v==='co'||st.v==='all'});
+  drawMap();drawPanel();
+}
+function set(n){st={...st,...n};if(st.v==='co'||st.v==='all')st.r='';const h=hashOf();if(location.hash.slice(1)!==h)history.replaceState(null,'','#'+h);document.getElementById('memlink').href='membership.html#'+h;render()}
+function select(id){if(!id){set({s:null});return}const s=byId.get(id);set({s:id,v:st.v==='all'||st.v===s.g?st.v:s.g,r:st.v==='all'?'':(st.r&&st.r!==s.region?s.region:st.r)})}
+document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>set({v:b.dataset.v,s:null}));
+document.querySelectorAll('#regions button').forEach(b=>b.onclick=()=>set({r:b.dataset.r,s:null}));
+const find=document.getElementById('find'),fl=document.getElementById('findlist');
+const GN={inst:'Institutions',cc:'Community Corrections',co:'Central Office'};
+const opts=sites.filter(s=>s.g!=='x'&&s.lat!=null).sort((a,b)=>['co','inst','cc'].indexOf(a.g)-['co','inst','cc'].indexOf(b.g)||(ROMAN[a.region]||0)-(ROMAN[b.region]||0)||a.name.localeCompare(b.name,'en',{numeric:true}));
+let shown=[],hi=-1;
+/* Search ignores case and treats Roman and plain numerals alike, so "region 2", "region ii", and "Region II" all find Region II */
+const RN={i:'1',ii:'2',iii:'3',iv:'4'};
+const normQ=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\b(iv|iii|ii|i)\b/g,m=>RN[m]).trim();
+function openList(){
+  const q=normQ(find.value);
+  shown=opts.filter(s=>!q||(s.key||(s.key=normQ(s.name+' '+s.county+' '+(s.circuit?'circuit '+s.circuit:'')+' '+s.address))).includes(q));
+  let html='',last='';
+  shown.forEach((s,i)=>{if(s.g!==last){last=s.g;html+=`<li class="grp" role="presentation">${GN[s.g]}</li>`}html+=`<li class="opt" role="option" id="fo${i}" data-i="${i}" aria-selected="${i===hi}">${esc(s.name)}<small>${esc(s.g==='co'?'Tallahassee':s.region+' · '+s.county+' County')}</small></li>`});
+  fl.innerHTML=html||'<li class="none">No matching location</li>';
+  fl.hidden=false;find.setAttribute('aria-expanded','true');
+  clearTimeout(openList.t);openList.t=setTimeout(()=>{document.getElementById('announce').textContent=shown.length?`${shown.length} location${shown.length===1?'':'s'} match. Use the up and down arrows to choose.`:'No matching location.'},400);
+}
+function closeList(){fl.hidden=true;find.setAttribute('aria-expanded','false');hi=-1;find.removeAttribute('aria-activedescendant')}
+function pick(i){const s=shown[i];if(!s)return;closeList();find.value='';select(s.id);goPanel()}
+function move(d){if(fl.hidden)openList();if(!shown.length)return;hi=(hi+d+shown.length)%shown.length;fl.querySelectorAll('.opt').forEach(li=>li.setAttribute('aria-selected',+li.dataset.i===hi));const el=document.getElementById('fo'+hi);if(el){el.scrollIntoView({block:'nearest'});find.setAttribute('aria-activedescendant','fo'+hi)}}
+find.addEventListener('focus',openList);find.addEventListener('blur',closeList);find.addEventListener('click',openList);
+find.addEventListener('input',()=>{hi=-1;openList()});
+find.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();move(1)}else if(e.key==='ArrowUp'){e.preventDefault();move(-1)}else if(e.key==='Enter'){e.preventDefault();pick(hi>=0?hi:0)}else if(e.key==='Escape'){closeList()}});
+fl.addEventListener('pointerdown',e=>{const li=e.target.closest('.opt');if(li){e.preventDefault();pick(+li.dataset.i)}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('.find'))closeList()});
+document.addEventListener('keydown',e=>{if(e.key===' '&&e.target.matches('[role=button]:not(button)')){e.preventDefault();e.target.click()}if(e.key==='Escape')tip.style.opacity=0});
+addEventListener('hashchange',()=>{fromHash();render()});
+document.addEventListener('click',e=>{if(e.target.closest('.eaplink')){const sec=document.getElementById('eap');sec.scrollIntoView({behavior:SB(),block:'start'});const h=document.getElementById('eaphead');h.tabIndex=-1;h.focus({preventScroll:true})}});
+
+document.querySelectorAll('#tview button').forEach(b=>b.onclick=()=>{tV=b.dataset.v;if(tV==='all'||tV==='co')tR='';drawTable()});
+document.querySelectorAll('#treg button').forEach(b=>b.onclick=()=>{tR=b.dataset.r;drawTable()});
+
+// bar popups: hover, keyboard focus, or tap; Escape closes; the popup can be hovered
+(()=>{const bt=document.getElementById('btip');let cur=null,hideT=null;
+  function show(el){clearTimeout(hideT);if(cur&&cur!==el)cur.classList.remove('on');cur=el;el.classList.add('on');
+    let lines;try{lines=JSON.parse(el.dataset.tip)}catch(e){return}
+    bt.innerHTML='';lines.forEach(([t,sw],i)=>{const n=document.createElement(i?'span':'b');if(sw){const k=document.createElement('i');k.className=sw;k.setAttribute('aria-hidden','true');n.append(k)}n.append(t);bt.append(n)});
+    bt.hidden=false;const r=el.getBoundingClientRect(),w=bt.offsetWidth,h=bt.offsetHeight;
+    let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.top-h-8;if(y<8)y=Math.min(r.bottom+8,innerHeight-h-8);
+    bt.style.left=x+'px';bt.style.top=y+'px'}
+  function hide(now){clearTimeout(hideT);const go=()=>{bt.hidden=true;if(cur)cur.classList.remove('on');cur=null};if(now)go();else hideT=setTimeout(go,180)}
+  document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const el=e.target.closest('[data-tip]');if(el)show(el);else if(!e.target.closest('#btip'))hide()});
+  document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-tip]');if(e.pointerType==='touch'&&el){cur===el&&!bt.hidden?hide(true):show(el)}else if(!el&&!e.target.closest('#btip'))hide(true)});
+  document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el&&e.target.matches(':focus-visible'))show(el);else hide(true)});
+  document.addEventListener('focusout',()=>hide());
+  bt.addEventListener('pointerenter',()=>clearTimeout(hideT));bt.addEventListener('pointerleave',()=>hide());
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide(true)});
+  addEventListener('scroll',()=>hide(true),{passive:true});
+})();
+// recruitment: where membership can grow
+let recG='all',recAll=false;
+function recRows(){
+  if(recG==='co')return D.central.map(c=>{const v=c.series[latest]||[0,0];return {id:null,name:c.name,g:'co',sub:'Central Office department',e:v[0],m:v[1]}}).filter(r=>r.e>=D.minShow);
+  return sites.filter(s=>!s.merged&&s.emp>=D.minShow&&s.g!=='x'&&s.g!=='co'&&(recG==='all'||s.g===recG)).map(s=>({id:s.id,name:s.name,g:s.g,sub:s.g==='co'?'Central Office':`${TYPE(s)} · ${s.region}`,e:s.emp,m:s.mem}))
+    .concat(recG==='all'?D.central.map(c=>{const v=c.series[latest]||[0,0];return {id:null,name:'Central Office: '+c.name,g:'co',sub:'Central Office department',e:v[0],m:v[1]}}).filter(r=>r.e>=D.minShow):[]);
+}
+function drawRecruit(){
+  document.querySelectorAll('#recseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===recG));
+  const rows=recRows().map(r=>({...r,gap:r.e-r.m})).filter(r=>r.gap>0).sort((a,b)=>b.gap-a.gap||a.m/a.e-b.m/b.e);
+  const total=d3.sum(rows,r=>r.gap),lim=recAll?rows.length:12;
+  document.getElementById('reclead').textContent=`${fmt(total)} employees${recG==='all'?'':' in '+(recG==='co'?'Central Office':GL[recG])} are not yet Foundation members. Locations are ranked by how many could still join, as of ${fdate(latest)}.`;
+  const el=document.getElementById('reclist');
+  el.innerHTML=rows.slice(0,lim).map((r,i)=>`<div class="rrow"${tipA([[r.name],[`${fmt(r.gap)} employees not yet members`],[`${fmt(r.m)} of ${fmt(r.e)} are members (${pct(r.m/r.e)})`,r.g]])}><span class="rk">${i+1}.</span><span class="n">${r.id?`<button type="button" data-id="${esc(r.id)}">${esc(r.name)}</button>`:esc(r.name)}</span><span class="gap">${fmt(r.gap)} <span class="sr">not yet members</span></span><span class="bar" aria-hidden="true"><i class="${r.g}" style="width:${(r.m/r.e*100).toFixed(1)}%"></i></span><span class="sub">${esc(r.sub)} · ${fmt(r.m)} of ${fmt(r.e)} are members (${pct(r.m/r.e)})</span></div>`).join('');
+  el.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{select(b.dataset.id);goPanel()});
+  const mb=document.getElementById('recmore');mb.hidden=rows.length<=12;mb.textContent=recAll?'Show top 12':`Show all ${rows.length}`;
+  recCSV=rows;
+}
+let recCSV=[];
+document.querySelectorAll('#recseg button').forEach(b=>b.onclick=()=>{recG=b.dataset.g;recAll=false;drawRecruit()});
+document.getElementById('recmore').onclick=()=>{recAll=!recAll;drawRecruit()};
+document.getElementById('reccsv').onclick=()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const lines=[['Rank','Location','Type and region','Employees','Members','Not yet members','Share who are members'].map(q).join(',')].concat(recCSV.map((r,i)=>[i+1,r.name,r.sub,r.e,r.m,r.gap,Math.round(r.m/r.e*100)+'%'].map(q).join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));a.download=`cf-membership-opportunities-${recG}-${latest}.csv`;document.body.append(a);a.click();a.remove();
+};
+fromHash();render();drawRecruit();drawCmp();drawEap();drawTrend();drawTable();
+let lastW=0;const ro=new ResizeObserver(()=>{const w=svg.node().clientWidth;if(Math.abs(w-lastW)>4){lastW=w;drawMap();drawTrend()}});ro.observe(box);
+if(window.parent!==window){const post=()=>window.parent.postMessage({cfDashHeight:document.documentElement.scrollHeight},'*');new ResizeObserver(post).observe(document.body);addEventListener('load',post);}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawMap);
+new MutationObserver(drawMap).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}
+</script>
+</body>
+</html>
