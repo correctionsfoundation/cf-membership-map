@@ -121,14 +121,35 @@ def clean(v):
     return "" if s in ("0", "#VALUE!", "None") else s
 
 
+def probe(neon):
+    """Show how Neon lays out the object: field names and types, and masked value shapes only."""
+    def soft(method, path, body=None):
+        try: return neon.call(method, path, body)
+        except SystemExit as e: print("  ", e); return None
+    meta = soft("GET", f"/customObjects/{OBJECT}") or {}
+    for f in meta.get("fields") or meta.get("customObjectFields") or []:
+        print("  field:", {k: f.get(k) for k in ("name", "apiAlias", "displayName", "dataType", "fieldType", "lookupObject", "referenceObject") if k in f})
+    print("  object keys:", sorted(meta))
+    flds = soft("GET", f"/customObjects/{OBJECT}/fields?currentPage=0&pageSize=50") or {}
+    for f in (flds.get("results") if isinstance(flds, dict) else flds) or []:
+        print("  field:", {k: (v if not isinstance(v, (dict, list)) else (sorted(v) if isinstance(v, dict) else "list")) for k, v in f.items() if k not in ("description", "helpText")})
+    for cols in (["id"], ["Id"], [F_EMP + ".id"], [F_EMP + ".accountId"], [F_EMP + ".Account ID"], [F_EMP + "_id"], ["recordId"]):
+        r = soft("POST", f"/customObjects/{OBJECT}/records/list", {"searchCriteriaList": [], "outputColumnList": cols + [F_EMP], "pageParam": {"currentPage": 0, "pageSize": 3}})
+        if r:
+            rec = (r.get("results") or [{}])[0]
+            print(f"  columns {cols}: record keys {sorted(rec)}; data", [(p.get("name"), shape(p.get("value"))) for p in rec.get("recordData") or []])
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="print summary totals, save nothing")
+    ap.add_argument("--probe", action="store_true", help="print the object's field layout (no values) and stop")
     ap.add_argument("--out", default=os.path.join(HERE, "data", "eap_totals.json"))
     a = ap.parse_args()
     org, key = os.environ.get("NEON_ORG_ID", "").strip(), os.environ.get("NEON_API_KEY", "").strip()
     if not org or not key: sys.exit("NEON_ORG_ID and NEON_API_KEY must be set")
     neon = Neon(org, key)
+    if a.probe: return probe(neon)
 
     rows = records(neon)
     print(f"Neon records in {OBJECT}: {len(rows)}")
