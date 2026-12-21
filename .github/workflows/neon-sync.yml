@@ -58,6 +58,8 @@ jobs:
       - name: Rebuild and publish the pages
         if: steps.unlock.outputs.mode == 'publish' && github.ref == 'refs/heads/main'
         run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898099+github-actions[bot]@users.noreply.github.com"
           python3 build/build_dashboard.py
           cp build/dashboard.html index.html
           cp build/growth.html build/membership.html build/accessibility.html .
@@ -74,6 +76,6 @@ jobs:
           open("sitemap.xml", "w").write(txt)
           PY
           git add sitemap.xml
-          git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -qm "Sync assistance totals from Neon CRM"
+          git commit -qm "Sync assistance totals from Neon CRM"
           git pull --rebase -q origin main
           git push origin HEAD:main
