@@ -76,6 +76,18 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:
 .cmph .sw{width:12px;height:12px}
 .tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:14px;line-height:1.35;max-width:300px;opacity:0;transition:opacity .1s}
 .tip b{display:block}
+.btip{position:fixed;z-index:60;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.4;max-width:min(320px,calc(100vw - 16px));box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.btip b{display:block;font-size:15px;margin-bottom:2px}
+.btip span{display:block}.btip i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px;vertical-align:baseline}
+.btip i.inst{background:#9fb4ff}.btip i.cc{background:#ffb37a}.btip i.co{background:#7fe0cc}.btip i.dr{background:#fdc719}
+@media(prefers-color-scheme:dark){.btip i.inst{background:#00247d}.btip i.cc{background:#c2570c}.btip i.co{background:#008f78}.btip i.dr{background:#9a7300}}
+[data-tip]{cursor:help}.row[data-tip],.rrow[data-tip] button{cursor:pointer}
+.row:hover .bar i,.row:focus-visible .bar i,.row:hover .sbar,.row:focus-visible .sbar,.rrow:hover .bar i{filter:brightness(1.15) saturate(1.1)}
+.row:hover,.rrow:hover{background:var(--plane2)}
+.mcol:hover .mstack,.mcol.on .mstack{outline:2px solid var(--ink);outline-offset:1px}
+.mcol:hover .ml,.mcol.on .ml{color:var(--ink);font-weight:700}
+@media print{.btip{display:none!important}}
+
 .tfilt{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 6px}
 .tcount{font-size:14px;color:var(--muted);margin:4px 0 10px}
 @media print{.tfilt{display:none}}
@@ -278,6 +290,7 @@ footer p{max-width:80ch}
   </div>
   <aside class="panel" id="panel" aria-label="Details"></aside>
   <p class="sr" id="announce" aria-live="polite"></p>
+  <div class="btip" id="btip" role="tooltip" hidden></div>
 </main>
 
 <section aria-labelledby="sech1" class="band"><div class="wrap">
@@ -520,7 +533,7 @@ function drawEap(){
   if(fyMode&&P){const pa=esum([...P.regions,P.unknown]);kp.push([money(tt(pa)),`Same period in ${P.label}`])}
   document.getElementById('eapk').innerHTML=kp.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
   const max=d3.max(src.regions,r=>tt(r))||1;
-  const row=(r,label)=>`<div class="row" role="button" tabindex="0" data-k="${r.g}|${esc(r.region)}"><span class="n">${esc(label)}</span><span class="sbar" style="width:${Math.max(1,tt(r)/max*100)}%"><i class="${r.g}" style="flex:${r.ea[1]}"></i><i class="dr" style="flex:${r.dr[1]}"></i></span><span class="v">${fmt(tn(r))} assists · <b>${money(tt(r))}</b></span></div>`;
+  const row=(r,label)=>`<div class="row" role="button" tabindex="0" data-k="${r.g}|${esc(r.region)}"${tipA([[(r.g==='co'?'Central Office':GL[r.g]+', '+label)],[`Total: ${money(tt(r))} · ${fmt(tn(r))} assists`],[`Employee assistance: ${money(r.ea[1])} (${pctOf(r.ea[1],tt(r))}) · ${fmt(r.ea[0])} assists`,r.g],[`Disaster relief: ${money(r.dr[1])} (${pctOf(r.dr[1],tt(r))}) · ${fmt(r.dr[0])} assists`,'dr']])}><span class="n">${esc(label)}</span><span class="sbar" style="width:${Math.max(1,tt(r)/max*100)}%"><i class="${r.g}" style="flex:${r.ea[1]}"></i><i class="dr" style="flex:${r.dr[1]}"></i></span><span class="v">${fmt(tn(r))} assists · <b>${money(tt(r))}</b><span class="sr">: employee assistance ${money(r.ea[1])}, disaster relief ${money(r.dr[1])}</span></span></div>`;
   const order={'Region I':1,'Region II':2,'Region III':3,'Region IV':4};
   let h='';
   for(const [g,lab] of [['inst','Institutions'],['cc','Community Corrections'],['co','Central Office']]){
@@ -543,14 +556,18 @@ function drawMonths(fyMode){
   const max=d3.max(rows,r=>tt(r))||1;
   document.getElementById('eapmhead').textContent=fyMode?`Month by month, ${F.label}`:'Month by month, all time';
   el.innerHTML=rows.map(r=>{const t=tt(r);const lab=new Date(+r.k.slice(0,4),+r.k.slice(5)-1,1).toLocaleDateString('en-US',{month:'short'});
-    return `<div class="mcol${r.future?' fut':''}" role="img" aria-label="${monthYear(r.k)}: ${r.future?'not yet':`${money(t)}, ${fmt(tn(r))} assists, employee assistance ${money(r.ea[1])}, disaster relief ${money(r.dr[1])}`}" title="${monthYear(r.k)}: ${r.future?'not yet':`${money(t)} · ${fmt(tn(r))} assists (employee assistance ${money(r.ea[1])}, disaster relief ${money(r.dr[1])})`}"><span class="mv">${t?kfmt(t):''}</span><span class="mstack" style="height:${t/max*100}%"><i class="dr" style="flex:${r.dr[1]}"></i><i class="reg" style="flex:${r.ea[1]}"></i></span><span class="ml">${lab}${r.k.endsWith('-01')||r===rows[0]?`<br>${r.k.slice(0,4)}`:''}</span></div>`}).join('');
+    return `<div class="mcol${r.future?' fut':''}" role="img" aria-label="${monthYear(r.k)}: ${r.future?'not yet':`${money(t)}, ${fmt(tn(r))} assists, employee assistance ${money(r.ea[1])}, disaster relief ${money(r.dr[1])}`}"${tipA(r.future?[[monthYear(r.k)],['Not yet']]:[[monthYear(r.k)],[`Total: ${money(t)} · ${fmt(tn(r))} assists`],[`Employee assistance: ${money(r.ea[1])} · ${fmt(r.ea[0])} assists`,'inst'],[`Disaster relief: ${money(r.dr[1])} · ${fmt(r.dr[0])} assists`,'dr']])}><span class="mv">${t?kfmt(t):''}</span><span class="mstack" style="height:${t/max*100}%"><i class="dr" style="flex:${r.dr[1]}"></i><i class="reg" style="flex:${r.ea[1]}"></i></span><span class="ml">${lab}${r.k.endsWith('-01')||r===rows[0]?`<br>${r.k.slice(0,4)}`:''}</span></div>`}).join('');
   el.style.gridTemplateColumns=`repeat(${rows.length},minmax(0,1fr))`;
 }
 function kpiBlock(a){
   const ch=prev?`<p class="chg">${a.m-a.pm>=0?'Up':'Down'} ${fmt(Math.abs(a.m-a.pm))} members since ${fdate(prev)} (${pct(a.pe?a.pm/a.pe:null)} then).</p>`:'';
   return `<div class="big"><div><b>${fmt(a.m)}</b><span>Members</span></div><div><b>${fmt(a.e)}</b><span>Employees</span></div><div><b>${pct(a.e?a.m/a.e:null)}</b><span>Share who are members</span></div></div>`+ch;
 }
-const rowHtml=(id,name,sub,m,e,attr='data-id',g='inst')=>`<div class="row" ${attr==="data-id"?'role="button" tabindex="0"':''} ${attr}="${esc(id)}"><span class="n">${esc(name)}</span><span class="v">${e?`${fmt(m)} of ${fmt(e)} · <b>${pct(m/e)}</b>`:esc(sub)}</span><span class="bar"><i class="${g}" style="width:${e?Math.round(m/e*100):0}%"></i></span></div>`;
+// detail popups for bars: lines of [text, swatch class]; first line is the title
+const tipA=lines=>' data-tip="'+esc(JSON.stringify(lines))+'"';
+const pctOf=(a,b)=>b?Math.round(a/b*100)+'%':'0%';
+const memTip=(name,m,e,g)=>e?tipA([[name],[`${fmt(m)} members of ${fmt(e)} employees`,g],[`${pct(m/e)} are members`],[`${fmt(e-m)} not yet members`]]):'';
+const rowHtml=(id,name,sub,m,e,attr='data-id',g='inst')=>`<div class="row" ${attr==="data-id"?'role="button" tabindex="0"':''} ${attr}="${esc(id)}"${memTip(name,m,e,g)}><span class="n">${esc(name)}</span><span class="v">${e?`${fmt(m)} of ${fmt(e)} · <b>${pct(m/e)}</b>`:esc(sub)}</span><span class="bar"><i class="${g}" style="width:${e?Math.round(m/e*100):0}%"></i></span></div>`;
 const PRINTBTN=`<button class="printbtn" type="button" aria-label="Print now, or save as PDF"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 3h10v4H7zM5 8h14a2 2 0 0 1 2 2v6h-4v4H7v-4H3v-6a2 2 0 0 1 2-2zm4 7v3h6v-3zm8-4.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>Print now</button>`;
 // print sheet: built just before printing from whatever view is on screen
 let prevTheme=null;
@@ -616,7 +633,7 @@ function drawPanel(){
 
 // region comparison
 function drawCmp(){
-  const block=(lab,items)=>{const g=items[0].k.split('|')[0];return `<h3 class="cmph"><span class="sw ${g}"></span>${lab}</h3>`+items.map(x=>`<div class="row" role="button" tabindex="0" data-k="${x.k}"><span class="n">${esc(x.n)}</span><span class="bar"><i class="${g}" style="width:${Math.round(x.a.m/x.a.e*100)}%"></i></span><span class="v">${fmt(x.a.m)} of ${fmt(x.a.e)} · <b>${pct(x.a.m/x.a.e)}</b></span></div>`).join('')};
+  const block=(lab,items)=>{const g=items[0].k.split('|')[0];return `<h3 class="cmph"><span class="sw ${g}"></span>${lab}</h3>`+items.map(x=>`<div class="row" role="button" tabindex="0" data-k="${x.k}"${memTip(lab+', '+x.n,x.a.m,x.a.e,g)}><span class="n">${esc(x.n)}</span><span class="bar"><i class="${g}" style="width:${Math.round(x.a.m/x.a.e*100)}%"></i></span><span class="v">${fmt(x.a.m)} of ${fmt(x.a.e)} · <b>${pct(x.a.m/x.a.e)}</b></span></div>`).join('')};
   const reg=g=>Object.keys(ROMAN).map(r=>({k:g+'|'+r,n:r,a:sum(sites.filter(s=>s.g===g&&s.region===r))}));
   const tot=g=>{const a=sum(sites.filter(s=>s.g===g));return {k:g+'|',n:'All regions',a}};
   document.getElementById('cmp').innerHTML=block('Institutions',[...reg('inst'),tot('inst')])+block('Community Corrections',[...reg('cc'),tot('cc')])+block('Central Office',[{k:'co|',n:'Tallahassee',a:co}]);
@@ -704,6 +721,24 @@ document.addEventListener('click',e=>{if(e.target.closest('.eaplink')){const sec
 
 document.querySelectorAll('#tview button').forEach(b=>b.onclick=()=>{tV=b.dataset.v;if(tV==='all'||tV==='co')tR='';drawTable()});
 document.querySelectorAll('#treg button').forEach(b=>b.onclick=()=>{tR=b.dataset.r;drawTable()});
+
+// bar popups: hover, keyboard focus, or tap; Escape closes; the popup can be hovered
+(()=>{const bt=document.getElementById('btip');let cur=null,hideT=null;
+  function show(el){clearTimeout(hideT);if(cur&&cur!==el)cur.classList.remove('on');cur=el;el.classList.add('on');
+    let lines;try{lines=JSON.parse(el.dataset.tip)}catch(e){return}
+    bt.innerHTML='';lines.forEach(([t,sw],i)=>{const n=document.createElement(i?'span':'b');if(sw){const k=document.createElement('i');k.className=sw;k.setAttribute('aria-hidden','true');n.append(k)}n.append(t);bt.append(n)});
+    bt.hidden=false;const r=el.getBoundingClientRect(),w=bt.offsetWidth,h=bt.offsetHeight;
+    let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8),y=r.top-h-8;if(y<8)y=Math.min(r.bottom+8,innerHeight-h-8);
+    bt.style.left=x+'px';bt.style.top=y+'px'}
+  function hide(now){clearTimeout(hideT);const go=()=>{bt.hidden=true;if(cur)cur.classList.remove('on');cur=null};if(now)go();else hideT=setTimeout(go,180)}
+  document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const el=e.target.closest('[data-tip]');if(el)show(el);else if(!e.target.closest('#btip'))hide()});
+  document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-tip]');if(e.pointerType==='touch'&&el){cur===el&&!bt.hidden?hide(true):show(el)}else if(!el&&!e.target.closest('#btip'))hide(true)});
+  document.addEventListener('focusin',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(el&&e.target.matches(':focus-visible'))show(el);else hide(true)});
+  document.addEventListener('focusout',()=>hide());
+  bt.addEventListener('pointerenter',()=>clearTimeout(hideT));bt.addEventListener('pointerleave',()=>hide());
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hide(true)});
+  addEventListener('scroll',()=>hide(true),{passive:true});
+})();
 // recruitment: where membership can grow
 let recG='all',recAll=false;
 function recRows(){
@@ -717,7 +752,7 @@ function drawRecruit(){
   const total=d3.sum(rows,r=>r.gap),lim=recAll?rows.length:12;
   document.getElementById('reclead').textContent=`${fmt(total)} employees${recG==='all'?'':' in '+(recG==='co'?'Central Office':GL[recG])} are not yet Foundation members. Locations are ranked by how many could still join, as of ${fdate(latest)}.`;
   const el=document.getElementById('reclist');
-  el.innerHTML=rows.slice(0,lim).map((r,i)=>`<div class="rrow"><span class="rk">${i+1}.</span><span class="n">${r.id?`<button type="button" data-id="${esc(r.id)}">${esc(r.name)}</button>`:esc(r.name)}</span><span class="gap">${fmt(r.gap)} <span class="sr">not yet members</span></span><span class="bar" aria-hidden="true"><i class="${r.g}" style="width:${(r.m/r.e*100).toFixed(1)}%"></i></span><span class="sub">${esc(r.sub)} · ${fmt(r.m)} of ${fmt(r.e)} are members (${pct(r.m/r.e)})</span></div>`).join('');
+  el.innerHTML=rows.slice(0,lim).map((r,i)=>`<div class="rrow"${tipA([[r.name],[`${fmt(r.gap)} employees not yet members`],[`${fmt(r.m)} of ${fmt(r.e)} are members (${pct(r.m/r.e)})`,r.g]])}><span class="rk">${i+1}.</span><span class="n">${r.id?`<button type="button" data-id="${esc(r.id)}">${esc(r.name)}</button>`:esc(r.name)}</span><span class="gap">${fmt(r.gap)} <span class="sr">not yet members</span></span><span class="bar" aria-hidden="true"><i class="${r.g}" style="width:${(r.m/r.e*100).toFixed(1)}%"></i></span><span class="sub">${esc(r.sub)} · ${fmt(r.m)} of ${fmt(r.e)} are members (${pct(r.m/r.e)})</span></div>`).join('');
   el.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{select(b.dataset.id);goPanel()});
   const mb=document.getElementById('recmore');mb.hidden=rows.length<=12;mb.textContent=recAll?'Show top 12':`Show all ${rows.length}`;
   recCSV=rows;
