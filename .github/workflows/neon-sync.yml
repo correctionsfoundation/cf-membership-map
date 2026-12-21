@@ -1,11 +1,11 @@
 name: Sync assistance from Neon CRM
 
-# Runs five times a day (7 AM, 10 AM, 1 PM, 4 PM, and 7 PM Eastern in winter;
+# Runs six times a day (midnight, 7 AM, 10 AM, 1 PM, 4 PM, and 7 PM Eastern in winter;
 # an hour later during daylight saving time), whenever the build files change,
 # and on demand from the Actions tab.
 on:
   schedule:
-    - cron: "7 0,12,15,18,21 * * *"
+    - cron: "7 0,5,12,15,18,21 * * *"
   workflow_dispatch:
   push:
     branches: [main, "claude/**"]
