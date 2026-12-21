@@ -50,9 +50,9 @@ jobs:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
         run: |
           if [ "${{ steps.unlock.outputs.mode }}" = "check" ] || [ "${{ github.ref }}" != "refs/heads/main" ]; then
-            python3 build/neon_sync.py --check
+            python3 -u build/neon_sync.py --check
           else
-            python3 build/neon_sync.py
+            python3 -u build/neon_sync.py
           fi
 
       - name: Rebuild and publish the pages
