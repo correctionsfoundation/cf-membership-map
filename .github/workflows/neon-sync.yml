@@ -63,7 +63,7 @@ jobs:
           python3 build/build_dashboard.py
           mkdir -p /tmp/pages
           cp build/dashboard.html /tmp/pages/index.html
-          cp build/growth.html build/membership.html build/accessibility.html /tmp/pages/
+          cp build/growth.html build/membership.html build/accessibility.html build/recent.html /tmp/pages/
           base=$(git rev-parse HEAD)
           for attempt in 1 2 3; do
             git fetch -q origin main
@@ -74,7 +74,7 @@ jobs:
             fi
             git checkout -q -f -B main FETCH_HEAD
             cp /tmp/pages/*.html .
-            git add index.html growth.html membership.html accessibility.html
+            git add index.html growth.html membership.html accessibility.html recent.html
             if git diff --cached --quiet; then
               echo "No changes since the last sync."
               exit 0
@@ -83,7 +83,7 @@ jobs:
           import datetime, re
           today = datetime.date.today().isoformat()
           txt = open("sitemap.xml").read()
-          txt = re.sub(r"(<loc>https://map\.correctionsfoundation\.org/(?:growth\.html|membership\.html)?</loc><lastmod>)[^<]+", rf"\g<1>{today}", txt)
+          txt = re.sub(r"(<loc>https://map\.correctionsfoundation\.org/(?:growth\.html|membership\.html|recent\.html)?</loc><lastmod>)[^<]+", rf"\g<1>{today}", txt)
           open("sitemap.xml", "w").write(txt)
           PY
             git add sitemap.xml

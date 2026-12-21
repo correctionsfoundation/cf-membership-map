@@ -322,6 +322,60 @@ def build_eap_part(places, sites):
     if bsmall: blist.append({"name": f"Other bureaus ({len(bsmall)}, fewer than {EAP_MIN} assists each)", **other})
     return {"sites": out_sites, "regions": regions, "bureaus": blist, "unknown": unknown}, unmapped
 
+def combined_place_days(eap_path):
+    """Day-by-place totals from the QuickBooks history plus the current (Neon) payments."""
+    eap = json.load(open(eap_path))
+    hp = os.path.join(DATA, "eap_history.json")
+    srcs = [eap.get("place_days") or {}] + ([json.load(open(hp))["place_days"]] if os.path.exists(hp) else [])
+    pdays = {}
+    for src in srcs:
+        for key, dd in src.items():
+            for d, v in dd.items():
+                a = pdays.setdefault(key, {}).setdefault(d, {"ea": [0, 0.0], "dr": [0, 0.0]})
+                for t in ("ea", "dr"): a[t][0] += v[t][0]; a[t][1] += v[t][1]
+    return pdays
+
+RECENT_DAYS = 30
+
+def build_recent(eap_path, sites, end=None):
+    """Assistance in the last 30 days, ending today (Eastern time), with the same 5-assist floor per site."""
+    from datetime import date, datetime, timedelta
+    if end is None:
+        try:
+            from zoneinfo import ZoneInfo
+            end = datetime.now(ZoneInfo("America/New_York")).date()
+        except Exception:
+            end = date.today()
+    elif isinstance(end, str):
+        end = date.fromisoformat(end)
+    start = end - timedelta(days=RECENT_DAYS - 1)
+    s0, e0 = start.isoformat(), end.isoformat()
+    pdays = combined_place_days(eap_path)
+    z = lambda: {"ea": [0, 0.0], "dr": [0, 0.0]}
+    places, days = {}, {}
+    for key, dd in pdays.items():
+        for d, v in dd.items():
+            if s0 <= d <= e0:
+                for dst in (places.setdefault(key, z()), days.setdefault(d, z())):
+                    for t in ("ea", "dr"): dst[t][0] += v[t][0]; dst[t][1] += v[t][1]
+    part, _ = build_eap_part(places, sites)
+    kind = lambda s: "cc" if s["type"] in ("Community Corrections", "CC regional office") else "co" if s["type"] == "Central Office" else "inst"
+    byid = {x["id"]: x for x in sites}
+    shown = [{"id": i, "name": byid[i]["name"], "g": kind(byid[i]), "region": byid[i]["region"],
+              "lat": byid[i]["lat"], "lng": byid[i]["lng"], "ea": v["ea"], "dr": v["dr"]}
+             for i, v in part["sites"].items() if not v.get("small") and byid[i]["lat"] is not None]
+    state = z()
+    for v in places.values():
+        for t in ("ea", "dr"): state[t][0] += v[t][0]; state[t][1] += v[t][1]
+    latest = max((d for dd in pdays.values() for d in dd if d <= e0), default=None)
+    allpts = [{"lat": x["lat"], "lng": x["lng"]} for x in sites if x["lat"] is not None and x.get("type") != "History-only site"]
+    daylist = []
+    for i in range(RECENT_DAYS):
+        d = (start + timedelta(days=i)).isoformat(); v = days.get(d, z())
+        daylist.append({"d": d, "ea": v["ea"], "dr": v["dr"]})
+    return {"from": s0, "to": e0, "latest": latest, "min": EAP_MIN, "state": state, "sites": shown,
+            "regions": part["regions"], "unknown": part["unknown"], "days": daylist, "all": allpts}
+
 def build_growth(eap, sites):
     """Running EAP totals per site, month by month, with the same privacy floor applied at every month.
     Sites hidden in the all-time view stay hidden here at every month."""
@@ -471,6 +525,13 @@ def main():
         mp = open(mt, encoding="utf-8").read().replace("__FAVICON__", b64("favicon.png", "image/png")).replace("__TOUCHICON__", b64("apple-touch-icon.png", "image/png")).replace("__LOGO__", logo).replace("__MEM_DATA__", mblob)
         open(os.path.join(HERE, "membership.html"), "w", encoding="utf-8").write(compat_light_dark(fill(mp)))
         print("Wrote", os.path.join(HERE, "membership.html"))
+    rt = os.path.join(HERE, "recent_template.html")
+    if os.path.exists(eap_path) and os.path.exists(rt):  # assistance in the last 30 days
+        recent = build_recent(eap_path, data["sites"] + HIST_SITES, os.environ.get("CF_RECENT_END") or None)
+        rblob = json.dumps({"recent": recent, "geo": geo}, separators=(",", ":")).replace("</", "<\\/")
+        r = open(rt, encoding="utf-8").read().replace("__FAVICON__", b64("favicon.png", "image/png")).replace("__TOUCHICON__", b64("apple-touch-icon.png", "image/png")).replace("__LOGO__", logo).replace("__RECENT_DATA__", rblob)
+        open(os.path.join(HERE, "recent.html"), "w", encoding="utf-8").write(compat_light_dark(fill(r)))
+        print("Wrote", os.path.join(HERE, "recent.html"))
     gt = os.path.join(HERE, "growth_template.html")
     if os.path.exists(eap_path) and os.path.exists(gt):
         growth = build_growth(combined_eap(eap_path), data["sites"] + HIST_SITES)

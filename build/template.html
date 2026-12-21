@@ -312,6 +312,7 @@ footer p{max-width:80ch}
   <h2 id="eaphead">Employee assistance</h2>
   <p class="lead" id="eaplead"></p>
   <p class="growp"><a href="growth.html">See how assistance has grown at each location, year by year since 1999<span aria-hidden="true">&nbsp;→</span></a></p>
+  <p class="growp"><a href="recent.html">See where assistance and disaster relief went in the last 30 days<span aria-hidden="true">&nbsp;→</span></a></p>
   <div class="seg eapmode" id="eapmode" role="group" aria-label="Period"></div>
   <div class="eapk" id="eapk"></div>
   <p class="eapleg"><span class="sw2 reg"></span>Employee assistance (in each group's color) <span class="sw2 dr"></span>Disaster relief</p>
@@ -342,7 +343,7 @@ footer p{max-width:80ch}
 <footer><div class="wrap">
   <p>Members are employees with an active Corrections Foundation payroll deduction. Counts come from the Foundation's payroll membership export; dollar amounts are not published. Locations come from the Florida Department of Corrections institution and circuit office lists. Community Corrections circuits are shown at their main circuit office.</p>
   <p id="privacy"></p>
-  <p class="fnav"><a href="./">Membership map</a> · <a href="membership.html">Membership over time</a> · <a href="growth.html">Employee assistance growth</a> · <a href="accessibility.html">Accessibility statement</a> · <a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a> · <a href="https://www.correctionsfoundation.org/employee-assistance/employee-assistance-criteria/" target="_top">Get employee assistance</a></p>
+  <p class="fnav"><a href="./">Membership map</a> · <a href="membership.html">Membership over time</a> · <a href="growth.html">Employee assistance growth</a> · <a href="recent.html">Last 30 days</a> · <a href="accessibility.html">Accessibility statement</a> · <a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a> · <a href="https://www.correctionsfoundation.org/employee-assistance/employee-assistance-criteria/" target="_top">Get employee assistance</a></p>
   <div class="legal">
     <p>A COPY OF THE OFFICIAL REGISTRATION AND FINANCIAL INFORMATION MAY BE OBTAINED FROM THE DIVISION OF CONSUMER SERVICES BY CALLING TOLL-FREE (<a href="tel:+18004357352">800-435-7352</a>) WITHIN THE STATE. REGISTRATION DOES NOT IMPLY ENDORSEMENT, APPROVAL, OR RECOMMENDATION BY THE STATE.</p>
     <p>Established as a non-profit Direct Support Organization for the Florida Department of Corrections pursuant to Chapter 944.802, Florida Statutes. Contributions to the Corrections Foundation, a 501(c)3 non-profit corporation, may be tax-deductible for federal income tax purposes. *The Corrections Foundation receives compensation for referrals to other services. Tax ID#: 59-3440417.</p>
@@ -519,7 +520,7 @@ function drawHeaderEap(){
   const fyAll=F?esum([...F.regions,F.unknown]):null;
   const items=[['Statewide assistance',all,fyAll],...[['inst','Institutions'],['cc','Community Corrections'],['co','Central Office']].map(([g,l])=>[l,gs(E,g),F?gs(F,g):null])];
   const k2=document.getElementById('kpis2');k2.hidden=false;
-  k2.innerHTML=`<div class="cap">Employee assistance since ${monthYear(E.from)} <a class="growlink" href="growth.html">See how it has grown<span aria-hidden="true">&nbsp;→</span></a></div>`+items.map(([l,a,f])=>`<div class="kpi"><b>${money(tt(a))}</b><span>${l} · ${fmt(tn(a))} assists</span>${f?`<span class="fy">${F.label}: <b>${money(tt(f))}</b> · ${fmt(tn(f))} assists</span>`:''}</div>`).join('');
+  k2.innerHTML=`<div class="cap">Employee assistance since ${monthYear(E.from)} <a class="growlink" href="growth.html">See how it has grown<span aria-hidden="true">&nbsp;→</span></a><a class="growlink" href="recent.html">Last 30 days<span aria-hidden="true">&nbsp;→</span></a></div>`+items.map(([l,a,f])=>`<div class="kpi"><b>${money(tt(a))}</b><span>${l} · ${fmt(tn(a))} assists</span>${f?`<span class="fy">${F.label}: <b>${money(tt(f))}</b> · ${fmt(tn(f))} assists</span>`:''}</div>`).join('');
 }
 function drawEap(){
   if(!E)return;document.getElementById('eap').hidden=false;drawHeaderEap();
