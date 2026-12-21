@@ -25,11 +25,11 @@
 <style>
 [hidden]{display:none!important}
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0b1533);--ink:light-dark(#0d1736,#f4f1e6);--muted:light-dark(#52597a,#a9b0cc);
+--bg:#ffffff;--ink:#0d1736;--muted:#52597a;
 --navy:#00247d;--gold:#fdc719;
---plane2:light-dark(#fdf8e8,#121d42);--line:light-dark(#d9d4c2,#2c3a6b);--county:light-dark(#f6e9bd,#22305f);
---btn:light-dark(#00247d,#fdc719);--btn-ink:light-dark(#ffffff,#0b1533);
---ginst:light-dark(#00247d,#9fb4ff);--gcc:light-dark(#c2570c,#ffb37a);--gco:light-dark(#008f78,#7fe0cc)}
+--plane2:#fdf8e8;--line:#d9d4c2;--county:#f6e9bd;
+--btn:#00247d;--btn-ink:#ffffff;
+--ginst:#00247d;--gcc:#c2570c;--gco:#008f78}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
@@ -62,7 +62,7 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:
 .mapbox{position:relative;background:var(--plane2);border-radius:8px}
 @media(min-width:861px){.mapbox{position:sticky;top:calc(var(--ctlh,80px) + 12px)}#map{max-height:calc(100vh - var(--ctlh,80px) - 110px)}}
 #map{display:block;width:100%}
-#map .county{fill:var(--county);stroke:light-dark(#e2cf8f,#33437a);stroke-width:.7}
+#map .county{fill:var(--county);stroke:var(--ld1,#e2cf8f);stroke-width:.7}
 #map .ghost{fill:none;stroke:var(--muted);stroke-width:1;opacity:.45}
 #map .dot{stroke:var(--bg);stroke-width:1.5;cursor:pointer;fill-opacity:.85}
 #map .dot.inst{fill:var(--ginst)}#map .dot.cc{fill:var(--gcc)}#map .dot.co{fill:var(--gco)}
@@ -119,6 +119,9 @@ header :focus-visible{outline-color:#fdc719}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 40px;color:var(--muted);font-size:14px}
 footer p{max-width:80ch}
 footer a{color:inherit}
+
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1533;--ink:#f4f1e6;--muted:#a9b0cc;--plane2:#121d42;--line:#2c3a6b;--county:#22305f;--btn:#fdc719;--btn-ink:#0b1533;--ginst:#9fb4ff;--gcc:#ffb37a;--gco:#7fe0cc;--ld1:#33437a}}
+:root[data-theme=dark]{--bg:#0b1533;--ink:#f4f1e6;--muted:#a9b0cc;--plane2:#121d42;--line:#2c3a6b;--county:#22305f;--btn:#fdc719;--btn-ink:#0b1533;--ginst:#9fb4ff;--gcc:#ffb37a;--gco:#7fe0cc;--ld1:#33437a}
 </style>
 </head>
 <body>

@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1533);--ink:light-dark(#0d1736,#f4f1e6);--muted:light-dark(#52597a,#a9b0cc);--line:light-dark(#d9d4c2,#2c3a6b);--link:light-dark(#00247d,#fdc719)}
+:root{color-scheme:light dark;--bg:#ffffff;--ink:#0d1736;--muted:#52597a;--line:#d9d4c2;--link:#00247d}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif}
 .wrap{max-width:820px;margin:0 auto;padding:0 20px}
@@ -38,6 +38,9 @@ header :focus-visible{outline-color:#fdc719}
 .legal{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;line-height:1.5}.legal p{margin:0 0 8px;max-width:none}.legal a{display:inline;padding:0}
 .fnav a{display:inline-block;padding:6px 0;color:inherit;text-underline-offset:3px}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 40px;color:var(--muted);font-size:15px}
+
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1533;--ink:#f4f1e6;--muted:#a9b0cc;--line:#2c3a6b;--link:#fdc719}}
+:root[data-theme=dark]{--bg:#0b1533;--ink:#f4f1e6;--muted:#a9b0cc;--line:#2c3a6b;--link:#fdc719}
 </style>
 </head>
 <body>

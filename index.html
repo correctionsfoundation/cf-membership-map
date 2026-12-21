@@ -26,14 +26,14 @@
 <style>
 [hidden]{display:none!important}
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0b1533);--ink:light-dark(#0d1736,#f4f1e6);--muted:light-dark(#52597a,#a9b0cc);
---navy:#00247d;--drc:light-dark(#9a7300,#fdc719);--gold:#fdc719;--cream:#fdefb8;
---plane:light-dark(#f6e9bd,#22305f);--plane2:light-dark(#fdf8e8,#121d42);--line:light-dark(#d9d4c2,#2c3a6b);
---accent:#fdc719;--accent-ink:#00247d;--btn:light-dark(#00247d,#fdc719);--btn-ink:light-dark(#ffffff,#0b1533);
---r0:light-dark(#c3cdee,#2b3f86);--r1:light-dark(#00247d,#b9c8ff);
---i0:light-dark(#c3cdee,#2b3f86);--i1:light-dark(#00247d,#b9c8ff);--c0:light-dark(#f8d4b6,#6b3410);--c1:light-dark(#c2570c,#ffb37a);--o0:light-dark(#bfe9df,#0f4d43);--o1:light-dark(#008f78,#7fe0cc);
---ginst:light-dark(#00247d,#9fb4ff);--gcc:light-dark(#c2570c,#ffb37a);--gco:light-dark(#008f78,#7fe0cc);
---t1:light-dark(#fbf1cf,#1c2a58);--t2:light-dark(#f3e2a8,#24346a);--t3:light-dark(#fbf1cf,#1c2a58);--t4:light-dark(#f3e2a8,#24346a)}
+--bg:#ffffff;--ink:#0d1736;--muted:#52597a;
+--navy:#00247d;--drc:#9a7300;--gold:#fdc719;--cream:#fdefb8;
+--plane:#f6e9bd;--plane2:#fdf8e8;--line:#d9d4c2;
+--accent:#fdc719;--accent-ink:#00247d;--btn:#00247d;--btn-ink:#ffffff;
+--r0:#c3cdee;--r1:#00247d;
+--i0:#c3cdee;--i1:#00247d;--c0:#f8d4b6;--c1:#c2570c;--o0:#bfe9df;--o1:#008f78;
+--ginst:#00247d;--gcc:#c2570c;--gco:#008f78;
+--t1:#fbf1cf;--t2:#f3e2a8;--t3:#fbf1cf;--t4:#f3e2a8}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
@@ -62,7 +62,7 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:
 @media(max-width:860px){main.wrap{grid-template-columns:minmax(0,1fr)}}
 .mapbox{position:relative;background:var(--plane2);border-radius:8px}
 #map{display:block;width:100%}
-#map .county{stroke:light-dark(#e2cf8f,#33437a);stroke-width:.7}
+#map .county{stroke:var(--ld1,#e2cf8f);stroke-width:.7}
 #map .rlabel{font-size:13px;font-weight:800;fill:var(--muted);paint-order:stroke;stroke:var(--plane2);stroke-width:3px;pointer-events:none}
 #map .dot{stroke:var(--bg);stroke-width:1.5;cursor:pointer}
 #map .dot.dim{opacity:.18}
@@ -196,6 +196,7 @@ th button i{font-style:normal;font-size:11px;opacity:.45}th[aria-sort] button i{
 .sw2.reg{background:linear-gradient(90deg,var(--ginst) 34%,var(--gcc) 34% 67%,var(--gco) 67%)}.sw2.dr{background:var(--drc)}
 .sbar{display:flex;gap:2px;height:14px;background:var(--plane2);border-radius:4px;overflow:hidden}
 .sbar i{display:block;height:100%}.sbar i.dr{background:var(--drc)}
+@media(max-width:600px){.cmp .row .n{grid-row:1;grid-column:1}.cmp .row .v{grid-row:1;grid-column:2}.cmp .row .sbar{grid-row:2;grid-column:1/-1}}
 .sbar i.inst{background:var(--ginst)}.sbar i.cc{background:var(--gcc)}.sbar i.co{background:var(--gco)}
 .lead.small{font-size:14px;margin-top:14px}
 .eapbox{background:var(--plane2);border-radius:8px;padding:12px 14px;margin:0 0 14px}
@@ -231,6 +232,9 @@ footer p{max-width:80ch}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
 @media(min-width:900px){.controls{position:sticky;top:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1533;--ink:#f4f1e6;--muted:#a9b0cc;--drc:#fdc719;--plane:#22305f;--plane2:#121d42;--line:#2c3a6b;--btn:#fdc719;--btn-ink:#0b1533;--r0:#2b3f86;--r1:#b9c8ff;--i0:#2b3f86;--i1:#b9c8ff;--c0:#6b3410;--c1:#ffb37a;--o0:#0f4d43;--o1:#7fe0cc;--ginst:#9fb4ff;--gcc:#ffb37a;--gco:#7fe0cc;--t1:#1c2a58;--t2:#24346a;--t3:#1c2a58;--t4:#24346a;--ld1:#33437a}}
+:root[data-theme=dark]{--bg:#0b1533;--ink:#f4f1e6;--muted:#a9b0cc;--drc:#fdc719;--plane:#22305f;--plane2:#121d42;--line:#2c3a6b;--btn:#fdc719;--btn-ink:#0b1533;--r0:#2b3f86;--r1:#b9c8ff;--i0:#2b3f86;--i1:#b9c8ff;--c0:#6b3410;--c1:#ffb37a;--o0:#0f4d43;--o1:#7fe0cc;--ginst:#9fb4ff;--gcc:#ffb37a;--gco:#7fe0cc;--t1:#1c2a58;--t2:#24346a;--t3:#1c2a58;--t4:#24346a;--ld1:#33437a}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
