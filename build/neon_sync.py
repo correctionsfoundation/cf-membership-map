@@ -63,7 +63,7 @@ def records(neon):
     while True:
         r = neon.call("POST", f"/customObjects/{OBJECT}/records/list", {
             "searchCriteriaList": [],
-            "outputColumnList": [F_AMOUNT, F_DATE, F_TYPE, F_EMP],
+            "outputColumnList": [F_AMOUNT, F_DATE, F_TYPE, F_EMP + ".id"],
             "pageParam": {"currentPage": page, "pageSize": 200}})
         for rec in r.get("results") or []:
             out.append({p.get("name"): p.get("value") for p in rec.get("recordData") or []})
@@ -157,6 +157,8 @@ def main():
     missing = [f for f in (F_AMOUNT, F_DATE, F_TYPE, F_EMP) if not any(f in r for r in rows)]
     if missing: sys.exit(f"Neon did not return these fields: {', '.join(missing)}")
 
+    # Employee_c holds the employee's name; Neon adds the linked account number as Employee_c.id
+    for r in rows: r[F_EMP] = r.get(F_EMP + ".id") or r.get(F_EMP)
     ids = sorted({i for i in (account_id(r.get(F_EMP)) for r in rows) if i})
     print(f"Linked employee accounts: {len(ids)}")
     odd = Counter(shape(r.get(F_EMP)) for r in rows if not account_id(r.get(F_EMP)))
