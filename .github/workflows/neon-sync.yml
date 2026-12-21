@@ -1,0 +1,79 @@
+name: Sync assistance from Neon CRM
+
+# Runs five times a day (7 AM, 10 AM, 1 PM, 4 PM, and 7 PM Eastern in winter;
+# an hour later during daylight saving time), whenever the build files change,
+# and on demand from the Actions tab.
+on:
+  schedule:
+    - cron: "7 0,12,15,18,21 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths: ["build/**", ".github/workflows/neon-sync.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: neon-sync-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The saved history (membership snapshots and the 1999-2025 assistance totals) is kept
+      # encrypted in build/private.enc, so only this job can read it. DATA_KEY unlocks it.
+      - name: Unlock saved history
+        id: unlock
+        env:
+          DATA_KEY: ${{ secrets.DATA_KEY }}
+        run: |
+          if [ -z "$DATA_KEY" ]; then
+            echo "DATA_KEY secret is not set yet; running a Neon check only."
+            echo "mode=check" >> "$GITHUB_OUTPUT"
+          else
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in build/private.enc -pass env:DATA_KEY | tar -xz -C build/data
+            echo "mode=publish" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pull assistance payments from Neon CRM
+        env:
+          NEON_ORG_ID: ${{ secrets.NEON_ORG_ID }}
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: |
+          if [ "${{ steps.unlock.outputs.mode }}" = "check" ] || [ "${{ github.ref }}" != "refs/heads/main" ]; then
+            python3 build/neon_sync.py --check
+          else
+            python3 build/neon_sync.py
+          fi
+
+      - name: Rebuild and publish the pages
+        if: steps.unlock.outputs.mode == 'publish' && github.ref == 'refs/heads/main'
+        run: |
+          python3 build/build_dashboard.py
+          cp build/dashboard.html index.html
+          cp build/growth.html build/membership.html build/accessibility.html .
+          git add index.html growth.html membership.html accessibility.html
+          if git diff --cached --quiet; then
+            echo "No changes since the last sync."
+            exit 0
+          fi
+          python3 - <<'PY'
+          import datetime, re
+          today = datetime.date.today().isoformat()
+          txt = open("sitemap.xml").read()
+          txt = re.sub(r"(<loc>https://map\.correctionsfoundation\.org/(?:growth\.html|membership\.html)?</loc><lastmod>)[^<]+", rf"\g<1>{today}", txt)
+          open("sitemap.xml", "w").write(txt)
+          PY
+          git add sitemap.xml
+          git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" commit -qm "Sync assistance totals from Neon CRM"
+          git pull --rebase -q origin main
+          git push origin HEAD:main

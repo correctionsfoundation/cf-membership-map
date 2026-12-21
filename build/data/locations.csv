@@ -1,0 +1,118 @@
+export_key,name,type,region,circuit,county,lat,lng,address,note,closed
+CENTRAL OFFICE|*,Central Office (Tallahassee),Central Office,Central Office,,Leon,30.43751,-84.27951,"501 South Calhoun Street, Tallahassee, FL 32399",All Central Office departments,
+REGION I|70091010,Region I Office,Regional office,Region I,,Gadsden,30.5528,-84.5904,"2225 Pat Thomas Parkway, Quincy, FL 32351",Region I staff code 70091010 is combined with the Region I Office,
+REGION I|REGION I OFFICE,Region I Office,Regional office,Region I,,Gadsden,30.5528,-84.5904,"2225 Pat Thomas Parkway, Quincy, FL 32351",,
+REGION I|APALACHEE CI,Apalachee Correctional Institution,Institution,Region I,,Jackson,30.708019,-84.877595,"35 Apalachee Drive, Sneads, FL 32460",,
+REGION I|BAY,Bay Correctional Facility,Institution,Region I,,Bay,30.265694,-85.505911,"5400 Bayline Dr, Panama City, FL 32404",Contractor-operated,
+REGION I|BLACKWATER,Blackwater River Correctional Facility,Institution,Region I,,Santa Rosa,30.64596,-86.951059,"5914 Jeff Ates Road, Milton, FL 32583",Contractor-operated,
+REGION I|CALHOUN CI,Calhoun Correctional Institution,Institution,Region I,,Calhoun,30.406987,-85.063208,"19562 SE Institution Dr., Blountstown, FL 32424",,
+REGION I|CENTURY CI,Century Correctional Institution,Institution,Region I,,Escambia,30.958236,-87.292723,"400 Tedder Road, Century, FL 32535",,
+REGION I|FRANKLIN CI,Franklin Correctional Institution,Institution,Region I,,Franklin,29.880026,-84.645858,"1760 Highway 67 North, Carrabelle, FL 32322",,
+REGION I|GADSDEN,Gadsden Correctional Facility,Institution,Region I,,Gadsden,30.590384,-84.656414,"6044 Greensboro Highway, Quincy, FL 32351",Contractor-operated,
+REGION I|GADSDEN REENTRY CTR,Gadsden Re-Entry Center,Institution,Region I,,Gadsden,30.546728,-84.495722,"630 Opportunity Lane, Havana, FL 32333",,
+REGION I|GRACEVILLE,Graceville Correctional Facility,Institution,Region I,,Jackson,30.944273,-85.489302,"5168 Ezell Rd., Graceville, FL 32440",Contractor-operated,
+REGION I|GULF CI,Gulf Correctional Institution,Institution,Region I,,Gulf,30.171821,-85.261023,"500 Ike Steele Road, Wewahitchka, FL 32465",,
+REGION I|HOLMES CI,Holmes Correctional Institution,Institution,Region I,,Holmes,30.758732,-85.669882,"3142 Thomas Drive, Bonifay, FL 32425",,
+REGION I|JACKSON CI,Jackson Correctional Institution,Institution,Region I,,Jackson,30.968878,-85.168021,"5563 10th Street, Malone, FL 32445",,
+REGION I|JEFFERSON CI,Jefferson Correctional Institution,Institution,Region I,,Jefferson,30.510107,-83.798194,"1050 Big Joe Road, Monticello, FL 32344",,
+REGION I|LIBERTY CI,Liberty Correctional Institution,Institution,Region I,,Liberty,30.465542,-84.865198,"11064 N.W. Dempsey Barron Road, Bristol, FL 32321",,
+REGION I|NWFRC,Northwest Florida Reception Center,Institution,Region I,,Washington,30.517638,-85.659629,"4455 Sam Mitchell Drive, Chipley, FL 32428",,
+REGION I|OKALOOSA CI,Okaloosa Correctional Institution,Institution,Region I,,Okaloosa,30.695197,-86.526402,"3189 Colonel Greg Malloy Road, Crestview, FL 32539",,
+REGION I|SANTA ROSA CI,Santa Rosa Correctional Institution,Institution,Region I,,Santa Rosa,30.645373,-86.968174,"5850 East Milton Road, Milton, FL 32583",,
+REGION I|WAKULLA CI,Wakulla Correctional Institution,Institution,Region I,,Wakulla,30.261273,-84.17403,"110 Melaleuca Drive, Crawfordville, FL 32327",,
+REGION I|WALTON CI,Walton Correctional Institution,Institution,Region I,,Walton,30.776554,-86.103555,"691 Institution Road, DeFuniak Springs, FL 32433",,
+REGION II|70092020,Region II Office,Regional office,Region II,,Union,29.9925,-82.36,"7763 S. CR 231, Lake Butler, FL 32054",Region II staff code 70092020 is combined with the Region II Office,
+REGION II|REGION II OFFICE,Region II Office,Regional office,Region II,,Union,29.9925,-82.36,"7763 S. CR 231, Lake Butler, FL 32054",,
+REGION II|BAKER CI,Baker Correctional Institution,Institution,Region II,,Baker,30.214546,-82.374177,"20706 U.S. Highway 90 West, Sanderson, FL 32087",,
+REGION II|COLUMBIA CI,Columbia Correctional Institution,Institution,Region II,,Columbia,30.193184,-82.5027676,"216 S.E. Corrections Way, Lake City, FL 32025",,
+REGION II|CROSS CITY CI,Cross City Correctional Institution,Institution,Region II,,Dixie,29.634505,-83.096697,"568 N.E. 255th Street, Cross City, FL 32628",,
+REGION II|F S P,Florida State Prison,Institution,Region II,,Bradford,30.058048,-82.182597,"23916 NW 83rd Ave, Raiford, FL 32083",,
+REGION II|HAMILTON CI,Hamilton Correctional Institution,Institution,Region II,,Hamilton,30.502705,-82.959352,"10650 S.W. 46th Street, Jasper, FL 32052",,
+REGION II|LAKE CITY CF,Lake City Correctional Facility,Institution,Region II,,Columbia,30.193786,-82.507738,"7906 East Highway 90, Lake City, FL 32055",Contractor-operated,
+REGION II|LANCASTER CI,Lancaster Correctional Institution,Institution,Region II,,Gilchrist,29.610168,-82.863766,"3449 S.W. State Road 26, Trenton, FL 32693",,
+REGION II|LAWTEY CI,Lawtey Correctional Institution,Institution,Region II,,Bradford,30.03283,-82.07135,"22298 NE CR 200B, Lawtey, FL 32058",,
+REGION II|MADISON CI,Madison Correctional Institution,Institution,Region II,,Madison,30.442842,-83.42105,"382 Southwest MCI Way, Madison, FL 32340",,
+REGION II|MAYO CI,Mayo Correctional Institution,Institution,Region II,,Lafayette,30.132816,-83.305297,"8784 US Highway 27 West, Mayo, FL 32066",,
+REGION II|PUTNAM CI,Putnam Correctional Institution,Institution,Region II,,Putnam,29.645211,-81.588006,"128 Yelvington Road, East Palatka, FL 32131",,
+REGION II|R M C,Reception and Medical Center,Institution,Region II,,Union,29.990541,-82.357741,"7765 S CR 231, Lake Butler, FL 32054",,
+REGION II|SUWANNEE CI,Suwannee Correctional Institution,Institution,Region II,,Suwannee,30.237717,-82.868703,"5964 U.S. Highway 90, Live Oak, FL 32060",,
+REGION II|TAYLOR CI,Taylor Correctional Institution,Institution,Region II,,Taylor,30.040173,-83.715453,"8501 Hampton Springs Road, Perry, FL 32348",,
+REGION II|TOMOKA CI,Tomoka Correctional Institution,Institution,Region II,,Volusia,29.151054,-81.159001,"3950 Tiger Bay Road, Daytona Beach, FL 32124",,
+REGION II|UNION CI,Union Correctional Institution,Institution,Region II,,Union,30.069669,-82.192956,"25636 NE SR-16, Raiford, FL 32083",,
+REGION III|70093030,Region III Office,Regional office,Region III,,Lake,28.62,-81.762,"19225 US Highway 27, Clermont, FL 34715",Region III staff code 70093030 is combined with the Region III Office,
+REGION III|REGION III OFFICE,Region III Office,Regional office,Region III,,Lake,28.62,-81.762,"19225 US Highway 27, Clermont, FL 34715",,
+REGION III|AVON PARK CI,Avon Park Correctional Institution,Institution,Region III,,Highlands,27.662362,-81.359755,"8100 Highway 64 East, Avon Park, FL 33825",,
+REGION III|CFRC,Central Florida Reception Center,Institution,Region III,,Orange,28.463415,-81.154005,"7000 H C Kelley Rd., Orlando, FL 32831",,
+REGION III|DESOTO CI,DeSoto Correctional Institution,Institution,Region III,,DeSoto,27.205637,-81.664968,"13617 S.E. Highway 70, Arcadia, FL 34266",,
+REGION III|FLORIDA WOMEN'S RC,Florida Women's Reception Center,Institution,Region III,,Marion,29.309953,-82.188432,"3700 NW 111th Place, Ocala, FL 34482",,
+REGION III|HARDEE CI,Hardee Correctional Institution,Institution,Region III,,Hardee,27.590599,-82.015083,"6901 State Road 62, Bowling Green, FL 33834",,
+REGION III|HERNANDO CI,Hernando Correctional Institution,Institution,Region III,,Hernando,28.483224,-82.454128,"16415 Spring Hill Drive, Brooksville, FL 34604",,
+REGION III|LAKE CI,Lake Correctional Institution,Institution,Region III,,Lake,28.62306,-81.765023,"19225 U.S. Highway 27, Clermont, FL 34715",,
+REGION III|LOWELL CI,Lowell Correctional Institution,Institution,Region III,,Marion,29.311198,-82.198344,"11120 NW Gainesville Rd, Ocala, FL 34482",,
+REGION III|MARION CI,Marion Correctional Institution,Institution,Region III,,Marion,29.30613,-82.17605,"3269 NW 105th Street, Ocala, FL 34475",,
+REGION III|POLK CI,Polk Correctional Institution,Institution,Region III,,Polk,28.191655,-81.786027,"10800 Evans Road, Polk City, FL 33868",,
+REGION III|SUMTER CI,Sumter Correctional Institution,Institution,Region III,,Sumter,28.617541,-82.204568,"9544 County Road 476B, Bushnell, FL 33513",,
+REGION III|ZEPHYRHILLS CI,Zephyrhills Correctional Institution,Institution,Region III,,Pasco,28.19446,-82.19928,"2739 Gall Boulevard, Zephyrhills, FL 33541",,
+REGION IV|70094040,Region IV Office,Regional office,Region IV,,Miami-Dade,25.753,-80.492,"1599 S.W. 187th Avenue, Miami, FL 33194",Region IV staff code 70094040 is combined with the Region IV Office,
+REGION IV|REGION IV OFFICE,Region IV Office,Regional office,Region IV,,Miami-Dade,25.753,-80.492,"1599 S.W. 187th Avenue, Miami, FL 33194",,
+REGION IV|CHARLOTTE CI,Charlotte Correctional Institution,Institution,Region IV,,Charlotte,26.804414,-81.903489,"33123 Oil Well Road, Punta Gorda, FL 33955",,
+REGION IV|DADE CI,Dade Correctional Institution,Institution,Region IV,,Miami-Dade,25.415364,-80.499936,"19000 S.W. 377th Street, Florida City, FL 33034",,
+REGION IV|EVERGLADES CI,Everglades Correctional Institution,Institution,Region IV,,Miami-Dade,25.75658,-80.4982,"1599 S.W. 187th Avenue, Miami, FL 33194",,
+REGION IV|HOMESTEAD CI,Homestead Correctional Institution,Institution,Region IV,,Miami-Dade,25.413537,-80.498752,"19000 S.W. 377th Street, Florida City, FL 33034",,
+REGION IV|MARTIN CI,Martin Correctional Institution,Institution,Region IV,,Martin,27.199197,-80.483308,"1150 S.W. Allapattah Road, Indiantown, FL 34956",,
+REGION IV|MOOREHAVEN,Moore Haven Correctional Facility,Institution,Region IV,,Glades,26.838481,-81.121004,"1282 FL-78, Moore Haven, FL 33471",Contractor-operated,
+REGION IV|OKEECHOBEE CI,Okeechobee Correctional Institution,Institution,Region IV,,Okeechobee,27.396221,-80.784483,"3420 N.E. 168th Street, Okeechobee, FL 34972",,
+REGION IV|SFRC,South Florida Reception Center,Institution,Region IV,,Miami-Dade,25.807456,-80.425195,"14000 NW 41st Street, Doral, FL 33178",,
+REGION IV|SOUTH BAY,South Bay Correctional Facility,Institution,Region IV,,Palm Beach,26.657584,-80.718086,"600 U.S. Highway 27 South, South Bay, FL 33493",Contractor-operated,
+REGION I CC|CIRC.01 PENSACOLA,Circuit 1 – Pensacola,Community Corrections,Region I,1,Escambia,30.48431,-87.20008,"2108 Douglas Ave., Pensacola, FL 32504",Main circuit office,
+REGION I CC|CIRC.02 TALLA.,Circuit 2 – Tallahassee,Community Corrections,Region I,2,Jefferson,30.53222,-83.8705,"1455 South Jefferson Street, Monticello, FL 32344",Main circuit office,
+REGION I CC|CIRC.14 PAN.CITY,Circuit 14 – Panama City,Community Corrections,Region I,14,Bay,30.21452,-85.6708,"3621 West Highway 390, Panama City, FL 32405",Main circuit office,
+REGION II CC|CIRC.03 LAKE CITY,Circuit 3 – Lake City,Community Corrections,Region II,3,Columbia,30.1838163,-82.6568008,"1435 US Highway 90 West, Suite 120, Lake City, FL 32055",Main circuit office,
+REGION II CC|CIRC.04 JACKSONVILLE,Circuit 4 – Jacksonville,Community Corrections,Region II,4,Duval,30.33605,-81.66696,"921 N. Davis Street, Jacksonville, FL 32209",Main circuit office,
+REGION II CC|CIRC.07 DAYTONA BCH,Circuit 7 – Daytona,Community Corrections,Region II,7,Volusia,29.02804,-81.29799,"328-A E. New York Avenue, Deland, FL 32724",Main circuit office,
+REGION II CC|CIRC.08 GAINESVILLE,Circuit 8 – Gainesville,Community Corrections,Region II,8,Alachua,29.78435,-82.46817,"14107 US Hwy 441, Suite 300, Alachua, FL 32615",Main circuit office,
+REGION III CC|CIRC.05 TAVARES,Circuit 5 – Tavares,Community Corrections,Region III,5,Sumter,28.69179,-82.10431,"4416 S. Hwy 301, Bushnell, FL 33513",Main circuit office,
+REGION III CC|CIRC.06 CLEARWATER,Circuit 6 – Clearwater,Community Corrections,Region III,6,Pinellas,27.89469,-82.78827,"11351 Ulmerton Road, Suite 105, Largo, FL 33778",Main circuit office,
+REGION III CC|CIRC.09 ORLANDO,Circuit 9 – Orlando,Community Corrections,Region III,9,Orange,28.57276,-81.33167,"2301 Meeting Place, Orlando, FL 32814",Main circuit office,
+REGION III CC|CIRC.10 LAKELAND,Circuit 10 – Lakeland,Community Corrections,Region III,10,Polk,28.04545,-81.95527,"200 North Kentucky Avenue, Suite 403, Lakeland, FL 33801",Main circuit office,
+REGION III CC|CIRC.12 SARASOTA,Circuit 12 – Sarasota,Community Corrections,Region III,12,Sarasota,27.35219,-82.53311,"1870 17th Street, Sarasota, FL 34234",Main circuit office,
+REGION III CC|CIRC.13 TAMPA,Circuit 13 – Tampa,Community Corrections,Region III,13,Hillsborough,27.95463,-82.46088,"1313 N. Tampa Street, Suite 813, Tampa, FL 33602",Main circuit office,
+REGION III CC|CIRC.18 SANFORD,Circuit 18 – Melbourne,Community Corrections,Region III,18,Brevard,28.07308,-80.62119,"2325 South Babcock Street, Melbourne, FL 32901",Main circuit office (Circuit 18 covers Brevard and Seminole; export label says Sanford),
+REGION IV CC|CIRC.11 MIAMI,Circuit 11 – Miami,Community Corrections,Region IV,11,Miami-Dade,25.77791,-80.1978,"401 NW 2nd Ave., Miami, FL 33128",Main circuit office,
+REGION IV CC|CIRC.15 W PALM BCH,Circuit 15 – West Palm Beach,Community Corrections,Region IV,15,Palm Beach,26.71117,-80.05365,"315 S. Dixie Highway, Suite 101, West Palm Beach, FL 33401",Main circuit office,
+REGION IV CC|CIRC.16 KEY WEST,Circuit 16 – Key West,Community Corrections,Region IV,16,Monroe,24.71038,-81.0979,"2796 Overseas Highway, Rm 202, Marathon, FL 33050",Main circuit office,
+REGION IV CC|CIRC.17 FT LAUD.,Circuit 17 – Ft. Lauderdale,Community Corrections,Region IV,17,Broward,26.18785,-80.19127,"5100 NW 33rd Ave, Suite 165, Fort Lauderdale, FL 33309",Main circuit office,
+REGION IV CC|CIRC.19 FT PIERCE,Circuit 19 – Ft. Pierce,Community Corrections,Region IV,19,St. Lucie,27.41648,-80.32588,"2806 South US Hwy 1, Ft. Pierce, FL 34982",Main circuit office,
+REGION IV CC|CIRC.20 FT MYERS,Circuit 20 – Ft. Myers,Community Corrections,Region IV,20,Lee,26.63721,-81.8666,"2295 Victoria Avenue, Rm 133, Fort Myers, FL 33901",Main circuit office,
+REGION I CC|COMM CORR-RGN I,Community Corrections Region I Office,CC regional office,Region I,,Jackson,30.77902,-85.29648,"2980 State Correctional Rd, Marianna, FL 32448",,
+REGION II CC|COMM CORR-RGN II,Community Corrections Region II Office,CC regional office,Region II,,Alachua,29.786,-82.47,"14107 NW Hwy 441, Suite 300, Alachua, FL 32615",,
+REGION III CC|COMM CORR-RGN I,Community Corrections Region III Office,CC regional office,Region III,,Hillsborough,27.97418,-82.43609,"2002 E 26th Avenue, Tampa, FL 33605",Export label reads 'COMM CORR-RGN I' for this region,
+REGION IV CC|COMM CORR-RGN I,Community Corrections Region IV Office,CC regional office,Region IV,,Palm Beach,26.66601,-80.11239,"770 South Military Trail, Suite S, West Palm Beach, FL 33415",Export label reads 'COMM CORR-RGN I' for this region,
+REGION I CC|REG DIR OFF-CC REG I,Community Corrections Region I Office,CC regional office,Region I,,Jackson,30.77902,-85.29648,"2980 State Correctional Rd, Marianna, FL 32448",Older export label for the CC Region I office,
+REGION II|SIRW,Region II Office,Regional office,Region II,,Union,29.9925,-82.36,"7763 S. CR 231, Lake Butler, FL 32054","Jan 2026 export row SIRW, counted with the region office",
+REGION I SC|ADMINISTRATIVE SERVICE CENTER,Central Office (Tallahassee),Central Office,Central Office,,Leon,30.43751,-84.27951,"501 South Calhoun Street, Tallahassee, FL 32399","Jan 2026 regional service center, later reported under Central Office",
+REGION II SC|ADMINISTRATIVE SERVICE CENTER,Central Office (Tallahassee),Central Office,Central Office,,Leon,30.43751,-84.27951,"501 South Calhoun Street, Tallahassee, FL 32399","Jan 2026 regional service center, later reported under Central Office",
+REGION III SC|ADMINISTRATIVE SERVICE CENTER,Central Office (Tallahassee),Central Office,Central Office,,Leon,30.43751,-84.27951,"501 South Calhoun Street, Tallahassee, FL 32399","Jan 2026 regional service center, later reported under Central Office",
+REGION IV SC|ADMINISTRATIVE SERVICE CENTER,Central Office (Tallahassee),Central Office,Central Office,,Leon,30.43751,-84.27951,"501 South Calhoun Street, Tallahassee, FL 32399","Jan 2026 regional service center, later reported under Central Office",
+REGION III|BREVARD CI,Brevard Correctional Institution (closed),History-only site,Region III,,Brevard,28.43,-80.8,"Cocoa, FL",Closed after the 2011 consolidation; map point approximate,2011
+REGION IV|BROWARD CI,Broward Correctional Institution (closed),History-only site,Region IV,,Broward,26.031,-80.435,"20421 Sheridan Street, Fort Lauderdale, FL 33332","Women's prison, closed in 2012; map point approximate",2012
+REGION III|HILLSBOROUGH CI,Hillsborough Correctional Institution (closed),History-only site,Region III,,Hillsborough,27.77,-82.25,"Riverview, FL",Closed in 2012; map point approximate,2012
+REGION IV|GLADES CI,Glades Correctional Institution (closed),History-only site,Region IV,,Palm Beach,26.67,-80.68,"Belle Glade, FL",Closed in 2011; includes its work camp; map point approximate,2011
+REGION IV|HENDRY CI,Hendry Correctional Institution (closed),History-only site,Region IV,,Hendry,26.43,-81.33,"Immokalee, FL",Closed after the 2011 consolidation; map point approximate,2011
+REGION IV|INDIAN RIVER CI,Indian River Correctional Institution (closed),History-only site,Region IV,,Indian River,27.62,-80.47,"Vero Beach, FL",Closed in 2012; map point approximate,2012
+REGION III|DEMILLY CI,DeMilly Correctional Institution (closed),History-only site,Region III,,Polk,28.17,-81.83,"Polk City, FL",Closed in 2012; map point approximate,2012
+REGION II|GAINESVILLE CI,Gainesville Correctional Institution (closed),History-only site,Region II,,Alachua,29.69,-82.29,"Gainesville, FL",Closed in 2012; includes its work camp; map point approximate,2012
+REGION II|NEW RIVER CI,New River Correctional Institution (closed),History-only site,Region II,,Bradford,29.96,-82.24,"Raiford, FL","Closed in 2012 (later reused, closed again in 2021); map point approximate",2012
+REGION IV|SAGO PALM REENTRY,Sago Palm Re-Entry Center (closed),History-only site,Region IV,,Palm Beach,26.82,-80.66,"Pahokee, FL",Former re-entry center; map point approximate,yes
+REGION IV|EVERGLADES REENTRY,Everglades Re-Entry Center,History-only site,Region IV,,Miami-Dade,25.758,-80.502,"Miami, FL",Re-entry center next to Everglades CI; map point approximate,yes
+REGION III|LARGO RP,Largo Road Prison (closed),History-only site,Region III,,Pinellas,27.89,-82.71,"Clearwater, FL",Former road prison; map point approximate,yes
+REGION I|TALLAHASSEE RP,Tallahassee Road Prison (closed),History-only site,Region I,,Leon,30.4,-84.31,"Tallahassee, FL",Former road prison; map point approximate,2011
+REGION III|ARCADIA RP,Arcadia Road Prison (closed),History-only site,Region III,,DeSoto,27.21,-81.86,"Arcadia, FL",Former road prison; map point approximate,yes
+REGION IV|LOXAHATCHEE RP,Loxahatchee Road Prison (closed),History-only site,Region IV,,Palm Beach,26.68,-80.27,"Loxahatchee, FL",Former road prison; map point approximate,yes
+REGION IV|BIG PINE KEY RP,Big Pine Key Road Prison (closed),History-only site,Region IV,,Monroe,24.67,-81.36,"Big Pine Key, FL",Former road prison; map point approximate,yes
+REGION I|RIVER JUNCTION WC,River Junction Work Camp (closed),History-only site,Region I,,Gadsden,30.69,-84.85,"Chattahoochee, FL",Former work camp; map point approximate,2012
+REGION I|BAY CITY WC,Bay City Work Camp (closed),History-only site,Region I,,Franklin,29.73,-84.99,"Apalachicola, FL",Former work camp; map point approximate,yes
+REGION I|GRACEVILLE WC,Graceville Work Camp (closed),History-only site,Region I,,Jackson,30.96,-85.52,"Graceville, FL",Former work camp; map point approximate,yes
+REGION IV|FT PIERCE WRC,Fort Pierce Work Release Center,History-only site,Region IV,,St. Lucie,27.45,-80.34,"Fort Pierce, FL",Work release center and former work camp; map point approximate,yes
+REGION III|BARTOW WRC,Bartow Work Release Center,History-only site,Region III,,Polk,27.9,-81.84,"Bartow, FL",Work release center; map point approximate,yes
+REGION III|ORLANDO WRC,Orlando work release centers,History-only site,Region III,,Orange,28.54,-81.38,"Orlando, FL",Orlando Work Release Center and Bridges of Orlando; map point approximate,yes

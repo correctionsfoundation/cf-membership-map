@@ -1,0 +1,8 @@
+# written by the sync job; never committed
+build/data/eap_totals.json
+build/data/eap_history.json
+build/data/snapshots/
+build/*.html
+!build/*_template.html
+!build/template.html
+build/__pycache__/
