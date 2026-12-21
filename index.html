@@ -699,9 +699,12 @@ const find=document.getElementById('find'),fl=document.getElementById('findlist'
 const GN={inst:'Institutions',cc:'Community Corrections',co:'Central Office'};
 const opts=sites.filter(s=>s.g!=='x'&&s.lat!=null).sort((a,b)=>['co','inst','cc'].indexOf(a.g)-['co','inst','cc'].indexOf(b.g)||(ROMAN[a.region]||0)-(ROMAN[b.region]||0)||a.name.localeCompare(b.name,'en',{numeric:true}));
 let shown=[],hi=-1;
+/* Search ignores case and treats Roman and plain numerals alike, so "region 2", "region ii", and "Region II" all find Region II */
+const RN={i:'1',ii:'2',iii:'3',iv:'4'};
+const normQ=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/\b(iv|iii|ii|i)\b/g,m=>RN[m]).trim();
 function openList(){
-  const q=find.value.trim().toLowerCase();
-  shown=opts.filter(s=>!q||(s.name+' '+s.county+' '+(s.circuit?'circuit '+s.circuit:'')+' '+s.address).toLowerCase().includes(q));
+  const q=normQ(find.value);
+  shown=opts.filter(s=>!q||(s.key||(s.key=normQ(s.name+' '+s.county+' '+(s.circuit?'circuit '+s.circuit:'')+' '+s.address))).includes(q));
   let html='',last='';
   shown.forEach((s,i)=>{if(s.g!==last){last=s.g;html+=`<li class="grp" role="presentation">${GN[s.g]}</li>`}html+=`<li class="opt" role="option" id="fo${i}" data-i="${i}" aria-selected="${i===hi}">${esc(s.name)}<small>${esc(s.g==='co'?'Tallahassee':s.region+' · '+s.county+' County')}</small></li>`});
   fl.innerHTML=html||'<li class="none">No matching location</li>';
