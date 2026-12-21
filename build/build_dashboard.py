@@ -376,6 +376,45 @@ def build_recent(eap_path, sites, end=None):
     return {"from": s0, "to": e0, "latest": latest, "min": EAP_MIN, "state": state, "sites": shown,
             "regions": part["regions"], "unknown": part["unknown"], "days": daylist, "all": allpts}
 
+def build_new_members(path, sites):
+    """Top 5 locations for new members (first joined in the last 14 days), for each Central Office
+    division list and each region, with institutions and Community Corrections kept separate."""
+    nm = json.load(open(path))
+    locs = load_locations()
+    by_key = {}
+    for l in locs:
+        sec, loc = l["export_key"].split("|", 1)
+        sid = slug(l["name"])
+        if l["type"] == "Community Corrections":
+            m = re.match(r"CIRC\.(\d+)", loc); by_key[f"{sec}|CIRC.{int(m[1]):02d}"] = sid
+        elif l["type"] in ("CC regional office", "Regional office"):
+            by_key[f"{sec}|OFFICE"] = sid
+        elif sec != "CENTRAL OFFICE":
+            by_key[l["export_key"]] = sid
+    byid = {x["id"]: x for x in sites}
+    kind = lambda x: "cc" if x["type"] in ("Community Corrections", "CC regional office") else "co" if x["type"] == "Central Office" else "inst"
+    groups, unknown = {}, 0
+    for key, n in nm["places"].items():
+        if key == "UNKNOWN": unknown += n; continue
+        if key.startswith("CENTRAL OFFICE|"):
+            b = key.split("|", 1)[1]
+            name = BUREAU.get(b, nice(b)) if b != "Unspecified" else "Division not recorded"
+            groups.setdefault(("co", ""), {}).setdefault((None, name), 0)
+            groups[("co", "")][(None, name)] += n; continue
+        sid = by_key.get(key) or by_key.get(key.split("|")[0] + "|OFFICE")
+        x = byid.get(sid)
+        if not x: unknown += n; continue
+        g = (kind(x), x["region"])
+        k = (None if x.get("merged") else sid, x["name"])
+        groups.setdefault(g, {}).setdefault(k, 0); groups[g][k] += n
+    out = []
+    for g, reg in [("co", "")] + [(g, f"Region {r}") for g in ("inst", "cc") for r in ("I", "II", "III", "IV")]:
+        d = groups.get((g, reg), {})
+        top = sorted(d.items(), key=lambda kv: (-kv[1], kv[0][1]))[:5]
+        out.append({"g": g, "region": reg, "total": sum(d.values()),
+                    "top": [{"id": i, "name": nmn, "n": c} for (i, nmn), c in top]})
+    return {"from": nm["from"], "to": nm["to"], "total": sum(nm["places"].values()), "unknown": unknown, "groups": out}
+
 def build_growth(eap, sites):
     """Running EAP totals per site, month by month, with the same privacy floor applied at every month.
     Sites hidden in the all-time view stay hidden here at every month."""
@@ -486,6 +525,9 @@ def main():
             e = data["eap"]["sites"].get(h["id"])
             if e and not e.get("small"):
                 data["sites"].append({**h, "type": "Closed facility" if h.get("closed") else "Former site", "closed": True})
+    nmp = os.path.join(DATA, "new_members.json")
+    if os.path.exists(nmp):
+        data["newMembers"] = build_new_members(nmp, data["sites"])
     for w in warns: print("WARNING:", w)
     geo = json.load(open(os.path.join(DATA, "florida_counties.json")))
     tpl = open(os.path.join(HERE, "template.html"), encoding="utf-8").read()

@@ -140,6 +140,42 @@ def probe(neon):
             print(f"  columns {cols}: record keys {sorted(rec)}; data", [(p.get("name"), shape(p.get("value"))) for p in rec.get("recordData") or []])
 
 
+NEW_DAYS = 14  # most memberships renew every 14 days (payroll), so "new" means first joined in the last two weeks
+
+
+def new_members(neon):
+    """Members whose first-ever Neon membership began in the last 14 days, counted by location.
+    Neon's records start in Oct 2025 (the import), so a first enrollment after that is a genuine new member."""
+    from datetime import timedelta
+    try:
+        from zoneinfo import ZoneInfo
+        today = datetime.now(ZoneInfo("America/New_York")).date()
+    except Exception:
+        today = datetime.utcnow().date()
+    start = today - timedelta(days=NEW_DAYS - 1)
+    acf = neon.call("GET", "/customFields?category=Account")
+    acf = acf if isinstance(acf, list) else acf.get("customFields") or []
+    ids = {str(f.get("name")).lower(): f.get("id") for f in acf}
+    cols = [int(ids[k]) for k in ("reg", "loc1", "loc2")]
+    F = "First Membership Enrollment Date"
+    rows, page = [], 0
+    while True:
+        r = neon.call("POST", "/accounts/search", {
+            "searchFields": [{"field": F, "operator": "GREATER_AND_EQUAL", "value": start.isoformat()}],
+            "outputFields": ["Account ID", F] + cols, "pagination": {"currentPage": page, "pageSize": 200}})
+        rows += r.get("searchResults") or []
+        page += 1
+        if page >= (r.get("pagination") or {}).get("totalPages", 0): break
+    places = Counter()
+    for x in rows:
+        if str(x.get(F) or "")[:10] > today.isoformat(): continue
+        places[eap_place_key(clean(x.get("reg")), clean(x.get("loc1")), clean(x.get("loc2")))] += 1
+    print(f"New members {start} to {today}: {sum(places.values())}")
+    for g, n in sorted(Counter(k.split("|")[0] for k in places.elements()).items()):
+        print(f"  {g}: {n}")
+    return {"from": start.isoformat(), "to": today.isoformat(), "places": dict(places)}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true", help="print summary totals, save nothing")
@@ -206,10 +242,12 @@ def main():
         n, d = tot([k for k in eap["places"] if k.split("|")[0] == g])
         print(f"  {g}: {n} assists, ${d:,.2f}")
     print(f"Neon API calls: {neon.calls}")
+    nm = new_members(neon)
     if a.check:
         print("Check only; nothing saved."); return
     json.dump(eap, open(a.out, "w"), indent=0)
-    print("Saved", a.out)
+    json.dump(nm, open(os.path.join(os.path.dirname(a.out), "new_members.json"), "w"), indent=0)
+    print("Saved", a.out, "and new_members.json")
 
 
 if __name__ == "__main__":

@@ -104,6 +104,15 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:
 .rrow .bar i.inst{background:var(--ginst)}.rrow .bar i.cc{background:var(--gcc)}.rrow .bar i.co{background:var(--gco)}
 .more{font:inherit;font-weight:700;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;margin-top:12px}
 @media print{#recruit{display:none}}
+.nmgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px 24px}
+.nmcard{border-top:3px solid var(--line);padding-top:8px}.nmcard.inst{border-top-color:var(--ginst)}.nmcard.cc{border-top-color:var(--gcc)}.nmcard.co{border-top-color:var(--gco)}
+.nmcard h3{font-size:16px;margin:0 0 2px}.nmcard .tot{font-size:13px;color:var(--muted);margin:0 0 6px}
+.nmcard ol{margin:0;padding:0;list-style:none}.nmcard li{display:grid;grid-template-columns:1.6em minmax(0,1fr) auto;gap:6px;align-items:baseline;padding:4px 0;border-bottom:1px solid var(--line);font-size:15px}
+.nmcard li .rk{color:var(--muted);font-variant-numeric:tabular-nums}.nmcard li .c{font-weight:700;font-variant-numeric:tabular-nums}
+.nmcard li button{font:inherit;color:inherit;background:none;border:0;padding:0;text-align:left;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:24px}
+.nmcard .none{font-size:14px;color:var(--muted);margin:4px 0}
+@media print{#newmem{display:none}}
+
 
 .sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .skip{position:absolute;left:12px;top:-60px;z-index:50;background:var(--gold);color:#00247d;font-weight:700;padding:10px 16px;border-radius:6px;text-decoration:none}
@@ -306,6 +315,13 @@ footer p{max-width:80ch}
   <button type="button" class="printbtn" id="reccsv">Download full list (CSV)</button></div>
   <div class="reclist" id="reclist"></div>
   <button type="button" class="more" id="recmore"></button>
+</div></section>
+
+<section aria-labelledby="newhead" class="band" id="newmem" hidden><div class="wrap">
+  <h2 id="newhead">Where new members are joining</h2>
+  <p class="lead" id="newlead"></p>
+  <div class="nmgrid" id="nmgrid"></div>
+  <p class="lead" id="newnote" style="margin-top:12px"></p>
 </div></section>
 
 <section aria-labelledby="eaphead" class="band eapband" id="eap" hidden><div class="wrap">
@@ -779,7 +795,20 @@ document.getElementById('reccsv').onclick=()=>{
   const lines=[['Rank','Location','Type and region','Employees','Members','Not yet members','Share who are members'].map(q).join(',')].concat(recCSV.map((r,i)=>[i+1,r.name,r.sub,r.e,r.m,r.gap,Math.round(r.m/r.e*100)+'%'].map(q).join(',')));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));a.download=`cf-membership-opportunities-${recG}-${latest}.csv`;document.body.append(a);a.click();a.remove();
 };
-fromHash();render();drawRecruit();drawCmp();drawEap();drawTrend();drawTable();
+// new members: top 5 per Central Office and each region (last 14 days, from Neon CRM)
+function drawNew(){
+  const N=D.newMembers, sec=document.getElementById('newmem'); if(!N){sec.hidden=true;return}
+  sec.hidden=false;
+  const f=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric'});
+  document.getElementById('newlead').textContent=`${fmt(N.total)} people became Foundation members for the first time from ${f(N.from)} to ${fdate(N.to)}, the last two weeks. These are the five locations with the most new members in Central Office and in each region. Select a location to see it on the map.`;
+  document.getElementById('nmgrid').innerHTML=N.groups.map(g=>{
+    const t=g.g==='co'?'Central Office divisions':`${g.g==='inst'?'Institutions':'Community Corrections'}, ${g.region}`;
+    const items=g.top.map((r,i)=>`<li><span class="rk">${i+1}.</span><span>${r.id?`<button type="button" data-id="${esc(r.id)}">${esc(r.name)}</button>`:esc(r.name)}</span><span class="c">${fmt(r.n)}<span class="sr"> new ${r.n===1?'member':'members'}</span></span></li>`).join('');
+    return `<div class="nmcard ${g.g}"><h3>${esc(t)}</h3><p class="tot">${fmt(g.total)} new ${g.total===1?'member':'members'}</p>${items?`<ol>${items}</ol>`:'<p class="none">No new members in these two weeks.</p>'}</div>`}).join('');
+  document.querySelectorAll('#nmgrid button[data-id]').forEach(b=>b.onclick=()=>{select(b.dataset.id);goPanel()});
+  document.getElementById('newnote').textContent=(N.unknown?`${fmt(N.unknown)} new ${N.unknown===1?'member has':'members have'} no work location recorded yet. `:'')+'New member counts come from the Foundation’s membership records and update several times a day; renewals are not counted.';
+}
+fromHash();render();drawRecruit();drawNew();drawCmp();drawEap();drawTrend();drawTable();
 let lastW=0;const ro=new ResizeObserver(()=>{const w=svg.node().clientWidth;if(Math.abs(w-lastW)>4){lastW=w;drawMap();drawTrend()}});ro.observe(box);
 if(window.parent!==window){const post=()=>window.parent.postMessage({cfDashHeight:document.documentElement.scrollHeight},'*');new ResizeObserver(post).observe(document.body);addEventListener('load',post);}
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',drawMap);

@@ -6,3 +6,4 @@ build/*.html
 !build/*_template.html
 !build/template.html
 build/__pycache__/
+build/data/new_members.json
