@@ -17,6 +17,7 @@ from collections import OrderedDict
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 SNAP = os.path.join(DATA, "snapshots")
+NEON = os.path.join(DATA, "neon_members")  # weekly member counts from Neon CRM, saved by neon_sync.py
 MIN_SHOW = 0  # floor removed Dec 22, 2026 (user): every site is shown on its own
 
 def read_export(path):
@@ -55,7 +56,29 @@ def nice(s):
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
-def build(snapshots):
+# the state export lists these offices separately; Neon has them under one code (7000)
+SECRETARY = "SECRETARY'S OFFICE, INSPECTOR GENERAL, AND GENERAL COUNSEL"
+SECRETARY_PARTS = ("SECRETARY'S OFFICE", "CHIEF OF STAFF OFFICE", "INSPECTOR GENERAL", "GENERAL COUNSEL")
+
+def load_neon_members():
+    return {os.path.basename(p)[:-5]: json.load(open(p)) for p in sorted(glob.glob(os.path.join(NEON, "*.json")))}
+
+def add_neon(snapshots, neon):
+    """Combine the two sources. Members come from Neon from its first count on; from then, state exports
+    supply only employees. Returns the snapshots to show and the export date behind each one."""
+    if not neon: return snapshots, {d: d for d in snapshots}
+    first, last = min(neon), max(neon)
+    shown = {d: v for d, v in snapshots.items() if d < first}
+    used = {d: d for d in shown}
+    for d in neon:
+        # the newest count always uses the newest export, even one uploaded a few days later
+        src = max((x for x in snapshots if x <= d or d == last), default=min(snapshots))
+        shown[d], used[d] = {k: (e, 0) for k, (e, m) in snapshots[src].items()}, src
+    return shown, used
+
+def build(snapshots, neon=None):
+    neon = neon or {}
+    snapshots, emp_dates = add_neon(snapshots, neon)
     locs = load_locations()
     bykey = {l["export_key"]: l for l in locs}
     dates = sorted(snapshots)
@@ -83,7 +106,8 @@ def build(snapshots):
         for key, (e, m) in snap.items():
             sec, loc = key.split("|", 1)
             if sec == "CENTRAL OFFICE":
-                central.setdefault(nice(loc), {})[d] = [e, m]
+                if d in neon and loc in SECRETARY_PARTS: loc = SECRETARY
+                c = central.setdefault(nice(loc), {}).setdefault(d, [0, 0]); c[0] += e; c[1] += m
                 s = co
             elif key in bykey:
                 s = site_for(bykey[key])
@@ -94,6 +118,12 @@ def build(snapshots):
                     "type": "Unmapped", "region": reg, "circuit": None, "county": "", "lat": None, "lng": None,
                     "address": "", "note": "", "series": {}, "merged": False})
             a = s["series"].setdefault(d, [0, 0]); a[0] += e; a[1] += m
+
+        if d in neon:
+            for sid, n in neon[d]["sites"].items(): sites[sid]["series"].setdefault(d, [0, 0])[1] += n
+            for dept, n in neon[d]["central"].items():
+                co["series"].setdefault(d, [0, 0])[1] += n
+                if dept: central.setdefault(nice(dept), {}).setdefault(d, [0, 0])[1] += n
 
     # privacy: fold small sites (latest snapshot) into their region office
     latest = dates[-1]
@@ -120,6 +150,9 @@ def build(snapshots):
             for l in locs if l["type"] == "History-only site"]
     return {"dates": dates, "sites": list(sites.values()), "history_sites": hist,
             "central": [{"name": k, "series": v} for k, v in sorted(central.items())],
+            "source": "neon" if neon else "export", "employeesAsOf": emp_dates[latest], "neonFrom": min(neon) if neon else None,
+            "noLocation": [neon[d]["noLocation"] if d in neon else 0 for d in dates],
+            "noDepartment": neon[latest]["central"].get("", 0) if latest in neon else 0,
             "minShow": MIN_SHOW}, warnings
 
 
@@ -511,7 +544,7 @@ def main():
     for p in sorted(glob.glob(os.path.join(SNAP, "*.json"))):
         snaps[os.path.basename(p)[:-5]] = {k: tuple(v) for k, v in json.load(open(p)).items()}
     if not snaps: sys.exit("No snapshots yet: pass an export file")
-    data, warns = build(snaps)
+    data, warns = build(snaps, load_neon_members())
     HIST_SITES[:] = data.pop("history_sites")
     eap_path = os.path.join(DATA, "eap_totals.json")
     if a.eap:
@@ -559,7 +592,7 @@ def main():
     if os.path.exists(mt):  # membership over time page (counts only; small sites already merged)
         ds = data["dates"]
         mkind = lambda s: "cc" if s["type"] in ("Community Corrections", "CC regional office") else "co" if s["type"] == "Central Office" else "inst"
-        mdata = {"dates": ds, "minShow": MIN_SHOW,
+        mdata = {"dates": ds, "minShow": MIN_SHOW, **{k: data[k] for k in ("neonFrom", "employeesAsOf", "noLocation", "noDepartment")},
             "sites": [{"id": x["id"], "name": x["name"], "type": x["type"], "g": mkind(x), "region": x["region"], "circuit": x["circuit"],
                        "s": [x["series"].get(d) for d in ds]} for x in data["sites"] if not x["merged"] and x["series"]],
             "central": [{"name": c["name"], "v": c["series"][ds[-1]]} for c in data["central"] if c["series"].get(ds[-1])]}
@@ -582,7 +615,7 @@ def main():
             kind = lambda s: "cc" if s["type"] in ("Community Corrections", "CC regional office") else "co" if s["type"] == "Central Office" else "inst"
             tot = lambda ss, d: [sum(x["series"].get(d, [0, 0])[0] for x in ss), sum(x["series"].get(d, [0, 0])[1] for x in ss)]
             growth["mem"] = {"dates": ds,
-                "state": [tot(data["sites"], d) for d in ds],
+                "state": [[e, m + n] for (e, m), n in zip((tot(data["sites"], d) for d in ds), data["noLocation"])],
                 "groups": {g: [tot([x for x in data["sites"] if kind(x) == g], d) for d in ds] for g in ("inst", "cc", "co")},
                 "regions": {f"{g}|{r}": [tot([x for x in data["sites"] if kind(x) == g and x["region"] == r], d) for d in ds] for g in ("inst", "cc") for r in ("Region I", "Region II", "Region III", "Region IV")},
                 "sites": {x["id"]: [x["series"].get(d) for d in ds] for x in data["sites"] if not x["merged"] and x["series"]}}

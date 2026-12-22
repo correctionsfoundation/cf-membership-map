@@ -9,17 +9,21 @@ For every record in the Employee_Assistance_c custom object it reads the amount
 Disaster Relief), and the linked employee account (Employee_c). It then reads
 that account's custom fields reg, loc1, loc2, and loc3 to place the payment.
 
+Once a week, on Wednesday, it also counts every active member by location
+(data/neon_members/DATE.json).
+
 Privacy: only day-by-location totals are written. No names, account numbers,
 or single payments are saved or printed. This runs on GitHub Actions, whose logs
 are public, so everything printed is a statewide or region-level total.
 """
 import argparse, base64, json, os, re, sys, time, urllib.error, urllib.request
 from collections import Counter
-from datetime import datetime
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from build_dashboard import aggregate_eap, eap_place_key  # noqa: E402
+from build_dashboard import aggregate_eap, eap_place_key, load_locations, slug  # noqa: E402
 
 API = "https://api.neoncrm.com/v2"
 OBJECT = "Employee_Assistance_c"
@@ -146,12 +150,7 @@ NEW_DAYS = 30  # rolling 30 days (user, Dec 22); renewals never count, only firs
 def new_members(neon):
     """Members whose first-ever Neon membership began in the last 30 days, counted by location.
     Neon's records start in Oct 2025 (the import), so a first enrollment after that is a genuine new member."""
-    from datetime import timedelta
-    try:
-        from zoneinfo import ZoneInfo
-        today = datetime.now(ZoneInfo("America/New_York")).date()
-    except Exception:
-        today = datetime.utcnow().date()
+    today = eastern_today()
     start = today - timedelta(days=NEW_DAYS - 1)
     acf = neon.call("GET", "/customFields?category=Account")
     acf = acf if isinstance(acf, list) else acf.get("customFields") or []
@@ -176,8 +175,145 @@ def new_members(neon):
     return {"from": start.isoformat(), "to": today.isoformat(), "places": dict(places)}
 
 
+def eastern_today():
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.now(ZoneInfo("America/New_York")).date()
+    except Exception:
+        return datetime.utcnow().date()
+
+
+# ---------- active members, once a week ----------
+MEMBER_DAY = 2          # Wednesday (user, Dec 22, 2026)
+MAX_DROP = 0.05         # hold the count if it falls more than this since the last one (see member_problem)
+STATUS = "Account Current Membership Status"
+# Neon's Central Office division names -> the department names the dashboard shows. Code 7000 is the
+# Secretary's budget entity, which the state export splits into these four offices.
+SECRETARY = "SECRETARY'S OFFICE, INSPECTOR GENERAL, AND GENERAL COUNSEL"
+DIVISIONS = {"7000": SECRETARY, "OFFICE OF THE SECRETARY": SECRETARY, "CHIEF OF STAFF": SECRETARY,
+             "INSPECTOR GENERAL": SECRETARY, "GENERAL COUNSEL": SECRETARY, "SECRETARY'S OFFICE": SECRETARY,
+             "FMBC": "FACILITIES SERVICES", "OIT": "OFFICE OF INFORMATION TECHNOLOGY", "COMMUNICATION": "PUBLIC AFFAIRS",
+             "PROGRAMS AND REENTRY": "PROGRAM SERVICES", "PROGRAMS AND RE-ENTRY": "PROGRAM SERVICES",
+             "SECURITY AND INSTITUTIONAL OPERATIONS": "SECURITY & INST MGMT."}
+SAME_NAME = {"ADMINISTRATION", "COMMUNITY CORRECTIONS", "FINANCIAL MANAGEMENT", "HEALTH SERVICES", "HUMAN RESOURCES",
+             "LEGISLATIVE AFFAIRS", "STRATEGIC INITIATIVES"}
+
+
+def short_name(loc):
+    """'MOORE HAVEN CF' and 'MOOREHAVEN' are the same place: drop CI/CF and spaces."""
+    return re.sub(r"[^A-Z0-9]", "", re.sub(r"\b(CI|CF)$", "", loc.upper().strip()))
+
+
+def member_places():
+    """A function that turns reg, loc1, and loc2 into ("site", id), ("central", department),
+    ("central", "") for Central Office without a department, or ("none", "") for no usable location."""
+    circuits, offices, cc_offices, inst, anywhere = {}, {}, {}, {}, {}
+    for l in load_locations():
+        sec, loc = l["export_key"].split("|", 1)
+        sid = slug(l["name"])
+        if l["type"] == "Community Corrections": circuits[int(l["circuit"])] = sid
+        elif l["type"] == "CC regional office": cc_offices[sec] = sid
+        elif l["type"] == "Regional office": offices[sec] = sid
+        elif l["type"] == "Institution":
+            inst[(sec, short_name(loc))] = sid; anywhere[short_name(loc)] = sid
+
+    def place(reg, l1, l2):
+        key = eap_place_key(reg, l1, l2)
+        if key == "UNKNOWN": return "none", ""
+        sec, loc = key.split("|", 1)
+        if sec == "CENTRAL OFFICE":
+            d = l2.upper()
+            return "central", DIVISIONS.get(d, d if d in SAME_NAME else "")
+        if sec.endswith(" CC"):
+            m = re.match(r"CIRC\.(\d+)", loc)
+            if m and int(m[1]) in circuits: return "site", circuits[int(m[1])]
+            return ("site", cc_offices[sec]) if l2 and sec in cc_offices else ("none", "")
+        if loc == "OFFICE" or loc.upper() == f"{sec} OFFICE":
+            return ("site", offices[sec]) if sec in offices else ("none", "")
+        n = short_name(loc)
+        sid = inst.get((sec, n)) or anywhere.get(n)
+        return ("site", sid) if sid else ("none", "")
+    return place
+
+
+def members(neon):
+    """Every active membership (payroll, annual, and lifetime), counted by location."""
+    fields = neon.call("GET", "/customFields?category=Account")
+    fields = fields if isinstance(fields, list) else fields.get("customFields") or []
+    ids = {str(f.get("name")).lower(): f.get("id") for f in fields}
+    cols = ["Account ID"] + [int(ids[k]) for k in ("reg", "loc1", "loc2")]
+
+    def page(n):
+        return neon.call("POST", "/accounts/search", {
+            "searchFields": [{"field": STATUS, "operator": "EQUAL", "value": "Active"}],
+            "outputFields": cols, "pagination": {"currentPage": n, "pageSize": 200}})
+    first = page(0)
+    info = first.get("pagination") or {}
+    rows = list(first.get("searchResults") or [])
+    with ThreadPoolExecutor(5) as pool:  # each page takes several seconds
+        for r in pool.map(page, range(1, info.get("totalPages") or 1)): rows += r.get("searchResults") or []
+    people = {x["Account ID"]: x for x in rows}
+    want = info.get("totalResults") or 0
+    if not people or len(people) < want * 0.995:
+        sys.exit(f"Neon returned {len(people)} of {want} active members")
+    place, out, seen = member_places(), {"sites": Counter(), "central": Counter(), "noLocation": 0}, Counter()
+    for x in people.values():
+        vals = tuple(clean(x.get(k)) for k in ("reg", "loc1", "loc2"))
+        kind, name = place(*vals)
+        if kind == "site": out["sites"][name] += 1
+        elif kind == "central": out["central"][name] += 1
+        else: out["noLocation"] += 1
+        if kind == "none" or not name: seen["|".join(vals)] += 1
+    out = {"sites": dict(sorted(out["sites"].items())), "central": dict(sorted(out["central"].items())), "noLocation": out["noLocation"]}
+    print(f"Active members: {member_total(out)}, {out['noLocation']} without a location")
+    return out, seen
+
+
+def member_total(m):
+    return sum(m["sites"].values()) + sum(m["central"].values()) + m["noLocation"]
+
+
+def member_files(folder):
+    return sorted(f for f in (os.listdir(folder) if os.path.isdir(folder) else []) if re.fullmatch(r"\d{4}-\d\d-\d\d\.json", f))
+
+
+def members_due(folder, today):
+    """True when nothing has been counted since the most recent Wednesday, so a missed run catches up."""
+    files = member_files(folder)
+    wednesday = today - timedelta(days=(today.weekday() - MEMBER_DAY) % 7)
+    return not files or files[-1][:10] < wednesday.isoformat()
+
+
+def member_problem(new, folder):
+    """Payroll memberships last 14 days, so a late renewal batch in Neon would make most members look
+    inactive. Hold the count when it falls too far."""
+    files = member_files(folder)
+    if not files: return None
+    old = member_total(json.load(open(os.path.join(folder, files[-1]))))
+    if member_total(new) < old * (1 - MAX_DROP):
+        return f"active members fell from {old} to {member_total(new)}"
+
+
+def update_members(neon, folder):
+    today = eastern_today()
+    if not members_due(folder, today): print("Members: already counted this week."); return
+    try:
+        new, _ = members(neon)
+        problem = member_problem(new, folder)
+    except SystemExit as e:
+        problem = str(e)
+    if problem:  # keep last week's count and try again on the next run
+        print(f"::warning::Member counts were not updated: {problem}."); return
+    os.makedirs(folder, exist_ok=True)
+    for f in member_files(folder):  # a count less than 6 days old is replaced, so the history stays weekly
+        if (today - date.fromisoformat(f[:10])).days < 6: os.remove(os.path.join(folder, f))
+    json.dump(new, open(os.path.join(folder, f"{today}.json"), "w"), indent=0)
+    print("Saved member counts for", today)
+
+
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--members-check", metavar="FILE", help="count active members only, and write the counts to FILE")
     ap.add_argument("--check", action="store_true", help="print summary totals, save nothing")
     ap.add_argument("--probe", action="store_true", help="print the object's field layout (no values) and stop")
     ap.add_argument("--out", default=os.path.join(HERE, "data", "eap_totals.json"))
@@ -186,6 +322,9 @@ def main():
     if not org or not key: sys.exit("NEON_ORG_ID and NEON_API_KEY must be set")
     neon = Neon(org, key)
     if a.probe: return probe(neon)
+    if a.members_check:
+        m, seen = members(neon)
+        json.dump({"members": m, "unplaced": seen}, open(a.members_check, "w")); return
 
     rows = records(neon)
     print(f"Neon records in {OBJECT}: {len(rows)}")
@@ -248,6 +387,7 @@ def main():
     json.dump(eap, open(a.out, "w"), indent=0)
     json.dump(nm, open(os.path.join(os.path.dirname(a.out), "new_members.json"), "w"), indent=0)
     print("Saved", a.out, "and new_members.json")
+    update_members(neon, os.path.join(os.path.dirname(a.out), "neon_members"))
 
 
 if __name__ == "__main__":
