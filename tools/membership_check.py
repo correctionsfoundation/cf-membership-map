@@ -6,6 +6,7 @@ only, never names, account numbers, or single records. The location-level compar
 written to detail.json, which the workflow encrypts before printing."""
 import json, os, sys, time
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build"))
@@ -31,7 +32,7 @@ def main():
     neon = Neon(os.environ["NEON_ORG_ID"].strip(), os.environ["NEON_API_KEY"].strip())
     today = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
     print("Totals by filter")
-    for v in ("Active", "Lapsed", "Expired", "Inactive"):
+    for v in ("Active", "Inactive"):
         total(neon, f"status = {v}", [(STATUS, "EQUAL", v)])
     total(neon, "status blank", [(STATUS, "BLANK", None)])
     total(neon, "membership expires today or later", [(EXP, "GREATER_AND_EQUAL", today)])
@@ -42,18 +43,16 @@ def main():
     fields = fields if isinstance(fields, list) else fields.get("customFields") or []
     ids = {str(f.get("name")).lower(): f.get("id") for f in fields}
     out = ["Account ID", STATUS, TERM, LEVEL, EXP, START] + [int(ids[k]) for k in ("reg", "loc1", "loc2")]
-    size = 200
-    for s in (5000, 1000, 500):
-        try:
-            t = time.time(); r = search(neon, [(STATUS, "EQUAL", "Active")], out, 0, s)
-            if len(r.get("searchResults") or []) > 200: size = s; print(f"page size {s} works, {time.time()-t:.1f}s"); break
-        except SystemExit as e: print(f"page size {s}: {e}")
-    rows, page = [], 0
-    while True:
-        r = search(neon, [(STATUS, "EQUAL", "Active")], out, page, size)
-        rows += r.get("searchResults") or []
-        page += 1
-        if page >= (r.get("pagination") or {}).get("totalPages", 0): break
+    # pages are slow (several seconds each), so read a few at once; Neon caps pages at 200 rows
+    t = time.time()
+    first = search(neon, [(STATUS, "EQUAL", "Active")], out)
+    pages = (first.get("pagination") or {}).get("totalPages", 0)
+    print(f"first page {time.time()-t:.1f}s, {pages} pages")
+    rows = list(first.get("searchResults") or [])
+    with ThreadPoolExecutor(4) as pool:
+        for n, r in enumerate(pool.map(lambda p: search(neon, [(STATUS, "EQUAL", "Active")], out, p), range(1, pages)), 2):
+            rows += r.get("searchResults") or []
+            if n % 20 == 0: print(f"  {n} pages, {time.time()-t:.0f}s")
     accts = defaultdict(list)
     for x in rows: accts[x["Account ID"]].append(x)
     print(f"Active rows {len(rows)}, distinct accounts {len(accts)}, most rows for one account {max(map(len, accts.values()))}")
