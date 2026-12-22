@@ -220,7 +220,7 @@ function drawMap(){
   gC.selectAll('path').data(geo.features).join('path').attr('class','county').attr('d',path);
   gG.selectAll('circle').data(G.all).join('circle').attr('class','ghost').attr('r',2.5)
     .attr('cx',d=>proj([d.lng,d.lat])[0]).attr('cy',d=>proj([d.lng,d.lat])[1]);
-  rScale=d3.scaleSqrt().domain([0,maxFinal]).range([0,Math.max(16,w/20)]);
+  rScale=d3.scaleSqrt().domain([0,maxFinal]).range([0,Math.max(11,w/30)]);
   gD.selectAll('circle').data(sites,d=>d.id).join('circle')
     .attr('class',d=>'dot '+d.g).attr('cx',d=>proj([d.lng,d.lat])[0]).attr('cy',d=>proj([d.lng,d.lat])[1])
           .attr('aria-hidden','true')
