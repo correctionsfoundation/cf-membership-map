@@ -56,7 +56,8 @@ def nice(s):
 def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
-# the state export lists these offices separately; Neon has them under one code (7000)
+# Neon has these offices under one code (7000). neon_sync.py splits them by loc3, or saves one combined
+# count under this name when loc3 is missing; then their employees are combined too
 SECRETARY = "SECRETARY'S OFFICE, INSPECTOR GENERAL, AND GENERAL COUNSEL"
 SECRETARY_PARTS = ("SECRETARY'S OFFICE", "CHIEF OF STAFF OFFICE", "INSPECTOR GENERAL", "GENERAL COUNSEL")
 
@@ -106,7 +107,7 @@ def build(snapshots, neon=None):
         for key, (e, m) in snap.items():
             sec, loc = key.split("|", 1)
             if sec == "CENTRAL OFFICE":
-                if d in neon and loc in SECRETARY_PARTS: loc = SECRETARY
+                if d in neon and SECRETARY in neon[d]["central"] and loc in SECRETARY_PARTS: loc = SECRETARY
                 c = central.setdefault(nice(loc), {}).setdefault(d, [0, 0]); c[0] += e; c[1] += m
                 s = co
             elif key in bykey:

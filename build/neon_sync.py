@@ -187,16 +187,28 @@ def eastern_today():
 MEMBER_DAY = 2          # Wednesday (user, Dec 22, 2026)
 MAX_DROP = 0.05         # hold the count if it falls more than this since the last one (see member_problem)
 STATUS = "Account Current Membership Status"
-# Neon's Central Office division names -> the department names the dashboard shows. Code 7000 is the
-# Secretary's budget entity, which the state export splits into these four offices.
+# Neon's Central Office division names -> the department names in the state export. Code 7000 is the
+# Secretary's budget entity; loc3 names the office inside it (see secretary_office).
 SECRETARY = "SECRETARY'S OFFICE, INSPECTOR GENERAL, AND GENERAL COUNSEL"
-DIVISIONS = {"7000": SECRETARY, "OFFICE OF THE SECRETARY": SECRETARY, "CHIEF OF STAFF": SECRETARY,
-             "INSPECTOR GENERAL": SECRETARY, "GENERAL COUNSEL": SECRETARY, "SECRETARY'S OFFICE": SECRETARY,
-             "FMBC": "FACILITIES SERVICES", "OIT": "OFFICE OF INFORMATION TECHNOLOGY", "COMMUNICATION": "PUBLIC AFFAIRS",
+MAX_UNNAMED = 0.05      # show the 7000 offices as one line when loc3 is missing for more than this share
+DIVISIONS = {"OFFICE OF THE SECRETARY": "SECRETARY'S OFFICE", "SECRETARY'S OFFICE": "SECRETARY'S OFFICE",
+             "CHIEF OF STAFF": "CHIEF OF STAFF OFFICE", "INSPECTOR GENERAL": "INSPECTOR GENERAL", "GENERAL COUNSEL": "GENERAL COUNSEL",
+             "FMBC": "FACILITIES SERVICES", "OIT": "OFFICE OF INFORMATION TECHNOLOGY", "INFORMATION TECHNOLOGY": "OFFICE OF INFORMATION TECHNOLOGY", "COMMUNICATION": "PUBLIC AFFAIRS",
              "PROGRAMS AND REENTRY": "PROGRAM SERVICES", "PROGRAMS AND RE-ENTRY": "PROGRAM SERVICES",
              "SECURITY AND INSTITUTIONAL OPERATIONS": "SECURITY & INST MGMT."}
 SAME_NAME = {"ADMINISTRATION", "COMMUNITY CORRECTIONS", "FINANCIAL MANAGEMENT", "HEALTH SERVICES", "HUMAN RESOURCES",
              "LEGISLATIVE AFFAIRS", "STRATEGIC INITIATIVES"}
+
+
+def secretary_office(l3):
+    """The office inside code 7000 that loc3 names, or None. Neon also spells it "INPSECTOR GENERAL". Legal
+    Services and Policy Management & Inmate Appeals together match the export's General Counsel count."""
+    t = l3.upper()
+    if re.match(r"IN[SP]{2}ECTOR GENERAL", t): return "INSPECTOR GENERAL"
+    if re.match(r"GENERAL COUNSEL|LEGAL SERVICES|POLICY MANAGEMENT", t): return "GENERAL COUNSEL"
+    if re.fullmatch(r"70000\d{3}", t) or t.startswith(("SECRETARY", "OFFICE OF THE SECRETARY")): return "SECRETARY'S OFFICE"
+    if t.startswith("CHIEF OF STAFF"): return "CHIEF OF STAFF OFFICE"
+    return None
 
 
 def short_name(loc):
@@ -205,7 +217,7 @@ def short_name(loc):
 
 
 def member_places():
-    """A function that turns reg, loc1, and loc2 into ("site", id), ("central", department),
+    """A function that turns reg, loc1, loc2, and loc3 into ("site", id), ("central", department),
     ("central", "") for Central Office without a department, or ("none", "") for no usable location."""
     circuits, offices, cc_offices, inst, anywhere = {}, {}, {}, {}, {}
     for l in load_locations():
@@ -217,13 +229,15 @@ def member_places():
         elif l["type"] == "Institution":
             inst[(sec, short_name(loc))] = sid; anywhere[short_name(loc)] = sid
 
-    def place(reg, l1, l2):
+    def place(reg, l1, l2, l3=""):
         key = eap_place_key(reg, l1, l2)
         if key == "UNKNOWN": return "none", ""
         sec, loc = key.split("|", 1)
         if sec == "CENTRAL OFFICE":
-            d = l2.upper()
-            return "central", DIVISIONS.get(d, d if d in SAME_NAME else "")
+            if l2 == "7000": return "central", secretary_office(l3) or "7000"
+            for d in (l2.upper(), l1.upper()):  # loc1 names the department for some contractors
+                if d in DIVISIONS or d in SAME_NAME: return "central", DIVISIONS.get(d, d)
+            return "central", ""
         if sec.endswith(" CC"):
             m = re.match(r"CIRC\.(\d+)", loc)
             if m and int(m[1]) in circuits: return "site", circuits[int(m[1])]
@@ -234,6 +248,18 @@ def member_places():
         sid = inst.get((sec, n)) or anywhere.get(n)
         return ("site", sid) if sid else ("none", "")
     return place
+
+
+def settle_secretary(central):
+    """Keep the offices under code 7000 separate when loc3 names nearly all of them; otherwise combine them."""
+    offices = ("SECRETARY'S OFFICE", "CHIEF OF STAFF OFFICE", "INSPECTOR GENERAL", "GENERAL COUNSEL")
+    central = Counter(central)
+    unnamed = central.pop("7000", 0)
+    if unnamed > MAX_UNNAMED * (unnamed + sum(central[o] for o in offices)):
+        central[SECRETARY] = unnamed + sum(central.pop(o, 0) for o in offices)
+    elif unnamed:
+        central[""] += unnamed
+    return central
 
 
 def members(neon):
@@ -258,12 +284,13 @@ def members(neon):
         sys.exit(f"Neon returned {len(people)} of {want} active members")
     place, out, seen = member_places(), {"sites": Counter(), "central": Counter(), "noLocation": 0}, Counter()
     for x in people.values():
-        vals = tuple(clean(x.get(k)) for k in ("reg", "loc1", "loc2"))
+        vals = tuple(clean(x.get(k)) for k in ACCOUNT_FIELDS)
         kind, name = place(*vals)
         if kind == "site": out["sites"][name] += 1
         elif kind == "central": out["central"][name] += 1
         else: out["noLocation"] += 1
-        if kind == "none" or not name or vals[2] == "7000": seen["|".join(vals + (clean(x.get("loc3")),))] += 1
+        if kind == "none" or name in ("", "7000"): seen["|".join(vals)] += 1
+    out["central"] = settle_secretary(out["central"])
     out = {"sites": dict(sorted(out["sites"].items())), "central": dict(sorted(out["central"].items())), "noLocation": out["noLocation"]}
     print(f"Active members: {member_total(out)}, {out['noLocation']} without a location")
     return out, seen
