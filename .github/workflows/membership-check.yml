@@ -1,0 +1,20 @@
+name: Neon membership check (read-only)
+on:
+  push:
+    branches: ["claude/project-thread-8eymrw"]
+    paths: ["tools/**", ".github/workflows/membership-check.yml"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - env:
+          NEON_ORG_ID: ${{ secrets.NEON_ORG_ID }}
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: python3 -u tools/membership_check.py
