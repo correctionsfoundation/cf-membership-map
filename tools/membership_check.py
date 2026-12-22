@@ -7,7 +7,7 @@ written to detail.json, which the workflow encrypts before printing."""
 import json, os, sys, time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "build"))
 from neon_sync import Neon, clean  # noqa: E402
@@ -42,31 +42,36 @@ def main():
     fields = neon.call("GET", "/customFields?category=Account")
     fields = fields if isinstance(fields, list) else fields.get("customFields") or []
     ids = {str(f.get("name")).lower(): f.get("id") for f in fields}
-    out = ["Account ID", STATUS, TERM, LEVEL, EXP, START] + [int(ids[k]) for k in ("reg", "loc1", "loc2")]
-    # pages are slow (several seconds each), so read a few at once; Neon caps pages at 200 rows
-    t = time.time()
-    first = search(neon, [(STATUS, "EQUAL", "Active")], out)
-    pages = (first.get("pagination") or {}).get("totalPages", 0)
-    print(f"first page {time.time()-t:.1f}s, {pages} pages")
-    rows = list(first.get("searchResults") or [])
-    with ThreadPoolExecutor(4) as pool:
-        for n, r in enumerate(pool.map(lambda p: search(neon, [(STATUS, "EQUAL", "Active")], out, p), range(1, pages)), 2):
-            rows += r.get("searchResults") or []
-            if n % 20 == 0: print(f"  {n} pages, {time.time()-t:.0f}s")
+    active, loc = [(STATUS, "EQUAL", "Active")], [int(ids[k]) for k in ("reg", "loc1", "loc2")]
+    out = ["Account ID"] + loc
+    for label, cols in (("location only", out), ("with membership fields", out + [STATUS, TERM, LEVEL, EXP, START])):
+        t = time.time(); r = search(neon, active, cols); print(f"first page, {label}: {time.time()-t:.1f}s")
+    sample = r.get("searchResults") or []
+    for f in (TERM, LEVEL): print(f"  {f} on the first page:", Counter(str(x.get(f)) for x in sample).most_common(12))
+    print("  expiration month on the first page:", sorted(Counter(str(x.get(EXP))[:7] for x in sample).items()))
+    far = (datetime.now(ZoneInfo("America/New_York")).date() + timedelta(days=45)).isoformat()
+
+    def read(fields, cols, label):
+        t = time.time(); first = search(neon, fields, cols)
+        pages, rows = (first.get("pagination") or {}).get("totalPages", 0), list(first.get("searchResults") or [])
+        with ThreadPoolExecutor(5) as pool:
+            for n, r in enumerate(pool.map(lambda p: search(neon, fields, cols, p), range(1, pages)), 2):
+                rows += r.get("searchResults") or []
+                if n % 10 == 0: print(f"  {label}: {n} of {pages} pages, {time.time()-t:.0f}s")
+        print(f"{label}: {len(rows)} rows in {time.time()-t:.0f}s"); return rows
+    longer = read(active + [(EXP, "GREATER_AND_EQUAL", far)], out + [TERM, LEVEL, EXP], "active, expires 45+ days out (annual)")
+    for f in (TERM, LEVEL): print(f"  {f}:", Counter(str(x.get(f)) for x in longer).most_common(12))
+    annual = {x["Account ID"] for x in longer}
+    rows = read(active, out, "all active")
     accts = defaultdict(list)
     for x in rows: accts[x["Account ID"]].append(x)
     print(f"Active rows {len(rows)}, distinct accounts {len(accts)}, most rows for one account {max(map(len, accts.values()))}")
-    for f in (STATUS, TERM, LEVEL):
-        print(f, Counter(str(x.get(f)) for x in rows).most_common(12))
-    print("expires before today:", sum(1 for x in rows if x.get(EXP) and str(x[EXP])[:10] < today), "| no expiration:", sum(1 for x in rows if not x.get(EXP)))
-    print("expiration month:", sorted(Counter(str(x.get(EXP))[:7] for x in rows).items())[:30])
-
     neon_n, by_term, detail_term = Counter(), defaultdict(Counter), defaultdict(Counter)
     for v in accts.values():
         x = v[-1]
         k = eap_place_key(clean(x.get("reg")), clean(x.get("loc1")), clean(x.get("loc2")))
-        neon_n[k] += 1; detail_term[k][str(x.get(TERM))] += 1
-        by_term[str(x.get(TERM))]["no region" if k == "UNKNOWN" else "no site" if k.endswith("|") or k.endswith("Unspecified") else "placed"] += 1
+        neon_n[k] += 1; detail_term[k][("annual" if x["Account ID"] in annual else "payroll or short term")] += 1
+        by_term[("annual" if x["Account ID"] in annual else "payroll or short term")]["no region" if k == "UNKNOWN" else "no site" if k.endswith("|") or k.endswith("Unspecified") else "placed"] += 1
     print("placement by term:", {k: dict(v) for k, v in by_term.items()})
     snaps = os.path.join("build", "data", "snapshots")
     last = sorted(os.listdir(snaps))[-1]
