@@ -197,7 +197,7 @@ const SW=agg(sites);
 (()=>{const a=SW[0],b=SW[L],p=SW[L-1]||a;
   $('sub').textContent=`Foundation members at every payroll count since ${fdate(dates[0])}, statewide and for every region, institution, Community Corrections circuit, and Central Office. Choose an area below to dig in, or compare locations side by side.`;
   $('kpis').innerHTML=[[num(b[1]),`Members on ${fdate(dates[L])}`],[pctv(share(b)),'Share of employees who are members'],[sgn(b[1]-a[1]),`Members since ${fdate(dates[0])}`],[sgn(b[1]-p[1]),`Members since the previous count`]].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
-  $('foot').textContent=`Counts come from the Foundation's payroll membership export, taken ${ND} times so far. Locations with fewer than ${D.minShow} employees are counted with their region office to protect privacy. A large jump at a single count can come from a change in how the payroll export groups staff, not only from hiring or new members.`;
+  $('foot').textContent=`Counts come from the Foundation's payroll membership export, taken ${ND} times so far. A large jump at a single count can come from a change in how the payroll export groups staff, not only from hiring or new members.`;
 })();
 
 // ---------- scope ----------
@@ -311,7 +311,7 @@ function renderCmp(){
     $('cmplead').textContent=`Department counts on ${fdate(dates[L])}. Earlier payroll exports listed Central Office by budget code instead of by department, so department history isn't available.`;
     const rows=D.central.slice().sort((a,b)=>b.v[1]/b.v[0]-a.v[1]/a.v[0]);
     $('cmp').innerHTML=`<caption id="cmp-cap">Central Office departments, ${sdate(dates[L])}</caption><thead><tr><th scope="col">Department</th><th scope="col">Members</th><th scope="col">Employees</th><th scope="col">Share</th></tr></thead><tbody>`+rows.map(c=>`<tr><th scope="row">${esc(c.name)}</th><td>${num(c.v[1])}</td><td>${num(c.v[0])}</td><td>${pctv(share(c.v))}</td></tr>`).join('')+'</tbody>';
-    $('cmpnote').textContent=`Departments with fewer than ${D.minShow} employees are combined with the Secretary's Office and executive staff.`;return}
+    $('cmpnote').textContent=D.minShow>0?`Departments with fewer than ${D.minShow} employees are combined with the Secretary's Office and executive staff.`:'';return}
   if(!ch){sec.hidden=true;return}
   sec.hidden=false;$('picks').hidden=false;$('lvl').hidden=!!st.r;
   $('cmph').textContent=`Compare ${ch.label}`;
@@ -329,7 +329,7 @@ function renderCmp(){
   $('cmp').querySelectorAll('.drill').forEach(b=>b.onclick=()=>{const [t,v]=b.dataset.key.split(/:(.*)/s);
     if(t==='g')set({g:v,r:'',s:''},true);else if(t==='r')set({r:v,s:''},true);else{const x=byId[v];set(x.g==='co'?{g:'co',r:'',s:''}:{g:x.g,r:x.region,s:x.id},true)}});
   const merged=inScope(st.g,st.r).length;
-  $('cmpnote').textContent=`A dash means the location had no staff in that count. Sites with fewer than ${D.minShow} employees, such as contract-operated facilities, are counted with their region office.`;
+  $('cmpnote').textContent=`A dash means the location had no staff in that count.`;
 }
 $('dl').onclick=()=>{
   const ch=children();if(!ch)return;const sc=scope();

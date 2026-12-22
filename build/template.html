@@ -401,7 +401,7 @@ document.getElementById('headline').textContent=`${fmt(T.m)} of ${fmt(T.e)} Flor
 document.getElementById('asof').textContent=`That is ${pct(T.m/T.e)} statewide, across every institution, Community Corrections circuit, and Central Office. Counts as of ${fdate(latest)}.`;
 const inst=sum(sites.filter(s=>s.g==='inst')),cc=sum(sites.filter(s=>s.g==='cc')),co=sum(sites.filter(s=>s.g==='co'));
 document.getElementById('kpis').innerHTML=[['Members',fmt(T.m)],['Statewide',pct(T.m/T.e)],['Institutions',pct(inst.m/inst.e)],['Community Corrections',pct(cc.m/cc.e)],['Central Office',pct(co.m/co.e)]].map(([l,v])=>`<div class="kpi"><b>${v}</b><span>${l}${l==='Members'?'':' membership'}</span></div>`).join('');
-document.getElementById('privacy').textContent=`To protect individual privacy, sites with fewer than ${D.minShow} employees (mainly contract-operated facilities) are counted with their region office, and the smallest Central Office units are combined.`;
+document.getElementById('privacy').textContent=D.minShow>0?`To protect individual privacy, sites with fewer than ${D.minShow} employees (mainly contract-operated facilities) are counted with their region office, and the smallest Central Office units are combined.`:'';
 
 // map
 const svg=d3.select('#map'),tip=document.getElementById('tip'),box=document.getElementById('mapbox');
@@ -563,7 +563,7 @@ function drawEap(){
   c.querySelectorAll('.row').forEach(r=>{const go=()=>{const [v,rg]=r.dataset.k.split('|');set({v,r:rg,s:null});goPanel()};r.onclick=go;r.onkeydown=e=>{if(e.key==='Enter')go()}});
   drawMonths(fyMode);
   const u=src.unknown,un=tn(u);
-  document.getElementById('eapnote').textContent=`Bar length shows dollars paid. Locations with fewer than ${E.min} assists are counted only in their region total, to protect the privacy of the employees who were helped.`+(un?` ${fmt(un)} payments (${money(tt(u))}) had no location recorded and are included only in the statewide total.`:'')+(E.historyTo&&!fyMode?` Payments through ${monthYear(E.historyTo.slice(0,7))} come from the Foundation's accounting records. Facilities that have since closed are counted in their region totals and shown on the growth page.`:'');
+  document.getElementById('eapnote').textContent=`Bar length shows dollars paid.`+(un?` ${fmt(un)} payments (${money(tt(u))}) had no location recorded and are included only in the statewide total.`:'')+(E.historyTo&&!fyMode?` Payments through ${monthYear(E.historyTo.slice(0,7))} come from the Foundation's accounting records. Facilities that have since closed are counted in their region totals and shown on the growth page.`:'');
 }
 function drawMonths(fyMode){
   const el=document.getElementById('eapmonths');const M=E.months||{};
@@ -619,7 +619,7 @@ function buildPrint(){
   const today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
   ps.innerHTML=`<div class="phead"><img src="${document.querySelector('.brand img').src}" alt=""><div><p class="porg">Corrections Foundation · Membership and Employee Assistance</p><h1></h1><p class="pwhere"></p><p class="pdates">Membership as of ${fdate(latest)}${E?` · Employee assistance through ${fdate(E.to)}`:''}</p></div></div>
    <div class="pgrid"><div class="pmapwrap"></div><div class="pside"></div></div><div class="plist"></div>
-   <div class="pfoot"><p>Printed ${today} from ${esc(url)}</p><p>Counts only. No names, deduction amounts, reasons, or individual payments are published. Locations with fewer than ${D.minShow} employees, or fewer than ${E?E.min:5} assists, are counted in their region total.</p></div>`;
+   <div class="pfoot"><p>Printed ${today} from ${esc(url)}</p><p>Counts only. No names, deduction amounts, reasons, or individual payments are published. </p></div>`;
   ps.querySelector('h1').textContent=title?title.textContent:'Membership';
   if(where)ps.querySelector('.pwhere').innerHTML=where.innerHTML;
   ps.querySelector('.pmapwrap').append(map);
@@ -637,7 +637,7 @@ function drawPanel(){
     const where=[s.type==='Community Corrections'?`Community Corrections ${s.region}`:s.g==='co'?'Tallahassee':`${s.region}${/CC/.test(s.type)?' Community Corrections':''}`,s.circuit?`Circuit ${s.circuit}`:'',s.county?`${s.county} County`:''].filter(Boolean).join(' · ');
     let h=`<div class="ptop"><button type="button" class="back" id="back">← Back to ${esc(scopeName())}</button>${PRINTBTN}</div><h2>${esc(s.name)}</h2><p class="where">${esc(where)}<br>${esc(s.address)}</p>`;
     if(s.closed)h+=`<p class="note">${esc(s.note.replace(/; map point approximate/,''))}. No Department staff work here now, so it has no membership count. Its employee assistance history is below. The map point is approximate.</p>`;
-    else if(s.merged)h+=`<p class="note">${esc(s.note)}. Fewer than ${D.minShow} Department staff work at this contract-operated site.</p>`;
+    else if(s.merged)h+=`<p class="note">${esc(s.note)}. ${D.minShow>0?`Fewer than ${D.minShow} Department staff work at this contract-operated site.`:'No Department staff were counted at this contract-operated site.'}</p>`;
     else{h+=kpiBlock({e:s.emp,m:s.mem,pe:s.pe||0,pm:s.pm||0});
       const peers=sites.filter(x=>x.g===s.g&&x.region===s.region&&x.emp>=D.minShow&&x.type===s.type).sort((a,b)=>b.rate-a.rate);
       const rk=peers.indexOf(s);if(rk>=0&&peers.length>1&&s.g!=='co')h+=`<p class="chg">Ranks ${rk+1} of ${peers.length} ${s.type==='Community Corrections'?'circuits':'institutions'} in ${esc(s.region)} by share of members.</p>`;
@@ -795,16 +795,16 @@ document.getElementById('reccsv').onclick=()=>{
   const lines=[['Rank','Location','Type and region','Employees','Members','Not yet members','Share who are members'].map(q).join(',')].concat(recCSV.map((r,i)=>[i+1,r.name,r.sub,r.e,r.m,r.gap,Math.round(r.m/r.e*100)+'%'].map(q).join(',')));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));a.download=`cf-membership-opportunities-${recG}-${latest}.csv`;document.body.append(a);a.click();a.remove();
 };
-// new members: top 5 per Central Office and each region (last 14 days, from Neon CRM)
+// new members: top 5 per Central Office and each region (last 30 days, from Neon CRM)
 function drawNew(){
   const N=D.newMembers, sec=document.getElementById('newmem'); if(!N){sec.hidden=true;return}
   sec.hidden=false;
   const f=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric'});
-  document.getElementById('newlead').textContent=`${fmt(N.total)} people became Foundation members for the first time from ${f(N.from)} to ${fdate(N.to)}, the last two weeks. These are the five locations with the most new members in Central Office and in each region. Select a location to see it on the map.`;
+  document.getElementById('newlead').textContent=`${fmt(N.total)} people became Foundation members for the first time from ${f(N.from)} to ${fdate(N.to)}, the last 30 days. These are the five locations with the most new members in Central Office and in each region. Select a location to see it on the map.`;
   document.getElementById('nmgrid').innerHTML=N.groups.map(g=>{
     const t=g.g==='co'?'Central Office divisions':`${g.g==='inst'?'Institutions':'Community Corrections'}, ${g.region}`;
     const items=g.top.map((r,i)=>`<li><span class="rk">${i+1}.</span><span>${r.id?`<button type="button" data-id="${esc(r.id)}">${esc(r.name)}</button>`:esc(r.name)}</span><span class="c">${fmt(r.n)}<span class="sr"> new ${r.n===1?'member':'members'}</span></span></li>`).join('');
-    return `<div class="nmcard ${g.g}"><h3>${esc(t)}</h3><p class="tot">${fmt(g.total)} new ${g.total===1?'member':'members'}</p>${items?`<ol>${items}</ol>`:'<p class="none">No new members in these two weeks.</p>'}</div>`}).join('');
+    return `<div class="nmcard ${g.g}"><h3>${esc(t)}</h3><p class="tot">${fmt(g.total)} new ${g.total===1?'member':'members'}</p>${items?`<ol>${items}</ol>`:'<p class="none">No new members in these 30 days.</p>'}</div>`}).join('');
   document.querySelectorAll('#nmgrid button[data-id]').forEach(b=>b.onclick=()=>{select(b.dataset.id);goPanel()});
   document.getElementById('newnote').textContent=(N.unknown?`${fmt(N.unknown)} new ${N.unknown===1?'member has':'members have'} no work location recorded yet. `:'')+'New member counts come from the Foundation’s membership records and update several times a day; renewals are not counted.';
 }

@@ -17,7 +17,7 @@ from collections import OrderedDict
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data")
 SNAP = os.path.join(DATA, "snapshots")
-MIN_SHOW = 5  # sites with fewer employees are counted with their region office
+MIN_SHOW = 0  # floor removed Dec 22, 2026 (user): every site is shown on its own
 
 def read_export(path):
     import openpyxl
@@ -123,7 +123,7 @@ def build(snapshots):
             "minShow": MIN_SHOW}, warnings
 
 
-EAP_MIN = 5  # sites with fewer assists are only counted in their region total
+EAP_MIN = 1  # floor removed Dec 22, 2026 (user): every location with an assist is shown
 ROMAN = {"1": "I", "2": "II", "3": "III", "4": "IV"}
 
 def read_eap(path):
@@ -377,7 +377,7 @@ def build_recent(eap_path, sites, end=None):
             "regions": part["regions"], "unknown": part["unknown"], "days": daylist, "all": allpts}
 
 def build_new_members(path, sites):
-    """Top 5 locations for new members (first joined in the last 14 days), for each Central Office
+    """Top 5 locations for new members (first joined in the last 30 days), for each Central Office
     division list and each region, with institutions and Community Corrections kept separate."""
     nm = json.load(open(path))
     locs = load_locations()

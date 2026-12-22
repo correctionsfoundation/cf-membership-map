@@ -198,7 +198,7 @@ let t=N-1, sel=null, showAll=false, timer=null;
 const sites=G.sites, maxFinal=d3.max(sites,s=>(s.s[N-1]||[0,0])[1])||1;
 
 $('sub').textContent=`Running totals of assistance paid at each location, fiscal year by fiscal year (July to June) from ${fromTxt}, then quarter by quarter in the current fiscal year, through ${toDate}. Press play or drag the slider to watch it grow.`;
-$('foot').textContent=`A location appears once it has received at least ${G.min} assists, and locations hidden on the main map for privacy stay hidden here. Payments that have no location recorded yet are counted in the statewide total only. Facilities that have since closed appear with “(closed)” and an approximate map point. The latest period, ${P[N-1].label}, is partial, through ${toDate}.`;
+$('foot').textContent=`A location appears once it has received its first assist. Payments that have no location recorded yet are counted in the statewide total only. Facilities that have since closed appear with “(closed)” and an approximate map point. The latest period, ${P[N-1].label}, is partial, through ${toDate}.`;
 
 const sl=$('slider'); sl.max=N-1; sl.value=t;
 function yearTicks(max){const ys=[...new Set(P.map(p=>p.fy))],step=Math.max(1,Math.ceil(ys.length/max));const out=[];
@@ -293,7 +293,7 @@ function detail(){
   el.hidden=false;
   el.innerHTML=`<h2 class="dh"></h2><div class="meta">${GN[s.g]}${s.g!=='co'?' · '+s.region:''}</div>${s.note?`<div class="meta">${esc2(s.note)}</div>`:''}
    <div class="big">${v?money(v[1]):'Not shown yet'}</div>
-   <div class="meta">${v?`${num(v[0])} assists through ${thru(t)}`:`Appears in ${P[first].label}, once it reaches ${G.min} assists`}</div>
+   <div class="meta">${v?`${num(v[0])} assists through ${thru(t)}`:`First assisted in ${P[first].label}`}</div>
    <button type="button" id="clear">Clear selection</button>`;
   el.querySelector('h2').textContent=s.name;
   $('clear').onclick=()=>{select(null);$('listh').focus()};
@@ -351,7 +351,7 @@ function fromHash(){
 }
 function scopebar(){
   const el=$('scopebar');
-  if(missing){el.hidden=false;el.innerHTML=`<span>That location has fewer than ${G.min} assists, so it is counted only in its region total.</span><button type="button" id="clrscope">Show all locations</button>`}
+  if(missing){el.hidden=false;el.innerHTML=`<span>That location has no assistance recorded yet.</span><button type="button" id="clrscope">Show all locations</button>`}
   else if(flt){el.hidden=false;el.innerHTML=`<span>Showing ${flt.label}</span><button type="button" id="clrscope">Show all locations</button>`}
   else{el.hidden=true;return}
   $('clrscope').onclick=()=>{history.replaceState(null,'',location.pathname+location.search);fromHash();showAll=false;update(false)};

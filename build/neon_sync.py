@@ -140,11 +140,11 @@ def probe(neon):
             print(f"  columns {cols}: record keys {sorted(rec)}; data", [(p.get("name"), shape(p.get("value"))) for p in rec.get("recordData") or []])
 
 
-NEW_DAYS = 14  # most memberships renew every 14 days (payroll), so "new" means first joined in the last two weeks
+NEW_DAYS = 30  # rolling 30 days (user, Dec 22); renewals never count, only first-ever enrollments
 
 
 def new_members(neon):
-    """Members whose first-ever Neon membership began in the last 14 days, counted by location.
+    """Members whose first-ever Neon membership began in the last 30 days, counted by location.
     Neon's records start in Oct 2025 (the import), so a first enrollment after that is a genuine new member."""
     from datetime import timedelta
     try:

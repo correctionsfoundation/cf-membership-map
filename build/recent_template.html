@@ -152,16 +152,16 @@ footer a{color:inherit}
 
 <main class="wrap" id="main" tabindex="-1">
   <div>
-    <div class="mapbox"><svg id="map" role="img" aria-label="Map of Florida with a circle at each location that received 5 or more assists in the last 30 days, split between employee assistance and disaster relief. The same figures are in the lists beside the map."></svg><div class="tip" id="tip"></div>
+    <div class="mapbox"><svg id="map" role="img" aria-label="Map of Florida with a circle at each location that received assistance in the last 30 days, split between employee assistance and disaster relief. The same figures are in the lists beside the map."></svg><div class="tip" id="tip"></div>
       <div class="legend"><span><i class="sw eap"></i>Employee assistance</span><span><i class="sw dr"></i>Disaster relief</span><span><i class="sw ghost"></i>Other locations</span><span>Larger circle = more assists</span></div>
     </div>
   </div>
   <div>
-    <h2 id="listh">Locations with 5 or more assists</h2>
+    <h2 id="listh">Locations helped</h2>
     <p class="lead" id="listlead"></p>
     <div class="list" id="list"></div>
     <h2 style="margin-top:26px">By region</h2>
-    <p class="lead">Every assist in the last 30 days, including locations with fewer than 5. Institutions and Community Corrections are counted separately.</p>
+    <p class="lead">Every assist in the last 30 days. Institutions and Community Corrections are counted separately.</p>
     <div id="regions"></div>
     <p class="sel-note" id="unk"></p>
   </div>
@@ -203,7 +203,7 @@ let sel=null;
 const sites=R.sites.slice().sort((a,b)=>n(b)-n(a)||amt(b)-amt(a));
 
 $('sub').textContent=`Assistance paid from ${fd(R.from)} through ${fd(R.to)}, split between regular employee assistance and disaster relief. It updates several times a day from the Foundation's records${R.latest?`; the latest payment recorded is from ${fd(R.latest)}`:''}.`;
-$('foot').textContent=`A location gets its own circle once it has received at least ${R.min} assists in the 30 days; locations with fewer are counted only in their region total. Payments with no location recorded are counted in the statewide total only.`;
+$('foot').textContent=`Every location that received assistance in the 30 days gets its own circle. Payments with no location recorded are counted in the statewide total only.`;
 
 function kpis(){
   const s=R.state, k=(c,a,l)=>`<div class="kpi"><b>${money(a)}</b><span>${l} · ${plural(c,'assist')}</span></div>`;
@@ -253,8 +253,8 @@ function hideTip(){$('tip').style.opacity=0}
 // ---------- lists ----------
 function list(){
   const mx=d3.max(sites,n)||1;
-  $('listlead').textContent=sites.length?`${plural(sites.length,'location')} received ${R.min} or more assists. Select one to find it on the map.`:'';
-  $('list').innerHTML=sites.length?'':`<p class="empty">No single location reached ${R.min} assists in these 30 days, so none is shown on its own. The region totals below include every assist.</p>`;
+  $('listlead').textContent=sites.length?`${plural(sites.length,'location')} received assistance. Select one to find it on the map.`:'';
+  $('list').innerHTML=sites.length?'':`<p class="empty">No assistance was recorded at a known location in these 30 days.</p>`;
   sites.forEach(s=>{
     const b=document.createElement('button'); b.className='row'; b.type='button'; b.dataset.id=s.id; b.setAttribute('aria-pressed',sel===s.id);
     b.innerHTML=`<span class="nm"></span><span class="v">${money(amt(s))}</span><span class="bar"><i class="eap" style="width:${(s.ea[0]/mx*100).toFixed(1)}%"></i><i class="dr" style="width:${(s.dr[0]/mx*100).toFixed(1)}%"></i></span><span class="sm">${GN[s.g]}${s.g!=='co'?', '+s.region:''} · ${plural(n(s),'assist')}: ${num(s.ea[0])} employee assistance, ${num(s.dr[0])} disaster relief</span>`;
