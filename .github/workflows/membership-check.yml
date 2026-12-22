@@ -14,7 +14,19 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - env:
+      - name: Unlock saved snapshots
+        env:
+          DATA_KEY: ${{ secrets.DATA_KEY }}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in build/private.enc -pass env:DATA_KEY | tar -xz -C build/data
+      - name: Read Neon and compare totals
+        env:
           NEON_ORG_ID: ${{ secrets.NEON_ORG_ID }}
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
         run: python3 -u tools/membership_check.py
+      - name: Print the location detail, encrypted
+        env:
+          DATA_KEY: ${{ secrets.DATA_KEY }}
+        run: |
+          echo "BEGIN-DETAIL"
+          gzip -c /tmp/detail.json | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:DATA_KEY -base64 -A | fold -w 1000
+          echo; echo "END-DETAIL"
