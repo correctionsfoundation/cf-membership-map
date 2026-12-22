@@ -614,7 +614,7 @@ def main():
             ds = data["dates"]
             kind = lambda s: "cc" if s["type"] in ("Community Corrections", "CC regional office") else "co" if s["type"] == "Central Office" else "inst"
             tot = lambda ss, d: [sum(x["series"].get(d, [0, 0])[0] for x in ss), sum(x["series"].get(d, [0, 0])[1] for x in ss)]
-            growth["mem"] = {"dates": ds,
+            growth["mem"] = {"dates": ds, "neonFrom": data["neonFrom"],
                 "state": [[e, m + n] for (e, m), n in zip((tot(data["sites"], d) for d in ds), data["noLocation"])],
                 "groups": {g: [tot([x for x in data["sites"] if kind(x) == g], d) for d in ds] for g in ("inst", "cc", "co")},
                 "regions": {f"{g}|{r}": [tot([x for x in data["sites"] if kind(x) == g and x["region"] == r], d) for d in ds] for g in ("inst", "cc") for r in ("Region I", "Region II", "Region III", "Region IV")},

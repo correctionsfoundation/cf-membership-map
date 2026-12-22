@@ -373,15 +373,15 @@ function memChart(){
   const fd=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
   const pts=Mm.dates.map((d,i)=>({d,v:sc.ser[i]})).filter(p=>p.v&&p.v[0]);
   $('memh').textContent=`Membership over time: ${sc.name}`;
-  $('memtbl').innerHTML=`<caption>Foundation members at each count, ${esc2(sc.name)}</caption><thead><tr><th scope="col">Count date</th><th scope="col">Members</th><th scope="col">Employees</th><th scope="col">Share</th></tr></thead><tbody>`+pts.map(p=>`<tr><th scope="row">${fd(p.d)}</th><td>${num(p.v[1])}</td><td>${num(p.v[0])}</td><td>${Math.round(p.v[1]/p.v[0]*100)}%</td></tr>`).join('')+'</tbody>';
+  $('memtbl').innerHTML=`<caption>Foundation members at each count, ${esc2(sc.name)}</caption><thead><tr><th scope="col">Count date</th><th scope="col">Members</th><th scope="col">Employees</th><th scope="col">Share</th></tr></thead><tbody>`+pts.map(p=>`<tr><th scope="row">${fd(p.d)}</th><td>${num(p.v[1])}</td><td>${num(p.v[0])}</td><td>${Math.min(100,Math.round(p.v[1]/p.v[0]*100))}%</td></tr>`).join('')+'</tbody>';
   if(pts.length<2){
     svgm.attr('height',0).selectAll('*').remove();
     const p=pts[0];
-    lead.textContent=p?`Tracking began ${fd(p.d)}, when ${num(p.v[1])} of ${num(p.v[0])} employees (${Math.round(p.v[1]/p.v[0]*100)}%) were members. Each monthly count will add a point here, so you can watch membership change next to assistance.`:'No membership count is available for this selection.';
+    lead.textContent=p?`Tracking began ${fd(p.d)}, when ${num(p.v[1])} of ${num(p.v[0])} employees (${Math.min(100,Math.round(p.v[1]/p.v[0]*100))}%) were members. Each new count will add a point here, so you can watch membership change next to assistance.`:'No membership count is available for this selection.';
     return;
   }
   const f=pts[0],l=pts[pts.length-1],ch=l.v[1]-f.v[1];
-  lead.textContent=`Members at each monthly count since ${fd(f.d)}. ${ch===0?'No change':`${ch>0?'Up':'Down'} ${num(Math.abs(ch))} members`} since the first count, now ${Math.round(l.v[1]/l.v[0]*100)}% of employees.`;
+  lead.textContent=`Members at each count since ${fd(f.d)}. ${ch===0?'No change':`${ch>0?'Up':'Down'} ${num(Math.abs(ch))} members`} since the first count, now ${Math.min(100,Math.round(l.v[1]/l.v[0]*100))}% of employees.${Mm.neonFrom?` Counts since ${fd(Mm.neonFrom)} include annual and lifetime members, which earlier counts left out.`:''}`;
   const w=$('memline').clientWidth||800,h=240,m={l:70,r:16,t:14,b:30};
   svgm.attr('viewBox',`0 0 ${w} ${h}`).attr('height',h).selectAll('*').remove();
   const x=d3.scaleTime().domain(d3.extent(pts,p=>new Date(p.d))).range([m.l,w-m.r]),y=d3.scaleLinear().domain([0,d3.max(pts,p=>p.v[0])]).nice().range([h-m.b,m.t]);

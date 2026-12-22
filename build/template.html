@@ -357,7 +357,7 @@ footer p{max-width:80ch}
 </div></section>
 
 <footer><div class="wrap">
-  <p>Members are employees with an active Corrections Foundation payroll deduction. Counts come from the Foundation's payroll membership export; dollar amounts are not published. Locations come from the Florida Department of Corrections institution and circuit office lists. Community Corrections circuits are shown at their main circuit office.</p>
+  <p><span id="method">Members are employees with an active Corrections Foundation payroll deduction. Counts come from the Foundation's payroll membership export; dollar amounts are not published.</span> Locations come from the Florida Department of Corrections institution and circuit office lists. Community Corrections circuits are shown at their main circuit office.</p>
   <p id="privacy"></p>
   <p class="fnav"><a href="./">Membership map</a> · <a href="membership.html">Membership over time</a> · <a href="growth.html">Employee assistance growth</a> · <a href="recent.html">Last 30 days</a> · <a href="accessibility.html">Accessibility statement</a> · <a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a> · <a href="https://www.correctionsfoundation.org/employee-assistance/employee-assistance-criteria/" target="_top">Get employee assistance</a></p>
   <div class="legal">
@@ -377,13 +377,14 @@ footer p{max-width:80ch}
 {
 const {data:D,geo:G}=JSON.parse(document.getElementById('dash-data').textContent);
 const dates=D.dates, latest=dates[dates.length-1], prev=dates.length>1?dates[dates.length-2]:null;
-const fmt=d3.format(','), pct=v=>v==null||isNaN(v)?'–':Math.round(v*100)+'%';
+const fmt=d3.format(','), pct=v=>v==null||isNaN(v)?'–':Math.round(Math.min(1,v)*100)+'%';
 const fdate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ROMAN={'Region I':1,'Region II':2,'Region III':3,'Region IV':4};
+const mOfE=(m,e)=>m>e?`${fmt(m)} members, ${fmt(e)}`:`${fmt(m)} of ${fmt(e)}`;
 const GROUP=t=>t==='Community Corrections'||t==='CC regional office'?'cc':t==='Central Office'?'co':t==='Unmapped'?'x':'inst';
 const sites=D.sites.map(s=>({...s,g:GROUP(s.type),emp:(s.series[latest]||[0,0])[0],mem:(s.series[latest]||[0,0])[1],pe:prev&&s.series[prev]?s.series[prev][0]:null,pm:prev&&s.series[prev]?s.series[prev][1]:null}));
-sites.forEach(s=>{s.rate=s.emp?s.mem/s.emp:null;if(s.type==='Unmapped')s.g=/ CC$/.test(s.name.replace('Other ','').replace(' staff',''))?'cc':'inst'});
+sites.forEach(s=>{s.rate=s.emp?Math.min(1,s.mem/s.emp):null;if(s.type==='Unmapped')s.g=/ CC$/.test(s.name.replace('Other ','').replace(' staff',''))?'cc':'inst'});
 const byId=new Map(sites.map(s=>[s.id,s]));
 const GL={all:'Statewide',inst:'Institutions',cc:'Community Corrections',co:'Central Office'};
 let st={v:'all',r:'',s:null};
@@ -396,11 +397,16 @@ const counted=()=>sites.filter(s=>(st.v==='all'||s.g===st.v)&&(!st.r||s.region==
 function scopeName(){if(st.v==='co')return 'Central Office';const r=st.r?st.r+' ':'';if(st.v==='all')return 'Statewide';return (st.v==='inst'?(st.r?r+'institutions':'All institutions'):(st.r?r+'community corrections':'All community corrections'))}
 
 // header
-const T=sum(sites);
-document.getElementById('headline').textContent=`${fmt(T.m)} of ${fmt(T.e)} Florida Department of Corrections employees are Foundation members`;
-document.getElementById('asof').textContent=`That is ${pct(T.m/T.e)} statewide, across every institution, Community Corrections circuit, and Central Office. Counts as of ${fdate(latest)}.`;
+// a few offices have more members than employees, because some members are retired or work elsewhere
+const NEON=D.source==='neon', NL=(D.noLocation||[])[dates.length-1]||0, NLP=(D.noLocation||[])[dates.length-2]||0;
+// members with no location on file count in the statewide total only
+const stateSum=()=>{const a=sum(sites);a.m+=NL;a.pm+=NLP;return a};
+const T=stateSum();
+document.getElementById('headline').textContent=NEON?`The Foundation has ${fmt(T.m)} members, equal to ${pct(T.m/T.e)} of Florida Department of Corrections employees`:`${fmt(T.m)} of ${fmt(T.e)} Florida Department of Corrections employees are Foundation members`;
+document.getElementById('asof').textContent=NEON?`Payroll, annual, and lifetime members across every institution, Community Corrections circuit, and Central Office, as of ${fdate(latest)}. Shares are based on ${fmt(T.e)} employees as of ${fdate(D.employeesAsOf)}.`:`That is ${pct(T.m/T.e)} statewide, across every institution, Community Corrections circuit, and Central Office. Counts as of ${fdate(latest)}.`;
 const inst=sum(sites.filter(s=>s.g==='inst')),cc=sum(sites.filter(s=>s.g==='cc')),co=sum(sites.filter(s=>s.g==='co'));
 document.getElementById('kpis').innerHTML=[['Members',fmt(T.m)],['Statewide',pct(T.m/T.e)],['Institutions',pct(inst.m/inst.e)],['Community Corrections',pct(cc.m/cc.e)],['Central Office',pct(co.m/co.e)]].map(([l,v])=>`<div class="kpi"><b>${v}</b><span>${l}${l==='Members'?'':' membership'}</span></div>`).join('');
+if(NEON)document.getElementById('method').textContent=`Members are everyone with an active Corrections Foundation membership: payroll, annual, and lifetime. Counts come from the Foundation's membership records each Wednesday; dollar amounts are not published. Employee totals come from the Department's latest count. A few members are retired or don't work for the Department, so shares are approximate and stop at 100%.${NL?` ${fmt(NL)} members with no location on file are counted in the statewide total only.`:''}${D.noDepartment?` ${fmt(D.noDepartment)} Central Office members with no department on file are counted in the Central Office total only.`:''}`;
 document.getElementById('privacy').textContent=D.minShow>0?`To protect individual privacy, sites with fewer than ${D.minShow} employees (mainly contract-operated facilities) are counted with their region office, and the smallest Central Office units are combined.`:'';
 
 // map
@@ -477,7 +483,7 @@ function tipEap(s){if(!D.eap||s.merged)return '';
   return (D.eap.fy?line(`Assistance ${D.eap.fy.label}`,D.eap.fy):'')+line('Assistance since '+(([y,m])=>new Date(y,m-1,1).toLocaleDateString('en-US',{month:'short',year:'numeric'}))(D.eap.from.split('-').map(Number)),D.eap)}
 function showTip(e,s){
   const b=box.getBoundingClientRect();
-  tip.innerHTML=`<b>${esc(s.name)}</b>`+(s.closed?'Closed · no current staff':s.merged?'Staff counted with the region office':s.emp?`${fmt(s.mem)} of ${fmt(s.emp)} employees · ${pct(s.rate)}`:'No staff in this export')+tipEap(s);
+  tip.innerHTML=`<b>${esc(s.name)}</b>`+(s.closed?'Closed · no current staff':s.merged?'Staff counted with the region office':s.emp?`${mOfE(s.mem,s.emp)} employees · ${pct(s.rate)}`:'No staff in this export')+tipEap(s);
   const x=e.clientX-b.left,y=e.clientY-b.top;tip.style.opacity=1;
   const tw=tip.offsetWidth,th=tip.offsetHeight;tip.style.left=Math.max(4,Math.min(b.width-tw-4,x+12))+'px';tip.style.top=Math.max(4,y-th-12)+'px';
 }
@@ -585,14 +591,14 @@ function drawMonths(fyMode){
   el.style.gridTemplateColumns=`repeat(${rows.length},minmax(0,1fr))`;
 }
 function kpiBlock(a){
-  const ch=prev?`<p class="chg">${a.m-a.pm>=0?'Up':'Down'} ${fmt(Math.abs(a.m-a.pm))} members since ${fdate(prev)} (${pct(a.pe?a.pm/a.pe:null)} then).</p>`:'';
+  const ch=prev?`<p class="chg">${a.m-a.pm>=0?'Up':'Down'} ${fmt(Math.abs(a.m-a.pm))} members since ${fdate(prev)} (${pct(a.pe?a.pm/a.pe:null)} then).${NEON&&prev<D.neonFrom?' Counts now include annual and lifetime members, which earlier payroll counts left out.':''}</p>`:'';
   return `<div class="big"><div><b>${fmt(a.m)}</b><span>Members</span></div><div><b>${fmt(a.e)}</b><span>Employees</span></div><div><b>${pct(a.e?a.m/a.e:null)}</b><span>Share who are members</span></div></div>`+ch;
 }
 // detail popups for bars: lines of [text, swatch class]; first line is the title
 const tipA=lines=>' data-tip="'+esc(JSON.stringify(lines))+'"';
 const pctOf=(a,b)=>b?Math.round(a/b*100)+'%':'0%';
-const memTip=(name,m,e,g)=>e?tipA([[name],[`${fmt(m)} members of ${fmt(e)} employees`,g],[`${pct(m/e)} are members`],[`${fmt(e-m)} not yet members`]]):'';
-const rowHtml=(id,name,sub,m,e,attr='data-id',g='inst')=>`<div class="row" ${attr==="data-id"?'role="button" tabindex="0"':''} ${attr}="${esc(id)}"${memTip(name,m,e,g)}><span class="n">${esc(name)}</span><span class="v">${e?`${fmt(m)} of ${fmt(e)} · <b>${pct(m/e)}</b>`:esc(sub)}</span><span class="bar"><i class="${g}" style="width:${e?Math.round(m/e*100):0}%"></i></span></div>`;
+const memTip=(name,m,e,g)=>e?tipA([[name],[m>e?`${fmt(m)} members, ${fmt(e)} employees`:`${fmt(m)} members of ${fmt(e)} employees`,g],[`${pct(m/e)} are members`],[`${fmt(Math.max(0,e-m))} not yet members`]]):'';
+const rowHtml=(id,name,sub,m,e,attr='data-id',g='inst')=>`<div class="row" ${attr==="data-id"?'role="button" tabindex="0"':''} ${attr}="${esc(id)}"${memTip(name,m,e,g)}><span class="n">${esc(name)}</span><span class="v">${e?`${mOfE(m,e)} · <b>${pct(m/e)}</b>`:esc(sub)}</span><span class="bar"><i class="${g}" style="width:${e?Math.round(m/e*100):0}%"></i></span></div>`;
 const PRINTBTN=`<button class="printbtn" type="button" aria-label="Print now, or save as PDF"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 3h10v4H7zM5 8h14a2 2 0 0 1 2 2v6h-4v4H7v-4H3v-6a2 2 0 0 1 2-2zm4 7v3h6v-3zm8-4.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>Print now</button>`;
 // print sheet: built just before printing from whatever view is on screen
 let prevTheme=null;
@@ -643,12 +649,12 @@ function drawPanel(){
       const rk=peers.indexOf(s);if(rk>=0&&peers.length>1&&s.g!=='co')h+=`<p class="chg">Ranks ${rk+1} of ${peers.length} ${s.type==='Community Corrections'?'circuits':'institutions'} in ${esc(s.region)} by share of members.</p>`;
       if(s.note&&!/approximate/i.test(s.note))h+=`<p class="note">${esc(s.note)}.</p>`;}
     if(!s.merged&&s.g!=='co')h+=eapSite(s);
-    if(s.g==='co'){h+=eapScopeCO();h+=`<h3 style="margin:8px 0 6px;font-size:17px">Central Office departments</h3><div class="list" tabindex="0" role="region" aria-label="Central Office departments">`+D.central.map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept','co')).join('')+'</div>';}
+    if(s.g==='co'){h+=eapScopeCO();h+=`<h3 style="margin:8px 0 6px;font-size:17px">Central Office departments</h3><div class="list" tabindex="0" role="region" aria-label="Central Office departments">`+D.central.filter(c=>c.series[latest]).map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept','co')).join('')+'</div>';}
     p.innerHTML=h;document.getElementById('back').onclick=()=>select(null);
   }else{
-    const list=counted().filter(s=>s.lat!=null||s.g==='x');const a=sum(list);
+    const list=counted().filter(s=>s.lat!=null||s.g==='x');const a=st.v==='all'?stateSum():sum(list);
     let h=`<div class="ptop"><span></span>${PRINTBTN}</div><h2>${esc(scopeName())}</h2><p class="where">${st.v==='co'?'All Central Office departments, Tallahassee':`${list.filter(s=>!s.merged&&s.emp).length} locations with staff · as of ${fdate(latest)}`}</p>`+kpiBlock(a)+(st.v==='co'?eapScopeCO():eapScope());
-    if(st.v==='co'){h+=`<div class="list" tabindex="0" role="region" aria-label="Central Office departments">`+D.central.map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept','co')).join('')+'</div>';}
+    if(st.v==='co'){h+=`<div class="list" tabindex="0" role="region" aria-label="Central Office departments">`+D.central.filter(c=>c.series[latest]).map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept','co')).join('')+'</div>';}
     else{const off=s=>/office/i.test(s.type)?1:0;const rows=list.filter(s=>s.emp&&s.lat!=null).sort((a,b)=>off(a)-off(b)||b.rate-a.rate||b.emp-a.emp);h+=`<p class="chg">Institutions and circuits ranked by share of members, then offices. Select one for details.</p><div class="list">`+rows.map(s=>rowHtml(s.id,s.name,'',s.mem,s.emp,'data-id',s.g)).join('')+'</div>';}
     p.innerHTML=h;
   }
@@ -668,7 +674,7 @@ function drawCmp(){
 // trend
 function drawTrend(){
   const lead=document.getElementById('trendlead'),el=document.getElementById('trend');
-  const ser=dates.map(d=>({d,m:d3.sum(sites,s=>(s.series[d]||[0,0])[1]),e:d3.sum(sites,s=>(s.series[d]||[0,0])[0])}));
+  const ser=dates.map((d,i)=>({d,m:d3.sum(sites,s=>(s.series[d]||[0,0])[1])+((D.noLocation||[])[i]||0),e:d3.sum(sites,s=>(s.series[d]||[0,0])[0])}));
   if(ser.length<2){lead.textContent=`Tracking began ${fdate(latest)} with ${fmt(ser[0].m)} members. Each new monthly count will be added here so changes in membership can be followed over time.`;el.innerHTML='';return}
   lead.textContent=`Statewide members at each count since ${fdate(dates[0])}.`;
   const w=el.clientWidth||700,h=240,m={t:16,r:16,b:28,l:56};
@@ -772,9 +778,9 @@ document.querySelectorAll('#treg button').forEach(b=>b.onclick=()=>{tR=b.dataset
 // recruitment: where membership can grow
 let recG='all',recAll=false;
 function recRows(){
-  if(recG==='co')return D.central.map(c=>{const v=c.series[latest]||[0,0];return {id:null,name:c.name,g:'co',sub:'Central Office department',e:v[0],m:v[1]}}).filter(r=>r.e>=D.minShow);
+  if(recG==='co')return D.central.filter(c=>c.series[latest]).map(c=>{const v=c.series[latest]||[0,0];return {id:null,name:c.name,g:'co',sub:'Central Office department',e:v[0],m:v[1]}}).filter(r=>r.e>=D.minShow);
   return sites.filter(s=>!s.merged&&s.emp>=D.minShow&&s.g!=='x'&&s.g!=='co'&&(recG==='all'||s.g===recG)).map(s=>({id:s.id,name:s.name,g:s.g,sub:s.g==='co'?'Central Office':`${TYPE(s)} · ${s.region}`,e:s.emp,m:s.mem}))
-    .concat(recG==='all'?D.central.map(c=>{const v=c.series[latest]||[0,0];return {id:null,name:'Central Office: '+c.name,g:'co',sub:'Central Office department',e:v[0],m:v[1]}}).filter(r=>r.e>=D.minShow):[]);
+    .concat(recG==='all'?D.central.filter(c=>c.series[latest]).map(c=>{const v=c.series[latest]||[0,0];return {id:null,name:'Central Office: '+c.name,g:'co',sub:'Central Office department',e:v[0],m:v[1]}}).filter(r=>r.e>=D.minShow):[]);
 }
 function drawRecruit(){
   document.querySelectorAll('#recseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===recG));

@@ -2,7 +2,8 @@ name: Sync assistance from Neon CRM
 
 # Runs six times a day (midnight, 7 AM, 10 AM, 1 PM, 4 PM, and 7 PM Eastern in winter;
 # an hour later during daylight saving time), whenever the build files change,
-# and on demand from the Actions tab.
+# and on demand from the Actions tab. The first run each Wednesday also counts active members
+# and saves the counts in build/data/neon_members/.
 on:
   schedule:
     - cron: "7 0,5,12,15,18,21 * * *"
@@ -64,6 +65,7 @@ jobs:
           mkdir -p /tmp/pages
           cp build/dashboard.html /tmp/pages/index.html
           cp build/growth.html build/membership.html build/accessibility.html build/recent.html /tmp/pages/
+          if [ -d build/data/neon_members ]; then cp -r build/data/neon_members /tmp/neon_members; fi
           base=$(git rev-parse HEAD)
           for attempt in 1 2 3; do
             git fetch -q origin main
@@ -75,6 +77,10 @@ jobs:
             git checkout -q -f -B main FETCH_HEAD
             cp /tmp/pages/*.html .
             git add index.html growth.html membership.html accessibility.html recent.html
+            if [ -d /tmp/neon_members ]; then
+              rm -rf build/data/neon_members; cp -r /tmp/neon_members build/data/neon_members
+              git add -A build/data/neon_members
+            fi
             if git diff --cached --quiet; then
               echo "No changes since the last sync."
               exit 0
@@ -87,7 +93,7 @@ jobs:
           open("sitemap.xml", "w").write(txt)
           PY
             git add sitemap.xml
-            git commit -qm "Sync assistance totals from Neon CRM"
+            git commit -qm "Sync assistance and member totals from Neon CRM"
             if git push -q origin HEAD:main; then echo "Published."; exit 0; fi
             echo "Main moved while publishing; trying again."
             sleep 5

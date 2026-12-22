@@ -156,7 +156,7 @@ footer a{color:inherit}
 
 <footer><div class="wrap">
   <p id="foot"></p>
-  <p>Members are employees with an active Corrections Foundation payroll deduction. Only counts are shown; dollar amounts and names are never published.</p>
+  <p id="method">Members are employees with an active Corrections Foundation payroll deduction. Only counts are shown; dollar amounts and names are never published.</p>
   <p class="fnav"><a href="./">Membership map</a> · <a href="membership.html">Membership over time</a> · <a href="growth.html">Employee assistance growth</a> · <a href="recent.html">Last 30 days</a> · <a href="accessibility.html">Accessibility statement</a> · <a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a> · <a href="https://www.correctionsfoundation.org/employee-assistance/employee-assistance-criteria/" target="_top">Get employee assistance</a></p>
   <div class="legal">
     <p>A COPY OF THE OFFICIAL REGISTRATION AND FINANCIAL INFORMATION MAY BE OBTAINED FROM THE DIVISION OF CONSUMER SERVICES BY CALLING TOLL-FREE (<a href="tel:+18004357352">800-435-7352</a>) WITHIN THE STATE. REGISTRATION DOES NOT IMPLY ENDORSEMENT, APPROVAL, OR RECOMMENDATION BY THE STATE.</p>
@@ -182,7 +182,7 @@ const fdate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'long',
 const sdate=d=>new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cls=v=>v>0?'up':v<0?'down':'';
-const share=v=>v&&v[0]?v[1]/v[0]:null;
+const share=v=>v&&v[0]?Math.min(1,v[1]/v[0]):null; // some offices have retired or outside members, so more members than employees
 const sites=D.sites;
 const byId=Object.fromEntries(sites.map(s=>[s.id,s]));
 function agg(list){return dates.map((d,i)=>{let e=0,m=0,n=0;list.forEach(x=>{const v=x.s[i];if(v){e+=v[0];m+=v[1];n++}});return n?[e,m]:null})}
@@ -193,11 +193,16 @@ const inScope=(g,r)=>sites.filter(s=>(!g||s.g===g)&&(!r||s.region===r));
 let st={g:'',r:'',s:''}, mode='count', lvl='next', fromI=0, toI=L, sortK='chg', sortD=-1;
 
 // ---------- header ----------
-const SW=agg(sites);
+// members with no location on file count in the statewide total only
+const SW=agg(sites).map((v,i)=>v&&[v[0],v[1]+((D.noLocation||[])[i]||0)]);
 (()=>{const a=SW[0],b=SW[L],p=SW[L-1]||a;
-  $('sub').textContent=`Foundation members at every payroll count since ${fdate(dates[0])}, statewide and for every region, institution, Community Corrections circuit, and Central Office. Choose an area below to dig in, or compare locations side by side.`;
+  $('sub').textContent=`Foundation members at every count since ${fdate(dates[0])}, statewide and for every region, institution, Community Corrections circuit, and Central Office. Choose an area below to dig in, or compare locations side by side.`;
   $('kpis').innerHTML=[[num(b[1]),`Members on ${fdate(dates[L])}`],[pctv(share(b)),'Share of employees who are members'],[sgn(b[1]-a[1]),`Members since ${fdate(dates[0])}`],[sgn(b[1]-p[1]),`Members since the previous count`]].map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
-  $('foot').textContent=`Counts come from the Foundation's payroll membership export, taken ${ND} times so far. A large jump at a single count can come from a change in how the payroll export groups staff, not only from hiring or new members.`;
+  if(D.neonFrom){
+    const NL=D.noLocation[L];
+    $('method').textContent='Members are everyone with an active Corrections Foundation membership: payroll, annual, and lifetime. Only counts are shown; dollar amounts and names are never published.';
+    $('foot').textContent=`Since ${fdate(D.neonFrom)}, member counts come from the Foundation's membership records each Wednesday and include annual and lifetime members. Earlier counts came from payroll exports and left those members out, so part of the change on that date is the wider count. Employee totals come from the Department's latest count, now ${fdate(D.employeesAsOf)}. A few members are retired or don't work for the Department, so shares are approximate and stop at 100%.${NL?` ${num(NL)} members with no location on file are counted statewide only.`:''}`;
+  } else $('foot').textContent=`Counts come from the Foundation's payroll membership export, taken ${ND} times so far. A large jump at a single count can come from a change in how the payroll export groups staff, not only from hiring or new members.`;
 })();
 
 // ---------- scope ----------
@@ -271,7 +276,7 @@ function drawChart(sc){
   $('zoomlbl').hidden=mode!=='count';
   if(!P.length)return;
   const zoom=$('zoom').checked&&mode==='count';
-  const series=mode==='share'?[{k:'s',f:p=>p.v[1]/p.v[0],c:'var(--ginst)',label:'Share who are members',main:true}]:
+  const series=mode==='share'?[{k:'s',f:p=>share(p.v),c:'var(--ginst)',label:'Share who are members',main:true}]:
     zoom?[{k:'m',f:p=>p.v[1],c:'var(--ginst)',label:'Members',main:true}]:
     [{k:'e',f:p=>p.v[0],c:'var(--muted)',dash:'5 4',label:'Employees'},{k:'m',f:p=>p.v[1],c:'var(--ginst)',label:'Members',main:true}];
   const all=series.flatMap(s=>P.map(s.f));
@@ -308,7 +313,7 @@ function renderCmp(){
   const sc=scope(),ch=children(),sec=$('cmpsec');
   if(st.g==='co'&&!st.s){
     sec.hidden=false;$('picks').hidden=true;$('cmph').textContent='Central Office departments';
-    $('cmplead').textContent=`Department counts on ${fdate(dates[L])}. Earlier payroll exports listed Central Office by budget code instead of by department, so department history isn't available.`;
+    $('cmplead').textContent=`Department counts on ${fdate(dates[L])}. Earlier payroll exports listed Central Office by budget code instead of by department, so department history isn't available.${D.noDepartment?` ${num(D.noDepartment)} members with no department on file are counted in the Central Office total only.`:''}`;
     const rows=D.central.slice().sort((a,b)=>b.v[1]/b.v[0]-a.v[1]/a.v[0]);
     $('cmp').innerHTML=`<caption id="cmp-cap">Central Office departments, ${sdate(dates[L])}</caption><thead><tr><th scope="col">Department</th><th scope="col">Members</th><th scope="col">Employees</th><th scope="col">Share</th></tr></thead><tbody>`+rows.map(c=>`<tr><th scope="row">${esc(c.name)}</th><td>${num(c.v[1])}</td><td>${num(c.v[0])}</td><td>${pctv(share(c.v))}</td></tr>`).join('')+'</tbody>';
     $('cmpnote').textContent=D.minShow>0?`Departments with fewer than ${D.minShow} employees are combined with the Secretary's Office and executive staff.`:'';return}
