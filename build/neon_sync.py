@@ -241,7 +241,7 @@ def members(neon):
     fields = neon.call("GET", "/customFields?category=Account")
     fields = fields if isinstance(fields, list) else fields.get("customFields") or []
     ids = {str(f.get("name")).lower(): f.get("id") for f in fields}
-    cols = ["Account ID"] + [int(ids[k]) for k in ("reg", "loc1", "loc2")]
+    cols = ["Account ID"] + [int(ids[k]) for k in ACCOUNT_FIELDS]
 
     def page(n):
         return neon.call("POST", "/accounts/search", {
@@ -263,7 +263,7 @@ def members(neon):
         if kind == "site": out["sites"][name] += 1
         elif kind == "central": out["central"][name] += 1
         else: out["noLocation"] += 1
-        if kind == "none" or not name: seen["|".join(vals)] += 1
+        if kind == "none" or not name or vals[2] == "7000": seen["|".join(vals + (clean(x.get("loc3")),))] += 1
     out = {"sites": dict(sorted(out["sites"].items())), "central": dict(sorted(out["central"].items())), "noLocation": out["noLocation"]}
     print(f"Active members: {member_total(out)}, {out['noLocation']} without a location")
     return out, seen
