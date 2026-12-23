@@ -99,3 +99,12 @@ jobs:
             sleep 5
           done
           echo "Could not publish after 3 tries."; exit 1
+
+      # Runs after publishing. Fails on purpose, so GitHub sends an email, when an import in Neon
+      # brought in a location name the map doesn't know yet (checked with the Wednesday count).
+      - name: Check for new location names
+        run: |
+          if [ -s build/data/member_alert.txt ]; then
+            echo "::error::$(cat build/data/member_alert.txt)"
+            exit 1
+          fi

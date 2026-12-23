@@ -7,3 +7,4 @@ build/*.html
 !build/template.html
 build/__pycache__/
 build/data/new_members.json
+build/data/member_alert.txt

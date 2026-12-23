@@ -1,0 +1,28 @@
+name: Neon membership check (read-only)
+on:
+  push:
+    branches: ["claude/project-thread-8eymrw"]
+    paths: ["build/neon_sync.py", ".github/workflows/membership-check.yml"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Read Neon and count members
+        env:
+          NEON_ORG_ID: ${{ secrets.NEON_ORG_ID }}
+          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
+        run: python3 -u build/neon_sync.py --members-check /tmp/detail.json
+      - name: Print the location detail, encrypted
+        env:
+          DATA_KEY: ${{ secrets.DATA_KEY }}
+        run: |
+          echo "BEGIN-DETAIL"
+          gzip -c /tmp/detail.json | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -pass env:DATA_KEY -base64 -A | fold -w 1000
+          echo; echo "END-DETAIL"

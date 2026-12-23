@@ -229,25 +229,53 @@ def member_places():
         elif l["type"] == "Institution":
             inst[(sec, short_name(loc))] = sid; anywhere[short_name(loc)] = sid
 
+    def institution(sec, names):
+        for n in filter(None, map(short_name, names)):
+            sid = inst.get((sec, n)) or anywhere.get(n)
+            if sid: return sid
+
+    def circuit(names):
+        for n in names:
+            m = re.search(r"\bCIR(?:C|CUIT)?\b\.?\s*0*(\d+)", n.upper())
+            if m and int(m[1]) in circuits: return circuits[int(m[1])]
+
+    # imports don't always put the location in the same field, so look at the usual field first, then the others
     def place(reg, l1, l2, l3=""):
         key = eap_place_key(reg, l1, l2)
-        if key == "UNKNOWN": return "none", ""
+        if key == "UNKNOWN":
+            sid = institution("", (l1, l2)) or circuit((l1, l2))
+            return ("site", sid) if sid else ("none", "")
         sec, loc = key.split("|", 1)
         if sec == "CENTRAL OFFICE":
             if l2 == "7000": return "central", secretary_office(l3) or "7000"
-            for d in (l2.upper(), l1.upper()):  # loc1 names the department for some contractors
+            for d in (l2.upper(), l1.upper(), l3.upper()):  # loc1 names the department for some contractors
                 if d in DIVISIONS or d in SAME_NAME: return "central", DIVISIONS.get(d, d)
-            return "central", ""
+            return "central", (secretary_office(l3) or "") if not l2 else ""
         if sec.endswith(" CC"):
-            m = re.match(r"CIRC\.(\d+)", loc)
-            if m and int(m[1]) in circuits: return "site", circuits[int(m[1])]
+            sid = circuit((l2, l1, l3))
+            if sid: return "site", sid
             return ("site", cc_offices[sec]) if l2 and sec in cc_offices else ("none", "")
+        sid = institution(sec, (l1,))
+        if sid: return "site", sid
         if loc == "OFFICE" or loc.upper() == f"{sec} OFFICE":
             return ("site", offices[sec]) if sec in offices else ("none", "")
-        n = short_name(loc)
-        sid = inst.get((sec, n)) or anywhere.get(n)
+        sid = institution(sec, (l2, l3))
         return ("site", sid) if sid else ("none", "")
     return place
+
+
+NEW_NAME = 5  # flag a location name the dashboard doesn't know when at least this many members have it
+NOT_PLACES = {"", "CENTRAL OFFICE", "COMMUNITY CORRECTIONS", "LIFETIME MEMBER", "BOARD MEMBER", "7000"}
+
+
+def new_names(seen):
+    """Location names from the last import that need to be matched to the map, with how many members have each."""
+    names = Counter()
+    for vals, n in seen.items():
+        reg, l1, l2, l3 = vals.split("|", 3)
+        name = next((x for x in ((l3, l2, l1) if l2 == "7000" else (l2, l1, l3)) if x.upper() not in NOT_PLACES), None)
+        if name: names[f"{name} ({reg or 'no region'})"] += n
+    return [(k, n) for k, n in names.most_common() if n >= NEW_NAME]
 
 
 def settle_secretary(central):
@@ -325,12 +353,18 @@ def update_members(neon, folder):
     today = eastern_today()
     if not members_due(folder, today): print("Members: already counted this week."); return
     try:
-        new, _ = members(neon)
+        new, seen = members(neon)
         problem = member_problem(new, folder)
     except SystemExit as e:
         problem = str(e)
     if problem:  # keep last week's count and try again on the next run
         print(f"::warning::Member counts were not updated: {problem}."); return
+    # the workflow fails its last step when this file exists, after publishing, so GitHub sends an email
+    names = new_names(seen)
+    if names:
+        with open(os.path.join(os.path.dirname(folder), "member_alert.txt"), "w") as f:
+            f.write("The member counts are published, but these location names are new to the map: "
+                    + "; ".join(f"{k}, {n} members" for k, n in names) + "\n")
     os.makedirs(folder, exist_ok=True)
     for f in member_files(folder):  # a count less than 6 days old is replaced, so the history stays weekly
         if (today - date.fromisoformat(f[:10])).days < 6: os.remove(os.path.join(folder, f))
@@ -351,7 +385,7 @@ def main():
     if a.probe: return probe(neon)
     if a.members_check:
         m, seen = members(neon)
-        json.dump({"members": m, "unplaced": seen}, open(a.members_check, "w")); return
+        json.dump({"members": m, "unplaced": seen, "newNames": new_names(seen)}, open(a.members_check, "w")); return
 
     rows = records(neon)
     print(f"Neon records in {OBJECT}: {len(rows)}")
