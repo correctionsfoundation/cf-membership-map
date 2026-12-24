@@ -606,7 +606,7 @@ function kpiBlock(a){
 // detail popups for bars: lines of [text, swatch class]; first line is the title
 const tipA=lines=>' data-tip="'+esc(JSON.stringify(lines))+'"';
 const pctOf=(a,b)=>b?Math.round(a/b*100)+'%':'0%';
-const memTip=(name,m,e,g)=>e?tipA([[name],[m>e?`${fmt(m)} members, ${fmt(e)} employees`:`${fmt(m)} members of ${fmt(e)} employees`,g],[`${pct(m/e)} are members`],[`${fmt(Math.max(0,e-m))} not yet members`]]):'';
+const memTip=(name,m,e,g)=>e?tipA([[name],[m>e?`${fmt(m)} members, ${fmt(e)} employees`:`${fmt(m)} member${m===1?'':'s'} of ${fmt(e)} employee${e===1?'':'s'}`,g],[`${pct(m/e)} are members`],[`${fmt(Math.max(0,e-m))} not yet members`]]):'';
 const rowHtml=(id,name,sub,m,e,attr='data-id',g='inst')=>`<div class="row" ${attr==="data-id"?'role="button" tabindex="0"':''} ${attr}="${esc(id)}"${memTip(name,m,e,g)}><span class="n">${esc(name)}</span><span class="v">${e?`${mOfE(m,e)} · <b>${pct(m/e)}</b>`:esc(sub)}</span><span class="bar"><i class="${g}" style="width:${e?Math.round(m/e*100):0}%"></i></span></div>`;
 const PRINTBTN=`<button class="printbtn" type="button" aria-label="Print now, or save as PDF"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 3h10v4H7zM5 8h14a2 2 0 0 1 2 2v6h-4v4H7v-4H3v-6a2 2 0 0 1 2-2zm4 7v3h6v-3zm8-4.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>Print now</button>`;
 // print sheet: built just before printing from whatever view is on screen
@@ -624,8 +624,8 @@ function buildPrint(){
     if(prev&&prev.matches('h3,.k')){head=prev.textContent.trim();prev.remove()}
     if(lead)lead.remove();const nx=l.nextElementSibling;if(nx&&nx.matches('.pbx'))nx.remove();l.remove();if(l.dataset.ph)head=l.dataset.ph;
     if(/^Bureaus/i.test(head))head='Employee assistance by bureau'+head.replace(/^Bureaus/i,'');
-    else if(!head)head=st.v==='co'?'Central Office departments by share of members':'Locations by share of members';
-    else if(/departments$/i.test(head))head+=' by share of members';
+    else if(!head)head=st.v==='co'?'Central Office departments by number of employees':'Locations by number of employees';
+    else if(/departments$/i.test(head))head+=' by number of employees';
     return {l,lead,head}});
   title&&title.remove();where&&where.remove();
   const map=document.getElementById('map').cloneNode(true);map.removeAttribute('height');map.setAttribute('class','pmap');
@@ -658,13 +658,13 @@ function drawPanel(){
       const rk=peers.indexOf(s);if(rk>=0&&peers.length>1&&s.g!=='co')h+=`<p class="chg">Ranks ${rk+1} of ${peers.length} ${s.type==='Community Corrections'?'circuits':'institutions'} in ${esc(s.region)} by share of members.</p>`;
       if(s.note&&!/approximate/i.test(s.note))h+=`<p class="note">${esc(s.note)}.</p>`;}
     if(!s.merged&&s.g!=='co')h+=eapSite(s);
-    if(s.g==='co'){h+=eapScopeCO();h+=`<h3 style="margin:8px 0 6px;font-size:17px">Central Office departments</h3><div class="list" tabindex="0" role="region" aria-label="Central Office departments">`+D.central.filter(c=>c.series[latest]).map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept','co')).join('')+'</div>';}
+    if(s.g==='co'){h+=eapScopeCO();h+=`<h3 style="margin:8px 0 6px;font-size:17px">Central Office departments</h3><div class="list" tabindex="0" role="region" aria-label="Central Office departments">`+D.central.filter(c=>c.series[latest]).map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.e-a.e||b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept','co')).join('')+'</div>';}
     p.innerHTML=h;document.getElementById('back').onclick=()=>select(null);
   }else{
     const list=counted().filter(s=>s.lat!=null||s.g==='x');const a=st.v==='all'?stateSum():sum(list);
     let h=`<div class="ptop"><span></span>${PRINTBTN}</div><h2>${esc(scopeName())}</h2><p class="where">${st.v==='co'?'All Central Office departments, Tallahassee':`${list.filter(s=>!s.merged&&s.emp).length} locations with staff · as of ${fdate(latest)}`}</p>`+kpiBlock(a)+(st.v==='co'?eapScopeCO():eapScope());
-    if(st.v==='co'){h+=`<div class="list" tabindex="0" role="region" aria-label="Central Office departments">`+D.central.filter(c=>c.series[latest]).map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept','co')).join('')+'</div>';}
-    else{const off=s=>/office/i.test(s.type)?1:0;const rows=list.filter(s=>s.emp&&s.lat!=null).sort((a,b)=>off(a)-off(b)||b.rate-a.rate||b.emp-a.emp);h+=`<p class="chg">Institutions and circuits ranked by share of members, then offices. Select one for details.</p><div class="list">`+rows.map(s=>rowHtml(s.id,s.name,'',s.mem,s.emp,'data-id',s.g)).join('')+'</div>';}
+    if(st.v==='co'){h+=`<div class="list" tabindex="0" role="region" aria-label="Central Office departments">`+D.central.filter(c=>c.series[latest]).map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.e-a.e||b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept','co')).join('')+'</div>';}
+    else{const off=s=>/office/i.test(s.type)?1:0;const rows=list.filter(s=>s.emp&&s.lat!=null).sort((a,b)=>off(a)-off(b)||b.emp-a.emp||b.rate-a.rate);h+=`<p class="chg">Institutions and circuits listed from most to fewest employees, then offices. Ties are ordered by share of members. Select one for details.</p><div class="list">`+rows.map(s=>rowHtml(s.id,s.name,'',s.mem,s.emp,'data-id',s.g)).join('')+'</div>';}
     p.innerHTML=h;
   }
   p.querySelector('.printbtn').onclick=()=>window.print();
