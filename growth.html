@@ -121,6 +121,8 @@ header :focus-visible{outline-color:#fdc719}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:18px 0 40px;color:var(--muted);font-size:14px}
 footer p{max-width:80ch}
 footer a{color:inherit}
+.prepby{display:none}
+@media print{.prepby{display:block;margin:4px 0 0;font-size:9.5pt;color:#0d1736}}
 
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1533;--ink:#f4f1e6;--muted:#a9b0cc;--plane2:#121d42;--line:#2c3a6b;--county:#22305f;--btn:#fdc719;--btn-ink:#0b1533;--ginst:#9fb4ff;--gcc:#ffb37a;--gco:#7fe0cc;--ld1:#33437a;--ld2:#fdc719}}
 :root[data-theme=dark]{--bg:#0b1533;--ink:#f4f1e6;--muted:#a9b0cc;--plane2:#121d42;--line:#2c3a6b;--county:#22305f;--btn:#fdc719;--btn-ink:#0b1533;--ginst:#9fb4ff;--gcc:#ffb37a;--gco:#7fe0cc;--ld1:#33437a;--ld2:#fdc719}
@@ -133,6 +135,7 @@ footer a{color:inherit}
     <p class="org">Corrections Foundation · Employee Assistance</p>
     <h1 id="h1">How employee assistance has grown</h1>
     <p class="sub" id="sub"></p>
+    <div class="prepby">Prepared by Chris Akins | Executive Director | chris@correctionsfoundation.org | 850-717-3715<br>Date prepared: <span id="prepdate"></span></div>
     <div class="links"><a href="./" id="backmap"><span aria-hidden="true">←&nbsp;</span>Back to the membership map</a><a href="membership.html">Membership over time</a><a href="recent.html">Last 30 days</a><a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a></div>
   </div></div>
   <div class="kpis" id="kpis"></div>
@@ -424,5 +427,6 @@ let rw; addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(()=>{drawT
 drawMap();
 if(window.parent!==window){const post=()=>window.parent.postMessage({cfDashHeight:document.documentElement.scrollHeight},'*');new ResizeObserver(post).observe(document.body);addEventListener('load',post);}
 </script>
+<script>addEventListener('beforeprint',()=>{const d=new Date();document.getElementById('prepdate').textContent=d.toLocaleString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'America/New_York'})+', at '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' Eastern'})</script>
 </body>
 </html>
