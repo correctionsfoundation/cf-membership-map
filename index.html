@@ -7,7 +7,7 @@
 <meta name="claude:search" content="An interactive map and dashboard of Corrections Foundation membership across Florida Department of Corrections institutions, Community Corrections circuit offices, and Central Office. Visitors pick statewide, a region, an institution, or a circuit to see members, employees, and the share who are members. Clean white page with a Florida county map, sized dots, and bar lists; similar to a membership scorecard or coverage map.">
 <meta name="description" content="Interactive map of Corrections Foundation membership and employee assistance at every Florida Department of Corrections institution, Community Corrections circuit, and Central Office. See members, share of staff, and assistance paid by region and location.">
 <link rel="canonical" href="https://map.correctionsfoundation.org/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Corrections Foundation Membership and Employee Assistance Map","url":"https://map.correctionsfoundation.org/","description":"Interactive map of Corrections Foundation membership and employee assistance across Florida Department of Corrections institutions, Community Corrections circuits, and Central Office.","publisher":{"@type":"Organization","name":"Corrections Foundation","url":"https://www.correctionsfoundation.org/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"NGO","@id":"https://www.correctionsfoundation.org/#organization","name":"Corrections Foundation","legalName":"Corrections Foundation, Inc.","url":"https://www.correctionsfoundation.org/","foundingDate":"1996","taxID":"59-3440417","nonprofitStatus":"Nonprofit501c3","areaServed":{"@type":"State","name":"Florida","containedInPlace":{"@type":"Country","name":"United States"}},"logo":{"@type":"ImageObject","url":"https://map.correctionsfoundation.org/logo.png","width":180,"height":180}},{"@type":"WebSite","@id":"https://map.correctionsfoundation.org/#website","url":"https://map.correctionsfoundation.org/","name":"Corrections Foundation Membership and Employee Assistance Map","publisher":{"@id":"https://www.correctionsfoundation.org/#organization"},"inLanguage":"en-US"},{"@type":"WebPage","@id":"https://map.correctionsfoundation.org/#webpage","url":"https://map.correctionsfoundation.org/","name":"Corrections Foundation Membership and Employee Assistance Map","description":"Interactive map of Corrections Foundation membership and employee assistance across Florida Department of Corrections institutions, Community Corrections circuits, and Central Office.","inLanguage":"en-US","isPartOf":{"@id":"https://map.correctionsfoundation.org/#website"},"publisher":{"@id":"https://www.correctionsfoundation.org/#organization"},"dateModified":"2026-12-23","primaryImageOfPage":{"@type":"ImageObject","url":"https://map.correctionsfoundation.org/og-image.png","width":1200,"height":630},"mainEntity":[{"@id":"https://map.correctionsfoundation.org/membership.html#dataset"},{"@id":"https://map.correctionsfoundation.org/growth.html#dataset"}]},{"@type":"Dataset","@id":"https://map.correctionsfoundation.org/membership.html#dataset","name":"Corrections Foundation membership by Florida Department of Corrections location","description":"Number of Corrections Foundation members and Florida Department of Corrections employees at each count, for every institution, Community Corrections circuit, region, and Central Office. Totals only; no names are published.","url":"https://map.correctionsfoundation.org/membership.html","temporalCoverage":"2026-01-12/2026-12-23","dateModified":"2026-12-23","variableMeasured":[{"@type":"PropertyValue","name":"Foundation members","unitText":"people"},{"@type":"PropertyValue","name":"Employees","unitText":"people"},{"@type":"PropertyValue","name":"Share of employees who are members","unitText":"percent"}],"creator":{"@id":"https://www.correctionsfoundation.org/#organization"},"publisher":{"@id":"https://www.correctionsfoundation.org/#organization"},"spatialCoverage":{"@type":"State","name":"Florida","containedInPlace":{"@type":"Country","name":"United States"}},"isAccessibleForFree":true,"inLanguage":"en-US"},{"@type":"Dataset","@id":"https://map.correctionsfoundation.org/growth.html#dataset","name":"Corrections Foundation employee assistance by Florida Department of Corrections location","description":"Number and dollar total of employee assistance and disaster relief payments made by the Corrections Foundation, by institution, Community Corrections circuit, region, and Central Office. Totals only; no names or reasons are published.","url":"https://map.correctionsfoundation.org/growth.html","temporalCoverage":"1999-07-06/2026-12-17","dateModified":"2026-12-17","variableMeasured":[{"@type":"PropertyValue","name":"Assists","unitText":"payments"},{"@type":"PropertyValue","name":"Assistance paid","unitText":"US dollars"}],"creator":{"@id":"https://www.correctionsfoundation.org/#organization"},"publisher":{"@id":"https://www.correctionsfoundation.org/#organization"},"spatialCoverage":{"@type":"State","name":"Florida","containedInPlace":{"@type":"Country","name":"United States"}},"isAccessibleForFree":true,"inLanguage":"en-US"}]}</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Corrections Foundation">
 <meta property="og:url" content="https://map.correctionsfoundation.org/">
@@ -57,7 +57,7 @@ h1{font-size:clamp(28px,4.2vw,46px);line-height:1.05;font-weight:800;margin:0;le
 .seg button:disabled{opacity:.35;cursor:default}
 button:focus-visible,input:focus-visible,.row:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
 .find{flex:1 1 220px;max-width:340px;position:relative}
-.find input{width:100%;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.find input{width:100%;font:inherit;font-size:16px;min-height:44px;padding:0 12px;border:1px solid var(--muted);border-radius:6px;background:var(--bg);color:var(--ink)}
 main.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;padding-top:22px;padding-bottom:10px}
 @media(max-width:860px){main.wrap{grid-template-columns:minmax(0,1fr)}}
 .mapbox{position:relative;background:var(--plane2);border-radius:8px}
@@ -66,6 +66,7 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:
 #map .rlabel.on{fill:var(--ink)}
 #map .rlabel{font-size:13px;font-weight:800;fill:var(--muted);paint-order:stroke;stroke:var(--plane2);stroke-width:3px;pointer-events:none}
 #map .dot{stroke:var(--bg);stroke-width:1.5;cursor:pointer}
+#map .dot.pale{stroke:var(--gd);stroke-width:1.2}#map .dot.inst{--gd:var(--ginst)}#map .dot.cc{--gd:var(--gcc)}#map .dot.co{--gd:var(--gco)}
 #map .dot.dim{opacity:.18}
 #map .dot.merged{fill:var(--bg)!important;stroke:var(--muted);stroke-width:1.2}
 #map .sel{fill:none;stroke:var(--accent);stroke-width:4;pointer-events:none}
@@ -75,7 +76,7 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:
 .bar i.inst{background:var(--ginst)}.bar i.cc{background:var(--gcc)}.bar i.co{background:var(--gco)}
 .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:baseline}.sw.inst{background:var(--ginst)}.sw.cc{background:var(--gcc)}.sw.co{background:var(--gco);border-radius:2px}
 .cmph .sw{width:12px;height:12px}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:14px;line-height:1.35;max-width:300px;opacity:0;transition:opacity .1s}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:14px;line-height:1.35;max-width:min(300px,calc(100% - 8px));z-index:10;opacity:0;transition:opacity .1s}
 .tip b{display:block}
 .btip{position:fixed;z-index:60;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.4;max-width:min(320px,calc(100vw - 16px));box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .btip b{display:block;font-size:15px;margin-bottom:2px}
@@ -194,13 +195,13 @@ th.num button{justify-content:flex-end;width:100%}
 th[aria-sort] button{color:var(--ink);font-weight:800}
 th button i{font-style:normal;font-size:11px;opacity:.45}th[aria-sort] button i{opacity:1}
 .msort{display:none;gap:10px;align-items:center;margin-bottom:10px}
-.msort select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.msort select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--muted);border-radius:6px;background:var(--bg);color:var(--ink)}
 @media(max-width:600px){.msort{display:flex}}
 #findlist{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:20;margin:0;padding:4px 0;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.18);max-height:min(60vh,380px);overflow:auto}
 #findlist li{padding:8px 12px;cursor:pointer;line-height:1.3}
 #findlist li small{display:block;color:var(--muted);font-size:13px}
 #findlist li.grp{cursor:default;font-size:12px;font-weight:800;color:var(--muted);padding:10px 12px 4px}
-#findlist li[aria-selected=true],#findlist li.opt:hover{background:var(--plane2)}
+#findlist li[aria-selected=true],#findlist li.opt:hover{background:var(--plane2)}#findlist li[aria-selected=true]{box-shadow:inset 4px 0 0 var(--btn)}
 #findlist li.none{color:var(--muted);cursor:default}
 .zbtns{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:6px}
 .zbtns button{font:inherit;font-size:20px;font-weight:700;min-width:44px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -234,7 +235,7 @@ header .kpi .fy{display:block;color:var(--gold);font-size:14px;margin-top:2px}he
 .sw2.navy{background:var(--ginst)}
 .months{display:grid;gap:4px;align-items:end;height:220px;padding-top:4px}
 .mcol{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;min-width:0;cursor:default;outline-offset:2px}
-.mcol .mv{font-size:12px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;min-height:16px}
+.mcol .mv{font-size:12px;color:var(--muted);text-align:center;white-space:nowrap;min-height:16px}
 .mstack{display:flex;flex-direction:column;gap:1px;border-radius:3px 3px 0 0;overflow:hidden;min-height:0}
 .mstack i{display:block;min-height:0}.mstack i.reg{background:var(--ginst)}.mstack i.dr{background:var(--drc)}
 .mcol .ml{font-size:12px;color:var(--muted);text-align:center;border-top:1px solid var(--line);padding-top:4px;min-height:34px;line-height:1.25}
@@ -380,6 +381,7 @@ footer p{max-width:80ch}
 {
 const {data:D,geo:G}=JSON.parse(document.getElementById('dash-data').textContent);
 const dates=D.dates, latest=dates[dates.length-1], prev=dates.length>1?dates[dates.length-2]:null;
+const assists=v=>fmt(v)+(v===1?' assist':' assists');
 const fmt=d3.format(','), pct=v=>v==null||isNaN(v)?'–':Math.round(Math.min(1,v)*100)+'%';
 const fdate=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -434,6 +436,7 @@ function fitTo(){
   }else proj.fitExtent([[10,10],[W-10,H-10]],G);
   path=d3.geoPath(proj);
 }
+const paleBelow=(lo+1)/2; // lighter dots get a dark outline so they stand out from the map (WCAG 1.4.11)
 const mapSites=()=>sites.filter(s=>s.lat!=null&&(st.v==='all'||s.g===st.v||(st.v==='co'&&false)));
 let zt=d3.zoomIdentity,zkey='',applyZ=()=>{};
 const zoom=d3.zoom().scaleExtent([1,14])
@@ -460,13 +463,14 @@ function drawMap(){
   const isOffice=s=>/office/i.test(s.type)||s.g==='co';
   const R=s=>(s.g==='co'?11:rad(Math.max(s.emp,1)))*Math.pow(zt.k,.35);
   const el=g.selectAll('.dot').data(ms).join(s=>s.append(d=>document.createElementNS('http://www.w3.org/2000/svg',isOffice(d)?'rect':'circle')))
-    .attr('class',s=>'dot'+(s.merged||!s.emp?' merged':'')+(st.r&&s.region!==st.r&&st.v!=='co'?' dim':''))
+    .attr('class',s=>'dot '+s.g+(s.rate!=null&&s.rate<paleBelow?' pale':'')+(s.merged||!s.emp?' merged':'')+(st.r&&s.region!==st.r&&st.v!=='co'?' dim':''))
     .attr('fill',s=>s.rate==null?'var(--bg)':c(s.g,s.rate)).attr('aria-hidden','true');
-  el.on('pointerenter pointermove',(e,s)=>showTip(e,s)).on('pointerleave',()=>tip.style.opacity=0)
+  el.on('pointerenter',(e,s)=>showTip(e,s)).on('pointerleave',()=>hideTip())
     .on('click',(e,s)=>select(s.id)).on('keydown',(e,s)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(s.id)}});
   const ss=st.s&&byId.get(st.s);let s1=null,s2=null;
   if(ss&&ss.lat!=null&&ss.p){s1=g.append('circle').attr('class','sel');s2=g.append('circle').attr('class','sel2')}
   applyZ=()=>{
+    hideTip(true);
     cg.attr('transform',zt);
     const X=p=>zt.applyX(p[0]),Y=p=>zt.applyY(p[1]);
     el.each(function(s){const r=R(s),x=X(s.p),y=Y(s.p),d=d3.select(this);if(this.tagName==='circle')d.attr('cx',x).attr('cy',y).attr('r',r);else{const q=r*.9;d.attr('x',x-q).attr('y',y-q).attr('width',2*q).attr('height',2*q).attr('rx',2)}});
@@ -482,14 +486,19 @@ document.querySelectorAll('#pan button').forEach(b=>b.onclick=()=>{const [x,y]=b
 const setCtl=()=>{const c=document.querySelector('.controls');document.documentElement.style.setProperty('--ctlh',c.offsetHeight+'px');document.documentElement.style.scrollPaddingTop=(getComputedStyle(c).position==='sticky'?c.offsetHeight+12:0)+'px'};setCtl();addEventListener('resize',setCtl);
 document.getElementById('zreset').onclick=()=>svg.transition().duration(RMd()).call(zoom.transform,d3.zoomIdentity);
 function tipEap(s){if(!D.eap||s.merged)return '';
-  const line=(lab,src)=>{const e=src.sites[s.id];if(!e)return `<br>${lab}: none recorded`;if(e.small)return `<br>${lab}: fewer than ${D.eap.min} assists`;return `<br>${lab}: $${fmt(Math.round(e.ea[1]+e.dr[1]))} · ${fmt(e.ea[0]+e.dr[0])} assists`};
+  const line=(lab,src)=>{const e=src.sites[s.id];if(!e)return `<br>${lab}: none recorded`;if(e.small)return `<br>${lab}: fewer than ${D.eap.min} assists`;return `<br>${lab}: $${fmt(Math.round(e.ea[1]+e.dr[1]))} · ${assists(e.ea[0]+e.dr[0])}`};
   return (D.eap.fy?line(`Assistance ${D.eap.fy.label}`,D.eap.fy):'')+line('Assistance since '+(([y,m])=>new Date(y,m-1,1).toLocaleDateString('en-US',{month:'short',year:'numeric'}))(D.eap.from.split('-').map(Number)),D.eap)}
 function showTip(e,s){
   const b=box.getBoundingClientRect();
   tip.innerHTML=`<b>${esc(s.name)}</b>`+(s.closed?'Closed · no current staff':s.merged?'Staff counted with the region office':s.emp?`${mOfE(s.mem,s.emp)} employees · ${pct(s.rate)}`:'No staff in this export')+tipEap(s);
-  const x=e.clientX-b.left,y=e.clientY-b.top;tip.style.opacity=1;
-  const tw=tip.offsetWidth,th=tip.offsetHeight;tip.style.left=Math.max(4,Math.min(b.width-tw-4,x+12))+'px';tip.style.top=Math.max(4,y-th-12)+'px';
+  // the card sits beside its dot, above the map buttons; the pointer can move onto it (WCAG 1.4.13)
+  clearTimeout(tipT);const r=e.currentTarget.getBoundingClientRect(),tw=tip.offsetWidth,th=tip.offsetHeight,y=r.top-b.top-th-6;
+  tip.style.left=Math.max(4,Math.min(b.width-tw-4,r.left+r.width/2-b.left-tw/2))+'px';tip.style.top=(y<4?r.bottom-b.top+6:y)+'px';
+  tip.style.opacity=1;tip.style.pointerEvents='auto';
 }
+var tipT;
+function hideTip(now){clearTimeout(tipT);const go=()=>{tip.style.opacity=0;tip.style.pointerEvents='none'};if(now===true)go();else tipT=setTimeout(go,250)}
+tip.addEventListener('pointerenter',()=>clearTimeout(tipT));tip.addEventListener('pointerleave',()=>hideTip());
 
 // panel
 const E=D.eap||null,F=E&&E.fy?E.fy:null,P=F&&F.prior?F.prior:null,money=v=>'$'+fmt(Math.round(v));
@@ -502,14 +511,14 @@ const eapPeriod=()=>E?per(E):'';
 const monthYear=(d,len='long')=>{const [y,m]=d.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('en-US',{month:len,year:'numeric'})};
 let eapMode=F?'fy':'all';
 const SRC=()=>eapMode==='fy'&&F?F:E;
-const eapLine=e=>`<p><b>${fmt(tn(e))} assists · ${money(tt(e))}</b></p><p class="m">Employee assistance: ${fmt(e.ea[0])} (${money(e.ea[1])}) · Disaster relief: ${fmt(e.dr[0])} (${money(e.dr[1])})</p>`;
+const eapLine=e=>`<p><b>${assists(tn(e))} · ${money(tt(e))}</b></p><p class="m">Employee assistance: ${fmt(e.ea[0])} (${money(e.ea[1])}) · Disaster relief: ${fmt(e.dr[0])} (${money(e.dr[1])})</p>`;
 const smallTxt=s=>`<p class="m">Fewer than ${E.min} assists. To protect privacy, they are counted only in the ${esc(s.g==='co'?'Central Office':s.region)} total.</p>`;
 function cmpPrior(cur,prev){
   if(!P)return '';
   if(!prev)return `<p class="m">Same period last year (${P.label}): none recorded.</p>`;
   if(prev.small)return `<p class="m">Same period last year (${P.label}): fewer than ${E.min} assists.</p>`;
   let d='';if(cur&&!cur.small){const x=tt(cur)-tt(prev);d=x===0?' (no change)':` (${x>0?'up':'down'} ${money(Math.abs(x))})`}
-  return `<p class="m">Same period last year (${P.label}): ${money(tt(prev))} · ${fmt(tn(prev))} assists${d}.</p>`;
+  return `<p class="m">Same period last year (${P.label}): ${money(tt(prev))} · ${assists(tn(prev))}${d}.</p>`;
 }
 const RM=matchMedia('(prefers-reduced-motion: reduce)'),SB=()=>RM.matches?'auto':'smooth';
 function goPanel(){document.getElementById('mapbox').scrollIntoView({behavior:SB(),block:'start'});const h=document.querySelector('#panel h2');if(h)h.focus({preventScroll:true})}
@@ -545,7 +554,7 @@ function drawHeaderEap(){
   const fyAll=F?esum([...F.regions,F.unknown]):null;
   const items=[['Statewide assistance',all,fyAll],...[['inst','Institutions'],['cc','Community Corrections'],['co','Central Office']].map(([g,l])=>[l,gs(E,g),F?gs(F,g):null])];
   const k2=document.getElementById('kpis2');k2.hidden=false;
-  k2.innerHTML=`<div class="cap">Employee assistance since ${monthYear(E.from)} <a class="growlink" href="growth.html">See how it has grown<span aria-hidden="true">&nbsp;→</span></a><a class="growlink" href="recent.html">Last 30 days<span aria-hidden="true">&nbsp;→</span></a></div>`+items.map(([l,a,f])=>`<div class="kpi"><b>${money(tt(a))}</b><span>${l} · ${fmt(tn(a))} assists</span>${f?`<span class="fy">${F.label}: <b>${money(tt(f))}</b> · ${fmt(tn(f))} assists</span>`:''}</div>`).join('');
+  k2.innerHTML=`<div class="cap">Employee assistance since ${monthYear(E.from)} <a class="growlink" href="growth.html">See how it has grown<span aria-hidden="true">&nbsp;→</span></a><a class="growlink" href="recent.html">Last 30 days<span aria-hidden="true">&nbsp;→</span></a></div>`+items.map(([l,a,f])=>`<div class="kpi"><b>${money(tt(a))}</b><span>${l} · ${assists(tn(a))}</span>${f?`<span class="fy">${F.label}: <b>${money(tt(f))}</b> · ${assists(tn(f))}</span>`:''}</div>`).join('');
 }
 function drawEap(){
   if(!E)return;document.getElementById('eap').hidden=false;drawHeaderEap();
@@ -556,11 +565,11 @@ function drawEap(){
   const all=esum([...src.regions,src.unknown]),n=tn(all),amt=tt(all);
   document.getElementById('eaphead').textContent=fyMode?`${money(amt)} in employee assistance so far in ${F.label}`:`${money(amt)} in employee assistance since ${monthYear(E.from)}`;
   document.getElementById('eaplead').textContent=`The Foundation made ${fmt(n)} payments to Department employees from ${per(src)}, for hardship and for disaster relief.`+(fyMode?' The fiscal year runs July 1 to June 30.':'');
-  let kp=[[money(amt),`Total paid · ${fmt(n)} assists`],[money(all.ea[1]),`Employee assistance · ${fmt(all.ea[0])} assists`],[money(all.dr[1]),`Disaster relief · ${fmt(all.dr[0])} assists`]];
+  let kp=[[money(amt),`Total paid · ${assists(n)}`],[money(all.ea[1]),`Employee assistance · ${assists(all.ea[0])}`],[money(all.dr[1]),`Disaster relief · ${assists(all.dr[0])}`]];
   if(fyMode&&P){const pa=esum([...P.regions,P.unknown]);kp.push([money(tt(pa)),`Same period in ${P.label}`])}
   document.getElementById('eapk').innerHTML=kp.map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
   const max=d3.max(src.regions,r=>tt(r))||1;
-  const row=(r,label)=>`<div class="row" role="button" tabindex="0" data-k="${r.g}|${esc(r.region)}"${tipA([[(r.g==='co'?'Central Office':GL[r.g]+', '+label)],[`Total: ${money(tt(r))} · ${fmt(tn(r))} assists`],[`Employee assistance: ${money(r.ea[1])} (${pctOf(r.ea[1],tt(r))}) · ${fmt(r.ea[0])} assists`,r.g],[`Disaster relief: ${money(r.dr[1])} (${pctOf(r.dr[1],tt(r))}) · ${fmt(r.dr[0])} assists`,'dr']])}><span class="n">${esc(label)}</span><span class="sbar" style="width:${Math.max(1,tt(r)/max*100)}%"><i class="${r.g}" style="flex:${r.ea[1]}"></i><i class="dr" style="flex:${r.dr[1]}"></i></span><span class="v">${fmt(tn(r))} assists · <b>${money(tt(r))}</b><span class="sr">: employee assistance ${money(r.ea[1])}, disaster relief ${money(r.dr[1])}</span></span></div>`;
+  const row=(r,label)=>`<div class="row" role="button" tabindex="0" data-k="${r.g}|${esc(r.region)}"${tipA([[(r.g==='co'?'Central Office':GL[r.g]+', '+label)],[`Total: ${money(tt(r))} · ${assists(tn(r))}`],[`Employee assistance: ${money(r.ea[1])} (${pctOf(r.ea[1],tt(r))}) · ${assists(r.ea[0])}`,r.g],[`Disaster relief: ${money(r.dr[1])} (${pctOf(r.dr[1],tt(r))}) · ${assists(r.dr[0])}`,'dr']])}><span class="n">${esc(label)}</span><span class="sbar" style="width:${Math.max(1,tt(r)/max*100)}%"><i class="${r.g}" style="flex:${r.ea[1]}"></i><i class="dr" style="flex:${r.dr[1]}"></i></span><span class="v">${assists(tn(r))} · <b>${money(tt(r))}</b><span class="sr">: employee assistance ${money(r.ea[1])}, disaster relief ${money(r.dr[1])}</span></span></div>`;
   const order={'Region I':1,'Region II':2,'Region III':3,'Region IV':4};
   let h='';
   for(const [g,lab] of [['inst','Institutions'],['cc','Community Corrections'],['co','Central Office']]){
@@ -590,7 +599,7 @@ function drawMonths(fyMode){
   document.getElementById('eapmhead').textContent=fyMode?`Month by month, ${F.label}`:'Year by year, all time (fiscal years, July to June)';
   el.classList.toggle('years',!fyMode);
   el.innerHTML=rows.map(r=>{const t=tt(r);
-    return `<div class="mcol${r.future?' fut':''}" role="img" aria-label="${r.name}: ${r.future?'not yet':`${money(t)}, ${fmt(tn(r))} assists, employee assistance ${money(r.ea[1])}, disaster relief ${money(r.dr[1])}`}"${tipA(r.future?[[r.name],['Not yet']]:[[r.name],[`Total: ${money(t)} · ${fmt(tn(r))} assists`],[`Employee assistance: ${money(r.ea[1])} · ${fmt(r.ea[0])} assists`,'inst'],[`Disaster relief: ${money(r.dr[1])} · ${fmt(r.dr[0])} assists`,'dr']])}><span class="mv">${t?kfmt(t):''}</span><span class="mstack" style="height:${t/max*100}%"><i class="dr" style="flex:${r.dr[1]}"></i><i class="reg" style="flex:${r.ea[1]}"></i></span><span class="ml">${r.lab}</span></div>`}).join('');
+    return `<div class="mcol${r.future?' fut':''}" role="img" aria-label="${r.name}: ${r.future?'not yet':`${money(t)}, ${assists(tn(r))}, employee assistance ${money(r.ea[1])}, disaster relief ${money(r.dr[1])}`}"${tipA(r.future?[[r.name],['Not yet']]:[[r.name],[`Total: ${money(t)} · ${assists(tn(r))}`],[`Employee assistance: ${money(r.ea[1])} · ${assists(r.ea[0])}`,'inst'],[`Disaster relief: ${money(r.dr[1])} · ${assists(r.dr[0])}`,'dr']])}><span class="mv">${t?kfmt(t):''}</span><span class="mstack" style="height:${t/max*100}%"><i class="dr" style="flex:${r.dr[1]}"></i><i class="reg" style="flex:${r.ea[1]}"></i></span><span class="ml">${r.lab}</span></div>`}).join('');
   el.style.gridTemplateColumns=`repeat(${rows.length},minmax(0,1fr))`;
 }
 function kpiBlock(a){
@@ -600,7 +609,7 @@ function kpiBlock(a){
 // detail popups for bars: lines of [text, swatch class]; first line is the title
 const tipA=lines=>' data-tip="'+esc(JSON.stringify(lines))+'"';
 const pctOf=(a,b)=>b?Math.round(a/b*100)+'%':'0%';
-const memTip=(name,m,e,g)=>e?tipA([[name],[m>e?`${fmt(m)} members, ${fmt(e)} employees`:`${fmt(m)} members of ${fmt(e)} employees`,g],[`${pct(m/e)} are members`],[`${fmt(Math.max(0,e-m))} not yet members`]]):'';
+const memTip=(name,m,e,g)=>e?tipA([[name],[m>e?`${fmt(m)} members, ${fmt(e)} employees`:`${fmt(m)} member${m===1?'':'s'} of ${fmt(e)} employee${e===1?'':'s'}`,g],[`${pct(m/e)} are members`],[`${fmt(Math.max(0,e-m))} not yet members`]]):'';
 const rowHtml=(id,name,sub,m,e,attr='data-id',g='inst')=>`<div class="row" ${attr==="data-id"?'role="button" tabindex="0"':''} ${attr}="${esc(id)}"${memTip(name,m,e,g)}><span class="n">${esc(name)}</span><span class="v">${e?`${mOfE(m,e)} · <b>${pct(m/e)}</b>`:esc(sub)}</span><span class="bar"><i class="${g}" style="width:${e?Math.round(m/e*100):0}%"></i></span></div>`;
 const PRINTBTN=`<button class="printbtn" type="button" aria-label="Print now, or save as PDF"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M7 3h10v4H7zM5 8h14a2 2 0 0 1 2 2v6h-4v4H7v-4H3v-6a2 2 0 0 1 2-2zm4 7v3h6v-3zm8-4.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>Print now</button>`;
 // print sheet: built just before printing from whatever view is on screen
@@ -618,8 +627,8 @@ function buildPrint(){
     if(prev&&prev.matches('h3,.k')){head=prev.textContent.trim();prev.remove()}
     if(lead)lead.remove();const nx=l.nextElementSibling;if(nx&&nx.matches('.pbx'))nx.remove();l.remove();if(l.dataset.ph)head=l.dataset.ph;
     if(/^Bureaus/i.test(head))head='Employee assistance by bureau'+head.replace(/^Bureaus/i,'');
-    else if(!head)head=st.v==='co'?'Central Office departments by share of members':'Locations by share of members';
-    else if(/departments$/i.test(head))head+=' by share of members';
+    else if(!head)head=st.v==='co'?'Central Office departments by number of employees':'Locations by number of employees';
+    else if(/departments$/i.test(head))head+=' by number of employees';
     return {l,lead,head}});
   title&&title.remove();where&&where.remove();
   const map=document.getElementById('map').cloneNode(true);map.removeAttribute('height');map.setAttribute('class','pmap');
@@ -652,13 +661,13 @@ function drawPanel(){
       const rk=peers.indexOf(s);if(rk>=0&&peers.length>1&&s.g!=='co')h+=`<p class="chg">Ranks ${rk+1} of ${peers.length} ${s.type==='Community Corrections'?'circuits':'institutions'} in ${esc(s.region)} by share of members.</p>`;
       if(s.note&&!/approximate/i.test(s.note))h+=`<p class="note">${esc(s.note)}.</p>`;}
     if(!s.merged&&s.g!=='co')h+=eapSite(s);
-    if(s.g==='co'){h+=eapScopeCO();h+=`<h3 style="margin:8px 0 6px;font-size:17px">Central Office departments</h3><div class="list" tabindex="0" role="region" aria-label="Central Office departments">`+D.central.filter(c=>c.series[latest]).map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept','co')).join('')+'</div>';}
+    if(s.g==='co'){h+=eapScopeCO();h+=`<h3 style="margin:8px 0 6px;font-size:17px">Central Office departments</h3><div class="list" tabindex="0" role="region" aria-label="Central Office departments">`+D.central.filter(c=>c.series[latest]).map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.e-a.e||b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept','co')).join('')+'</div>';}
     p.innerHTML=h;document.getElementById('back').onclick=()=>select(null);
   }else{
     const list=counted().filter(s=>s.lat!=null||s.g==='x');const a=st.v==='all'?stateSum():sum(list);
     let h=`<div class="ptop"><span></span>${PRINTBTN}</div><h2>${esc(scopeName())}</h2><p class="where">${st.v==='co'?'All Central Office departments, Tallahassee':`${list.filter(s=>!s.merged&&s.emp).length} locations with staff · as of ${fdate(latest)}`}</p>`+kpiBlock(a)+(st.v==='co'?eapScopeCO():eapScope());
-    if(st.v==='co'){h+=`<div class="list" tabindex="0" role="region" aria-label="Central Office departments">`+D.central.filter(c=>c.series[latest]).map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept','co')).join('')+'</div>';}
-    else{const off=s=>/office/i.test(s.type)?1:0;const rows=list.filter(s=>s.emp&&s.lat!=null).sort((a,b)=>off(a)-off(b)||b.rate-a.rate||b.emp-a.emp);h+=`<p class="chg">Institutions and circuits ranked by share of members, then offices. Select one for details.</p><div class="list">`+rows.map(s=>rowHtml(s.id,s.name,'',s.mem,s.emp,'data-id',s.g)).join('')+'</div>';}
+    if(st.v==='co'){h+=`<div class="list" tabindex="0" role="region" aria-label="Central Office departments">`+D.central.filter(c=>c.series[latest]).map(c=>{const v=c.series[latest]||[0,0];return {n:c.name,e:v[0],m:v[1]}}).sort((a,b)=>b.e-a.e||b.m/b.e-a.m/a.e).map(c=>rowHtml(c.n,c.n,'',c.m,c.e,'data-dept','co')).join('')+'</div>';}
+    else{const off=s=>/office/i.test(s.type)?1:0;const rows=list.filter(s=>s.emp&&s.lat!=null).sort((a,b)=>off(a)-off(b)||b.emp-a.emp||b.rate-a.rate);h+=`<p class="chg">Institutions and circuits listed from most to fewest employees, then offices. Ties are ordered by share of members. Select one for details.</p><div class="list">`+rows.map(s=>rowHtml(s.id,s.name,'',s.mem,s.emp,'data-id',s.g)).join('')+'</div>';}
     p.innerHTML=h;
   }
   p.querySelector('.printbtn').onclick=()=>window.print();
@@ -754,7 +763,7 @@ find.addEventListener('input',()=>{hi=-1;openList()});
 find.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();move(1)}else if(e.key==='ArrowUp'){e.preventDefault();move(-1)}else if(e.key==='Enter'){e.preventDefault();pick(hi>=0?hi:0)}else if(e.key==='Escape'){closeList()}});
 fl.addEventListener('pointerdown',e=>{const li=e.target.closest('.opt');if(li){e.preventDefault();pick(+li.dataset.i)}});
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.find'))closeList()});
-document.addEventListener('keydown',e=>{if(e.key===' '&&e.target.matches('[role=button]:not(button)')){e.preventDefault();e.target.click()}if(e.key==='Escape')tip.style.opacity=0});
+document.addEventListener('keydown',e=>{if(e.key===' '&&e.target.matches('[role=button]:not(button)')){e.preventDefault();e.target.click()}if(e.key==='Escape')hideTip(true)});
 addEventListener('hashchange',()=>{fromHash();render()});
 document.addEventListener('click',e=>{if(e.target.closest('.eaplink')){const sec=document.getElementById('eap');sec.scrollIntoView({behavior:SB(),block:'start'});const h=document.getElementById('eaphead');h.tabIndex=-1;h.focus({preventScroll:true})}});
 
