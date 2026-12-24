@@ -138,6 +138,8 @@ footer a{color:inherit}
 #bars rect.eap{fill:var(--eap)}#bars rect.dr{fill:var(--dr)}
 .blegend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:var(--muted);margin:0 0 8px}
 @media(min-width:861px){.mapbox{top:12px}#map{max-height:calc(100vh - 110px)}}
+.prepby{display:none}
+@media print{.prepby{display:block;margin:4px 0 0;font-size:9.5pt;color:#0d1736}}
 </style>
 </head>
 <body>
@@ -147,6 +149,7 @@ footer a{color:inherit}
     <p class="org">Corrections Foundation · Employee Assistance</p>
     <h1>Employee assistance in the last 30 days</h1>
     <p class="sub" id="sub"></p>
+    <div class="prepby">Prepared by Chris Akins | Executive Director | chris@correctionsfoundation.org | 850-717-3715<br>Date prepared: <span id="prepdate"></span></div>
     <div class="links"><a href="./"><span aria-hidden="true">←&nbsp;</span>Back to the membership map</a><a href="growth.html">Employee assistance growth</a><a href="membership.html">Membership over time</a><a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a></div>
   </div></div>
   <div class="kpis" id="kpis"></div>
@@ -317,5 +320,6 @@ let rw; addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(()=>{drawM
 kpis(); drawMap(); list(); regions(); bars();
 if(window.parent!==window){const post=()=>window.parent.postMessage({cfDashHeight:document.documentElement.scrollHeight},'*');new ResizeObserver(post).observe(document.body);addEventListener('load',post);}
 </script>
+<script>addEventListener('beforeprint',()=>{const d=new Date();document.getElementById('prepdate').textContent=d.toLocaleString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'America/New_York'})+', at '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' Eastern'})</script>
 </body>
 </html>

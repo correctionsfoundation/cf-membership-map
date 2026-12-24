@@ -631,10 +631,10 @@ function buildPrint(){
   const map=document.getElementById('map').cloneNode(true);map.removeAttribute('height');map.setAttribute('class','pmap');
   map.querySelectorAll('title').forEach(t=>t.remove());
   const url=location.href.split('#')[0].replace(/^(?!https:\/\/map\.correctionsfoundation\.org).*$/,'https://map.correctionsfoundation.org/')+(location.hash||'');
-  const today=new Date().toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
-  ps.innerHTML=`<div class="phead"><img src="${document.querySelector('.brand img').src}" alt=""><div><p class="porg">Corrections Foundation · Membership and Employee Assistance</p><h1></h1><p class="pwhere"></p><p class="pdates">Membership as of ${fdate(latest)}${E?` · Employee assistance through ${fdate(E.to)}`:''}</p></div></div>
+  const now=new Date(),today=now.toLocaleString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'America/New_York'})+', at '+now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'})+' Eastern';
+  ps.innerHTML=`<div class="phead"><img src="${document.querySelector('.brand img').src}" alt=""><div><p class="porg">Corrections Foundation · Membership and Employee Assistance</p><h1></h1><p class="pwhere"></p><p class="pdates">Membership as of ${fdate(latest)}${E?` · Employee assistance through ${fdate(E.to)}`:''}</p><p class="pdates">Prepared by Chris Akins | Executive Director | chris@correctionsfoundation.org | 850-717-3715</p><p class="pdates">Date prepared: ${today}</p></div></div>
    <div class="pgrid"><div class="pmapwrap"></div><div class="pside"></div></div><div class="plist"></div>
-   <div class="pfoot"><p>Printed ${today} from ${esc(url)}</p><p>Counts only. No names, deduction amounts, reasons, or individual payments are published. </p></div>`;
+   <div class="pfoot"><p>Printed from ${esc(url)}</p><p>Counts only. No names, deduction amounts, reasons, or individual payments are published. </p></div>`;
   ps.querySelector('h1').textContent=title?title.textContent:'Membership';
   if(where)ps.querySelector('.pwhere').innerHTML=where.innerHTML;
   ps.querySelector('.pmapwrap').append(map);
