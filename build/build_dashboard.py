@@ -449,6 +449,60 @@ def build_new_members(path, sites):
                     "top": [{"id": i, "name": nmn, "n": c} for (i, nmn), c in top]})
     return {"from": nm["from"], "to": nm["to"], "total": sum(nm["places"].values()), "unknown": unknown, "groups": out}
 
+SITE_URL = "https://map.correctionsfoundation.org/"
+ACCESS_UPDATED = "2026-12-24"  # keep in step with the date shown on the accessibility statement
+PAGE_SCHEMA = {  # page file -> (name, breadcrumb name, description, datasets it shows)
+    "": ("Corrections Foundation Membership and Employee Assistance Map", "Membership map",
+         "Interactive map of Corrections Foundation membership and employee assistance across Florida Department of Corrections institutions, Community Corrections circuits, and Central Office.",
+         ("membership", "assistance")),
+    "membership.html": ("Corrections Foundation Membership Over Time", "Membership over time",
+         "Corrections Foundation membership at each count, statewide and for every Florida Department of Corrections region, institution, Community Corrections circuit, and Central Office.",
+         ("membership",)),
+    "growth.html": ("How Corrections Foundation Employee Assistance Has Grown", "Employee assistance growth",
+         "Year-by-year running totals since 1999 of Corrections Foundation employee assistance at each Florida Department of Corrections location.",
+         ("assistance",)),
+    "recent.html": ("Employee Assistance in the Last 30 Days", "Last 30 days",
+         "Rolling 30-day totals of Corrections Foundation employee assistance and disaster relief at Florida Department of Corrections locations.",
+         ("assistance",)),
+    "accessibility.html": ("Accessibility statement", "Accessibility statement",
+         "Accessibility statement for the Corrections Foundation membership and employee assistance map: our WCAG 2.2 AA goal, what we tested, known limits, and how to get help.",
+         ()),
+}
+
+def page_schema(page, member_dates, eap=None):
+    """schema.org JSON-LD for one page. Every fact in it also appears on the pages themselves."""
+    name, crumb, desc, shows = PAGE_SCHEMA[page]
+    url, org, site = SITE_URL + page, {"@id": "https://www.correctionsfoundation.org/#organization"}, {"@id": SITE_URL + "#website"}
+    florida = {"@type": "State", "name": "Florida", "containedInPlace": {"@type": "Country", "name": "United States"}}
+    var = lambda n, u: {"@type": "PropertyValue", "name": n, "unitText": u}
+    datasets = {"membership": {"@type": "Dataset", "@id": SITE_URL + "membership.html#dataset",
+        "name": "Corrections Foundation membership by Florida Department of Corrections location",
+        "description": "Number of Corrections Foundation members and Florida Department of Corrections employees at each count, for every institution, Community Corrections circuit, region, and Central Office. Totals only; no names are published.",
+        "url": SITE_URL + "membership.html", "temporalCoverage": f"{member_dates[0]}/{member_dates[-1]}", "dateModified": member_dates[-1],
+        "variableMeasured": [var("Foundation members", "people"), var("Employees", "people"), var("Share of employees who are members", "percent")]}}
+    if eap:
+        datasets["assistance"] = {"@type": "Dataset", "@id": SITE_URL + "growth.html#dataset",
+            "name": "Corrections Foundation employee assistance by Florida Department of Corrections location",
+            "description": "Number and dollar total of employee assistance and disaster relief payments made by the Corrections Foundation, by institution, Community Corrections circuit, region, and Central Office. Totals only; no names or reasons are published.",
+            "url": SITE_URL + "growth.html", "temporalCoverage": f"{eap['from']}/{eap['to']}", "dateModified": eap["to"],
+            "variableMeasured": [var("Assists", "payments"), var("Assistance paid", "US dollars")]}
+    sets = [{**datasets[k], "creator": org, "publisher": org, "spatialCoverage": florida, "isAccessibleForFree": True, "inLanguage": "en-US"} for k in shows if k in datasets]
+    webpage = {"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": name, "description": desc, "inLanguage": "en-US",
+               "isPartOf": site, "publisher": org, "dateModified": max((d["dateModified"] for d in sets), default=ACCESS_UPDATED),
+               "primaryImageOfPage": {"@type": "ImageObject", "url": SITE_URL + "og-image.png", "width": 1200, "height": 630}}
+    if sets: webpage["mainEntity"] = [{"@id": d["@id"]} for d in sets]
+    graph = [{"@type": "NGO", **org, "name": "Corrections Foundation", "legalName": "Corrections Foundation, Inc.",
+              "url": "https://www.correctionsfoundation.org/", "foundingDate": "1996", "taxID": "59-3440417", "nonprofitStatus": "Nonprofit501c3",
+              "areaServed": florida, "logo": {"@type": "ImageObject", "url": SITE_URL + "logo.png", "width": 180, "height": 180}},
+             {"@type": "WebSite", **site, "url": SITE_URL, "name": "Corrections Foundation Membership and Employee Assistance Map", "publisher": org, "inLanguage": "en-US"},
+             webpage]
+    if page:
+        webpage["breadcrumb"] = {"@id": url + "#breadcrumb"}
+        graph.append({"@type": "BreadcrumbList", "@id": url + "#breadcrumb", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": PAGE_SCHEMA[""][1], "item": SITE_URL},
+            {"@type": "ListItem", "position": 2, "name": crumb, "item": url}]})
+    return json.dumps({"@context": "https://schema.org", "@graph": graph + sets}, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+
 def build_growth(eap, sites):
     """Running EAP totals per site, month by month, with the same privacy floor applied at every month.
     Sites hidden in the all-time view stay hidden here at every month."""
@@ -468,6 +522,7 @@ def build_growth(eap, sites):
     final, _ = build_eap_part(eap["places"], sites)
     shown = {i for i, v in final["sites"].items() if not v.get("small")}
     cum, series, state, groups = {}, {i: [] for i in shown}, [], {"inst": [], "cc": [], "co": []}
+    state_dr, groups_dr = [], {"inst": [], "cc": [], "co": []}  # the disaster relief part of the same totals
     for m in months:
         for key, mm in pm.items():
             if m in mm:
@@ -478,12 +533,14 @@ def build_growth(eap, sites):
         for i in shown:
             v = part["sites"].get(i)
             series[i].append(None if not v or v.get("small") else [v["ea"][0] + v["dr"][0], round(v["ea"][1] + v["dr"][1])])
-        g = {"inst": [0, 0], "cc": [0, 0], "co": [0, 0]}
+        g = {"inst": [0, 0], "cc": [0, 0], "co": [0, 0]}; gd = {"inst": [0, 0], "cc": [0, 0], "co": [0, 0]}
         for r in part["regions"]:
             g[r["g"]][0] += r["ea"][0] + r["dr"][0]; g[r["g"]][1] += r["ea"][1] + r["dr"][1]
-        for k in g: groups[k].append([g[k][0], round(g[k][1])])
+            gd[r["g"]][0] += r["dr"][0]; gd[r["g"]][1] += r["dr"][1]
+        for k in g: groups[k].append([g[k][0], round(g[k][1])]); groups_dr[k].append([gd[k][0], round(gd[k][1])])
         u = part["unknown"]
         state.append([sum(x[0] for x in g.values()) + u["ea"][0] + u["dr"][0], round(sum(x[1] for x in g.values()) + u["ea"][1] + u["dr"][1])])
+        state_dr.append([sum(x[0] for x in gd.values()) + u["dr"][0], round(sum(x[1] for x in gd.values()) + u["dr"][1])])
     kind = lambda s: "cc" if s["type"] in ("Community Corrections", "CC regional office") else "co" if s["type"] == "Central Office" else "inst"
     out = [{"id": s["id"], "name": s["name"], "g": kind(s), "region": s["region"], "lat": s["lat"], "lng": s["lng"], "s": series[s["id"]],
             **({"closed": s["closed"]} if s.get("closed") else {}), **({"note": s["note"]} if s.get("type") == "History-only site" else {})}
@@ -498,7 +555,7 @@ def build_growth(eap, sites):
         else:
             n = int(k[-1]); m0 = (6 + 3 * (n - 1)) % 12; yy = fye - 1 if n <= 2 else fye
             periods.append({"k": k, "fy": fye, "q": n, "short": f"Q{n} FY {str(fye)[2:]}", "label": f"{MN[m0][:3]}–{MN[m0 + 2][:3]} {yy} ({fyl} Q{n})", "end": f"{MN[m0 + 2]} {yy}"})
-    return {"months": months, "periods": periods, "from": eap["from"], "to": eap["to"], "min": EAP_MIN, "sites": out, "state": state, "groups": groups, "all": allpts}
+    return {"months": months, "periods": periods, "from": eap["from"], "to": eap["to"], "min": EAP_MIN, "sites": out, "state": state, "groups": groups, "stateDr": state_dr, "groupsDr": groups_dr, "all": allpts}
 
 def compat_light_dark(html):
     """Older phones (iOS Safari before 17.5, older Android browsers) ignore CSS light-dark(),
@@ -559,6 +616,9 @@ def main():
             e = data["eap"]["sites"].get(h["id"])
             if e and not e.get("small"):
                 data["sites"].append({**h, "type": "Closed facility" if h.get("closed") else "Former site", "closed": True})
+    # closed facilities are already in data["sites"] now, so swap in the history records instead of adding them twice
+    eap_sites = [s for s in data["sites"] if not s.get("closed")] + HIST_SITES
+    schema = lambda page: page_schema(page, data["dates"], data.get("eap"))
     nmp = os.path.join(DATA, "new_members.json")
     if os.path.exists(nmp):
         data["newMembers"] = build_new_members(nmp, data["sites"])
@@ -579,14 +639,14 @@ def main():
         analytics = '<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "%s"}\'></script>' % settings["cloudflare_beacon_token"]
     pub = {"eapHelpUrl": settings.get("eap_help_url", ""), "eapHelpText": settings.get("eap_help_text", "")}
     fill = lambda t: t.replace("<!--ANALYTICS-->", analytics).replace("__SETTINGS__", json.dumps(pub).replace("</", "<\\/"))
-    html = compat_light_dark(fill(html))
+    html = compat_light_dark(fill(html).replace("__SCHEMA__", schema("")))
     out = os.path.join(HERE, "dashboard.html")
     open(out, "w", encoding="utf-8").write(html)
     print("Wrote", out)
     at = os.path.join(HERE, "accessibility_template.html")
     if os.path.exists(at):
         page = open(at, encoding="utf-8").read().replace("__FAVICON__", b64("favicon.png", "image/png")).replace("__TOUCHICON__", b64("apple-touch-icon.png", "image/png")).replace("__LOGO__", logo)
-        page = compat_light_dark(fill(page))
+        page = compat_light_dark(fill(page).replace("__SCHEMA__", schema("accessibility.html")))
         open(os.path.join(HERE, "accessibility.html"), "w", encoding="utf-8").write(page)
         print("Wrote", os.path.join(HERE, "accessibility.html"))
     mt = os.path.join(HERE, "membership_template.html")
@@ -599,18 +659,18 @@ def main():
             "central": [{"name": c["name"], "v": c["series"][ds[-1]]} for c in data["central"] if c["series"].get(ds[-1])]}
         mblob = json.dumps(mdata, separators=(",", ":")).replace("</", "<\\/")
         mp = open(mt, encoding="utf-8").read().replace("__FAVICON__", b64("favicon.png", "image/png")).replace("__TOUCHICON__", b64("apple-touch-icon.png", "image/png")).replace("__LOGO__", logo).replace("__MEM_DATA__", mblob)
-        open(os.path.join(HERE, "membership.html"), "w", encoding="utf-8").write(compat_light_dark(fill(mp)))
+        open(os.path.join(HERE, "membership.html"), "w", encoding="utf-8").write(compat_light_dark(fill(mp).replace("__SCHEMA__", schema("membership.html"))))
         print("Wrote", os.path.join(HERE, "membership.html"))
     rt = os.path.join(HERE, "recent_template.html")
     if os.path.exists(eap_path) and os.path.exists(rt):  # assistance in the last 30 days
-        recent = build_recent(eap_path, data["sites"] + HIST_SITES, os.environ.get("CF_RECENT_END") or None)
+        recent = build_recent(eap_path, eap_sites, os.environ.get("CF_RECENT_END") or None)
         rblob = json.dumps({"recent": recent, "geo": geo}, separators=(",", ":")).replace("</", "<\\/")
         r = open(rt, encoding="utf-8").read().replace("__FAVICON__", b64("favicon.png", "image/png")).replace("__TOUCHICON__", b64("apple-touch-icon.png", "image/png")).replace("__LOGO__", logo).replace("__RECENT_DATA__", rblob)
-        open(os.path.join(HERE, "recent.html"), "w", encoding="utf-8").write(compat_light_dark(fill(r)))
+        open(os.path.join(HERE, "recent.html"), "w", encoding="utf-8").write(compat_light_dark(fill(r).replace("__SCHEMA__", schema("recent.html"))))
         print("Wrote", os.path.join(HERE, "recent.html"))
     gt = os.path.join(HERE, "growth_template.html")
     if os.path.exists(eap_path) and os.path.exists(gt):
-        growth = build_growth(combined_eap(eap_path), data["sites"] + HIST_SITES)
+        growth = build_growth(combined_eap(eap_path), eap_sites)
         if growth:  # membership counts over time (counts only, sites under the privacy floor already merged)
             ds = data["dates"]
             kind = lambda s: "cc" if s["type"] in ("Community Corrections", "CC regional office") else "co" if s["type"] == "Central Office" else "inst"
@@ -622,7 +682,7 @@ def main():
                 "sites": {x["id"]: [x["series"].get(d) for d in ds] for x in data["sites"] if not x["merged"] and x["series"]}}
         gblob = json.dumps({"growth": growth, "geo": geo}, separators=(",", ":")).replace("</", "<\\/")
         g = open(gt, encoding="utf-8").read().replace("__FAVICON__", b64("favicon.png", "image/png")).replace("__TOUCHICON__", b64("apple-touch-icon.png", "image/png")).replace("__LOGO__", logo).replace("__GROWTH_DATA__", gblob)
-        g = compat_light_dark(fill(g))
+        g = compat_light_dark(fill(g).replace("__SCHEMA__", schema("growth.html")))
         gout = os.path.join(HERE, "growth.html")
         open(gout, "w", encoding="utf-8").write(g)
         print("Wrote", gout)

@@ -6,7 +6,7 @@
 <title>How Corrections Foundation Employee Assistance Has Grown | Florida Department of Corrections</title>
 <meta name="description" content="Watch Corrections Foundation employee assistance grow, year by year since 1999, at each Florida Department of Corrections institution, Community Corrections circuit, and Central Office.">
 <link rel="canonical" href="https://map.correctionsfoundation.org/growth.html">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"How Corrections Foundation Employee Assistance Has Grown","url":"https://map.correctionsfoundation.org/growth.html","description":"Year-by-year running totals since 1999 of Corrections Foundation employee assistance at each Florida Department of Corrections location.","publisher":{"@type":"Organization","name":"Corrections Foundation","url":"https://www.correctionsfoundation.org/"}}</script>
+<script type="application/ld+json">__SCHEMA__</script>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Corrections Foundation">
 <meta property="og:url" content="https://map.correctionsfoundation.org/growth.html">
@@ -46,6 +46,8 @@ h1{font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:800;margin:0;lett
 .kpis{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.18)}
 .kpi b{display:block;font-size:clamp(26px,3.2vw,38px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .kpi span{color:#c9d1ee;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}.kpis .kh{grid-column:1/-1}
+.split{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:8px;font-variant-numeric:tabular-nums}.kpi .split span{font-size:13px;line-height:1.4}.split strong{display:block;color:#fff;font-size:17px}
 .kpis .kh{flex-basis:100%;color:var(--gold);font-weight:700;font-size:15px;margin:0 0 -4px}
 .controls{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
 .controls .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
@@ -55,7 +57,7 @@ h1{font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:800;margin:0;lett
 input[type=range]{width:100%;accent-color:var(--navy);height:28px;margin:0;cursor:pointer}
 @media(prefers-color-scheme:dark){input[type=range]{accent-color:var(--gold)}}
 .ticks{position:relative;height:18px;font-size:12px;color:var(--muted);margin:0 8px}.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}.ticks span:first-child{transform:none}.ticks span:last-child{transform:translateX(-100%)}
-@media(max-width:560px){.controls .wrap{grid-template-columns:auto minmax(0,1fr)}.mlabel{grid-column:1/-1;grid-row:1;font-size:19px}}
+@media(max-width:560px){.controls .wrap{grid-template-columns:auto minmax(0,1fr)}.mlabel{grid-column:1/-1;grid-row:1;font-size:19px;white-space:normal}}
 button:focus-visible,input:focus-visible,.row:focus-visible,a:focus-visible{outline:3px solid #2f6fd6;outline-offset:2px}
 main.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;padding-top:22px;padding-bottom:10px}
 @media(max-width:860px){main.wrap{grid-template-columns:minmax(0,1fr)}}
@@ -66,11 +68,11 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:
 #map .ghost{fill:none;stroke:var(--muted);stroke-width:1;opacity:.45}
 #map .dot{stroke:var(--bg);stroke-width:1.5;cursor:pointer;fill-opacity:.85}
 #map .dot.inst{fill:var(--ginst)}#map .dot.cc{fill:var(--gcc)}#map .dot.co{fill:var(--gco)}
-#map .ring{fill:none;stroke:var(--gold);stroke-width:4;pointer-events:none}
+#map .ring{fill:none;stroke:light-dark(#00247d,#fdc719);stroke-width:4;pointer-events:none}
 .legend{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;font-size:13px;color:var(--muted);padding:10px 14px 12px}
 .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}.sw.inst{background:var(--ginst)}.sw.cc{background:var(--gcc)}.sw.co{background:var(--gco)}
 .sw.ghost{background:none;border:1px solid var(--muted)}
-.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:14px;line-height:1.35;max-width:280px;opacity:0;transition:opacity .1s}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 10px;border-radius:6px;font-size:14px;line-height:1.35;max-width:min(280px,calc(100% - 8px));z-index:10;opacity:0;transition:opacity .1s}
 .tip b{display:block}
 h2{font-size:24px;line-height:1.2;margin:0 0 6px}
 h3{font-size:18px;margin:0 0 4px}
@@ -82,8 +84,8 @@ h3{font-size:18px;margin:0 0 4px}
 .list{display:flex;flex-direction:column;gap:2px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:8px 8px;border-radius:6px;cursor:pointer;border:0;background:none;font:inherit;color:inherit;text-align:left;width:100%}
 .row:hover{background:var(--plane2)}
-.row[aria-pressed=true]{background:var(--plane2);box-shadow:inset 4px 0 0 var(--gold)}
-.row .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row[aria-pressed=true]{background:var(--plane2);box-shadow:inset 4px 0 0 var(--btn)}
+.row .nm{font-weight:600;overflow-wrap:anywhere}
 .row .v{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
 .row .bar{grid-column:1/-1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
 .row .bar i{display:block;height:100%;border-radius:4px;transition:width .5s}
@@ -161,14 +163,14 @@ footer a{color:inherit}
   <h2 id="lineh">Statewide running total</h2>
   <p class="lead" id="linelead"></p>
   <div class="chart"><svg id="line" role="img" aria-label="Line chart of the running total of assistance by fiscal year. The figures are in the table that follows."></svg><div class="tip" id="tip2"></div></div>
-  <table class="sr" id="linetbl"></table>
+  <div class="sr"><table id="linetbl"></table></div>
 </div></section>
 
 <section class="band" aria-labelledby="memh"><div class="wrap">
   <h2 id="memh">Membership over time</h2>
   <p class="lead" id="memlead"></p>
   <div class="chart"><svg id="memline" role="img" aria-label="Line chart of Foundation members at each monthly count. The figures are in the table that follows."></svg></div>
-  <table class="sr" id="memtbl"></table>
+  <div class="sr"><table id="memtbl"></table></div>
 </div></section>
 
 <footer><div class="wrap">
@@ -190,6 +192,7 @@ const {growth:G, geo}=JSON.parse(document.getElementById('d').textContent);
 const toDate=new Date(G.to+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
 const M=G.months, N=M.length, $=id=>document.getElementById(id);
 const money=v=>'$'+Math.round(v).toLocaleString('en-US'), num=v=>v.toLocaleString('en-US');
+const assists=v=>`${num(v)} assist${v===1?'':'s'}`;
 const P=G.periods, mName=(m,long)=>{const p=P[M.indexOf(m)];return long?p.label:p.label}, thru=i=>i===N-1?toDate:P[i].end;
 const fromTxt=new Date(G.from+'T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'});
 const GN={inst:'Institutions',cc:'Community Corrections',co:'Central Office'};
@@ -224,22 +227,30 @@ function drawMap(){
   gD.selectAll('circle').data(sites,d=>d.id).join('circle')
     .attr('class',d=>'dot '+d.g).attr('cx',d=>proj([d.lng,d.lat])[0]).attr('cy',d=>proj([d.lng,d.lat])[1])
           .attr('aria-hidden','true')
-    .on('mouseenter mousemove',showTip).on('mouseleave',hideTip)
+    .on('pointerenter',showTip).on('pointerleave',()=>hideTip())
     .on('click',(e,d)=>select(d.id));
   update(false);
 }
 const val=(s,i)=>s.s[i]||null;
 function radius(s,i){const v=val(s,i);return v?Math.max(3,rScale(v[1])):0}
 function showTip(e,d){
-  const v=val(d,t), tip=$('tip'), box=document.querySelector('.mapbox').getBoundingClientRect();
+  const v=val(d,t), tip=$('tip');
   const prev=t>0?val(d,t-1):null, add=v?(v[1]-(prev?prev[1]:0)):0;
-  tip.innerHTML=`<b></b>${v?`${money(v[1])} · ${num(v[0])} assists through ${thru(t)}`:'Not shown yet'}${v&&prev&&add>0?`<br>+${money(add)} in ${P[t].label}`:''}`;
+  tip.innerHTML=`<b></b>${v?`${money(v[1])} · ${assists(v[0])} through ${thru(t)}`:'Not shown yet'}${v&&prev&&add>0?`<br>+${money(add)} in ${P[t].label}`:''}`;
   tip.querySelector('b').textContent=d.name;
-  let x=e.clientX-box.left+14, y=e.clientY-box.top+14;
-  if(x+240>box.width)x-=260;
-  tip.style.left=x+'px'; tip.style.top=y+'px'; tip.style.opacity=1;
+  placeTip(e);
 }
-function hideTip(){$('tip').style.opacity=0}
+let tipT;
+function placeTip(e){
+  const tip=$('tip'), b=document.querySelector('.mapbox').getBoundingClientRect(), r=e.currentTarget.getBoundingClientRect();
+  clearTimeout(tipT);
+  const w=tip.offsetWidth, h=tip.offsetHeight, y=r.top-b.top-h-6;
+  tip.style.left=Math.max(4,Math.min(b.width-w-4,r.left+r.width/2-b.left-w/2))+'px';
+  tip.style.top=(y<4?r.bottom-b.top+6:y)+'px';
+  tip.style.opacity=1; tip.style.pointerEvents='auto';
+}
+function hideTip(now){clearTimeout(tipT);const go=()=>{$('tip').style.opacity=0;$('tip').style.pointerEvents='none'};if(now===true)go();else tipT=setTimeout(go,250)}
+$('tip').addEventListener('pointerenter',()=>clearTimeout(tipT));$('tip').addEventListener('pointerleave',()=>hideTip());
 
 // ---------- update ----------
 function update(anim=true){
@@ -256,9 +267,9 @@ function update(anim=true){
   kpis(); list(); detail(); line(); memChart();
 }
 function kpis(){
-  const st=G.state[t], g=G.groups;
-  const k=(v,l)=>`<div class="kpi"><b>${money(v[1])}</b><span>${l} · ${num(v[0])} assists</span></div>`;
-  $('kpis').innerHTML=`<p class="kh">Paid from ${fromTxt} through ${thru(t)}</p>`+k(st,'Statewide')+k(g.inst[t],'Institutions')+k(g.cc[t],'Community Corrections')+k(g.co[t],'Central Office');
+  const st=G.state[t], g=G.groups, gd=G.groupsDr;
+  const k=(v,d,l)=>`<div class="kpi"><b>${money(v[1])}</b><span>${l} · ${assists(v[0])}</span><div class="split"><span>Employee assistance<strong>${money(v[1]-d[1])}</strong>${assists(v[0]-d[0])}</span><span>Disaster relief<strong>${money(d[1])}</strong>${assists(d[0])}</span></div></div>`;
+  $('kpis').innerHTML=`<p class="kh">Paid from ${fromTxt} through ${thru(t)}</p>`+k(st,G.stateDr[t],'Statewide')+k(g.inst[t],gd.inst[t],'Institutions')+k(g.cc[t],gd.cc[t],'Community Corrections')+k(g.co[t],gd.co[t],'Central Office');
 }
 function list(){
   const fid=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#list .row')?document.activeElement.dataset.id:null;
@@ -273,7 +284,7 @@ function list(){
     if(lsort==='group'){const hd=s.g==='co'?'Central Office':`${s.g==='inst'?'Institutions':'Community Corrections'}, ${s.region}`;if(hd!==lastH){lastH=hd;const h=document.createElement('h3');h.className='lgh';h.textContent=hd;$('list').append(h)}}
     const add=v[1]-(p?p[1]:0);
     const b=document.createElement('button'); b.className='row'; b.type='button'; b.setAttribute('aria-pressed',sel===s.id);
-    b.innerHTML=`<span class="nm"></span><span class="v">${money(v[1])}</span><span class="bar"><i class="${s.g}" style="width:${(v[1]/mx*100).toFixed(1)}%"></i></span><span class="sm">${num(v[0])} assists · ${GN[s.g]}${add>0&&p?` · +${money(add)} ${P[t].q?'this quarter':'this fiscal year'}`:''}${!p&&t>0?(P[t].q?' · new this quarter':' · new this fiscal year'):''}</span>`;
+    b.innerHTML=`<span class="nm"></span><span class="v">${money(v[1])}</span><span class="bar"><i class="${s.g}" style="width:${(v[1]/mx*100).toFixed(1)}%"></i></span><span class="sm">${assists(v[0])} · ${GN[s.g]}${add>0&&p?` · +${money(add)} ${P[t].q?'this quarter':'this fiscal year'}`:''}${!p&&t>0?(P[t].q?' · new this quarter':' · new this fiscal year'):''}</span>`;
     b.dataset.id=s.id; b.querySelector('.nm').textContent=s.name; b.onclick=()=>select(s.id);
     $('list').append(b);
   });
@@ -293,7 +304,7 @@ function detail(){
   el.hidden=false;
   el.innerHTML=`<h2 class="dh"></h2><div class="meta">${GN[s.g]}${s.g!=='co'?' · '+s.region:''}</div>${s.note?`<div class="meta">${esc2(s.note)}</div>`:''}
    <div class="big">${v?money(v[1]):'Not shown yet'}</div>
-   <div class="meta">${v?`${num(v[0])} assists through ${thru(t)}`:`First assisted in ${P[first].label}`}</div>
+   <div class="meta">${v?`${assists(v[0])} through ${thru(t)}`:`First assisted in ${P[first].label}`}</div>
    <button type="button" id="clear">Clear selection</button>`;
   el.querySelector('h2').textContent=s.name;
   $('clear').onclick=()=>{select(null);$('listh').focus()};
@@ -404,7 +415,7 @@ $('play').onclick=()=>{
   timer=setInterval(()=>{if(t>=N-1){stop();return}t++;update()},reduce?1400:Math.max(250,Math.min(900,Math.round(24000/N))));
 };
 sl.oninput=()=>{stop();t=+sl.value;update()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('tip').style.opacity=0;$('tip2').style.opacity=0}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideTip(true);$('tip2').style.opacity=0}});
 const setPad=()=>{const h=document.querySelector('.controls').offsetHeight;document.documentElement.style.scrollPaddingTop=(h+12)+'px';document.documentElement.style.setProperty('--ctlh',h+'px')};setPad();
 let rw; addEventListener('resize',()=>{clearTimeout(rw);rw=setTimeout(()=>{drawTicks();drawMap();setPad()},150)});
 drawMap();
