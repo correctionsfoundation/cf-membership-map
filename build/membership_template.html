@@ -108,17 +108,22 @@ footer a{color:inherit}
 @media(prefers-color-scheme:dark){.seg input{accent-color:var(--gold)}}
 .prepby{display:none}
 @media print{.prepby{display:block;margin:4px 0 0;font-size:9.5pt;color:#0d1736}}
+.crumbs ol{display:flex;flex-wrap:wrap;gap:0 10px;list-style:none;margin:-12px 0 8px;padding:0;font-size:14px;color:#dbe0f3}
+.crumbs li{display:flex;align-items:center;margin:0;max-width:none}.crumbs li+li::before{content:"";width:6px;height:6px;margin-right:12px;border:solid currentColor;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.crumbs a,.crumbs span{display:inline-block;margin:0;padding:8px 0;color:#fff;font-weight:600;text-underline-offset:3px}.crumbs a:hover{color:#fdc719}.crumbs span{color:#dbe0f3;font-weight:400}
+@media print{.crumbs{display:none}}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the membership figures</a>
 <header><div class="wrap">
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation</a></li><li><a href="./" id="backmap">Membership map</a></li><li><span aria-current="page">Membership over time</span></li></ol></nav>
   <div class="brand"><img src="__LOGO__" alt="Corrections Foundation seal, established 1996"><div>
     <p class="org">Corrections Foundation · Membership</p>
     <h1>Membership over time</h1>
     <p class="sub" id="sub"></p>
     <div class="prepby">Prepared by Chris Akins | Executive Director | chris@correctionsfoundation.org | 850-717-3715<br>Date prepared: <span id="prepdate"></span></div>
-    <div class="links"><a href="./" id="backmap"><span aria-hidden="true">←&nbsp;</span>Back to the membership map</a><a href="growth.html">Employee assistance growth</a><a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a></div>
+    <nav class="links" aria-label="Related pages"><a href="growth.html">Employee assistance growth</a><a href="recent.html">Last 30 days</a></nav>
   </div></div>
   <div class="kpis" id="kpis"></div>
 </div></header>
@@ -160,7 +165,7 @@ footer a{color:inherit}
 <footer><div class="wrap">
   <p id="foot"></p>
   <p id="method">Members are employees with an active Corrections Foundation payroll deduction. Only counts are shown; dollar amounts and names are never published.</p>
-  <p class="fnav"><a href="./">Membership map</a> · <a href="membership.html">Membership over time</a> · <a href="growth.html">Employee assistance growth</a> · <a href="recent.html">Last 30 days</a> · <a href="accessibility.html">Accessibility statement</a> · <a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a> · <a href="https://www.correctionsfoundation.org/employee-assistance/employee-assistance-criteria/" target="_top">Get employee assistance</a></p>
+  <nav class="fnav" aria-label="Footer"><a href="./">Membership map</a> · <a href="membership.html" aria-current="page">Membership over time</a> · <a href="growth.html">Employee assistance growth</a> · <a href="recent.html">Last 30 days</a> · <a href="accessibility.html">Accessibility statement</a> · <a href="https://www.correctionsfoundation.org/" target="_top">Corrections Foundation website</a> · <a href="https://www.correctionsfoundation.org/employee-assistance/employee-assistance-criteria/" target="_top">Get employee assistance</a></nav>
   <div class="legal">
     <p>A COPY OF THE OFFICIAL REGISTRATION AND FINANCIAL INFORMATION MAY BE OBTAINED FROM THE DIVISION OF CONSUMER SERVICES BY CALLING TOLL-FREE (<a href="tel:+18004357352">800-435-7352</a>) WITHIN THE STATE. REGISTRATION DOES NOT IMPLY ENDORSEMENT, APPROVAL, OR RECOMMENDATION BY THE STATE.</p>
     <p>Established as a non-profit Direct Support Organization for the Florida Department of Corrections pursuant to Chapter 944.802, Florida Statutes. Contributions to the Corrections Foundation, a 501(c)3 non-profit corporation, may be tax-deductible for federal income tax purposes. *The Corrections Foundation receives compensation for referrals to other services. Tax ID#: 59-3440417.</p>
