@@ -450,7 +450,7 @@ def build_new_members(path, sites):
     return {"from": nm["from"], "to": nm["to"], "total": sum(nm["places"].values()), "unknown": unknown, "groups": out}
 
 SITE_URL = "https://map.correctionsfoundation.org/"
-ACCESS_UPDATED = "2026-12-24"  # keep in step with the date shown on the accessibility statement
+ACCESS_UPDATED = "2026-12-27"  # keep in step with the date shown on the accessibility statement
 PAGE_SCHEMA = {  # page file -> (name, breadcrumb name, description, datasets it shows)
     "": ("Corrections Foundation Membership and Employee Assistance Map", "Membership map",
          "Interactive map of Corrections Foundation membership and employee assistance across Florida Department of Corrections institutions, Community Corrections circuits, and Central Office.",
@@ -496,11 +496,11 @@ def page_schema(page, member_dates, eap=None):
               "areaServed": florida, "logo": {"@type": "ImageObject", "url": SITE_URL + "logo.png", "width": 180, "height": 180}},
              {"@type": "WebSite", **site, "url": SITE_URL, "name": "Corrections Foundation Membership and Employee Assistance Map", "publisher": org, "inLanguage": "en-US"},
              webpage]
-    if page:
-        webpage["breadcrumb"] = {"@id": url + "#breadcrumb"}
-        graph.append({"@type": "BreadcrumbList", "@id": url + "#breadcrumb", "itemListElement": [
-            {"@type": "ListItem", "position": 1, "name": PAGE_SCHEMA[""][1], "item": SITE_URL},
-            {"@type": "ListItem", "position": 2, "name": crumb, "item": url}]})
+    # the same trail as the breadcrumbs shown at the top of each page
+    trail = [("Corrections Foundation", "https://www.correctionsfoundation.org/"), (PAGE_SCHEMA[""][1], SITE_URL)] + ([(crumb, url)] if page else [])
+    webpage["breadcrumb"] = {"@id": url + "#breadcrumb"}
+    graph.append({"@type": "BreadcrumbList", "@id": url + "#breadcrumb", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": n, "item": u} for i, (n, u) in enumerate(trail, 1)]})
     return json.dumps({"@context": "https://schema.org", "@graph": graph + sets}, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
 
 def build_growth(eap, sites):
