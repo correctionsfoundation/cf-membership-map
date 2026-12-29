@@ -187,8 +187,8 @@ def read_eap(path):
 def eap_place_key(reg, l1, l2):
     """Map an employee's region, location 1, and location 2 (as Neon CRM stores them) to a dashboard place."""
     reg, l1, l2 = (str(x or "").strip() for x in (reg, l1, l2))
-    if not reg:
-        return "UNKNOWN"
+    if not reg or "UNKNOWN" in reg.upper() or reg[0] not in "01234" and "CENTRAL" not in reg.upper():
+        return "UNKNOWN"  # "Unknown" or unreadable regions count in the statewide total only (user, Dec 29)
     if "CENTRAL" in reg.upper() or reg.startswith("0"):
         return "CENTRAL OFFICE|" + (l2 or "Unspecified")
     n = ROMAN.get(reg[0], "?")
@@ -323,6 +323,9 @@ def build_eap_part(places, sites):
                 unmapped.append(key)
                 sec = key.split("|")[0]
                 sid = by_key.get(sec + "|OFFICE")
+            if not any(x["id"] == sid for x in sites):  # nowhere to place it: statewide total only
+                for t in ("ea", "dr"): unknown = {**unknown, t: add(unknown[t], v[t])}
+                continue
         r = raw.setdefault(sid, {"ea": [0, 0.0], "dr": [0, 0.0]})
         r["ea"] = add(r["ea"], v["ea"]); r["dr"] = add(r["dr"], v["dr"])
     # groups: (kind, region) -> list of site ids
