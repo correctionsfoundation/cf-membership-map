@@ -265,7 +265,7 @@ def member_places():
 
 
 NEW_NAME = 5  # flag a location name the dashboard doesn't know when at least this many members have it
-NOT_PLACES = {"", "CENTRAL OFFICE", "COMMUNITY CORRECTIONS", "LIFETIME MEMBER", "BOARD MEMBER", "7000"}
+NOT_PLACES = {"", "UNKNOWN", "CENTRAL OFFICE", "COMMUNITY CORRECTIONS", "LIFETIME MEMBER", "BOARD MEMBER", "7000"}  # "Unknown" = statewide only (user, Dec 29)
 
 
 def new_names(seen):
